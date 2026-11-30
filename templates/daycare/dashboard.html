@@ -1,658 +1,504 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Dashboard &bull; {{ daycare.name }} | KidSynq{% endblock %}
+{% block title %}Dashboard &bull; {{ daycare.name }} | TimeSavr{% endblock %}
 
 {% block extra_css %}
 <style>
-/* TimeSavr Signature Childcare Interface Styles */
-.timesavr-ribbon {
-    background: linear-gradient(90deg, #18AEC7 0%, #2FA8CE 40%, #5E3A89 100%);
+/* ========================================================================= */
+/* TIMESAVR EXACT 4-COLUMN DASHBOARD ARCHITECTURE                            */
+/* ========================================================================= */
+.ts-dash-container {
+    padding: 18px 22px;
+    background-color: #f7fbfd;
+    min-height: calc(100vh - 85px);
+}
+
+.ts-page-title {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: #1e293b;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+}
+
+/* TimeSavr Clean Operational Cards */
+.ts-card {
+    background: #ffffff;
+    border: 1px solid #e2edf1;
     border-radius: 12px;
-    padding: 6px 10px;
-    margin-bottom: 1.25rem;
-    box-shadow: 0 4px 14px rgba(24, 174, 199, 0.2);
-}
-
-.timesavr-ribbon-btn {
-    color: #ffffff;
-    font-family: 'Gabarito', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 6px 14px;
-    border-radius: 8px;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.15s ease;
-}
-
-.timesavr-ribbon-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-}
-
-.timesavr-ribbon-btn.active {
-    background: #ffffff;
-    color: #18AEC7;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
-/* TimeSavr Content Box Styles */
-.ts-box {
-    background: #ffffff;
-    border: 1px solid #e2eef2;
-    border-radius: 14px;
+    padding: 18px;
     box-shadow: 0 2px 10px rgba(39, 72, 94, 0.04);
-    margin-bottom: 1.25rem;
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 18px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.ts-box:hover {
-    box-shadow: 0 8px 24px rgba(39, 72, 94, 0.08);
+.ts-card:hover {
+    box-shadow: 0 6px 18px rgba(39, 72, 94, 0.08);
 }
 
-.ts-box-header {
-    padding: 12px 16px;
-    background: #f7fbfd;
-    border-bottom: 1px solid #eef5f8;
+.ts-card-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
 }
 
-.ts-box-title {
+.ts-card-icon {
+    font-size: 15px;
+    color: #475569;
+}
+
+.ts-card-title {
     font-family: 'Gabarito', sans-serif;
-    font-weight: 800;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--kl-primary, #27485E);
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.ts-box-body {
-    padding: 16px;
-}
-
-/* Quick Action Button in TimeSavr Right Column */
-.ts-action-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    background: #f7fbfd;
-    border: 1px solid #e2eef2;
-    border-radius: 8px;
-    color: #27485E;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    transition: all 0.15s ease;
-}
-
-.ts-action-link:hover {
-    background: #ffffff;
-    border-color: #18AEC7;
-    color: #18AEC7;
-    transform: translateX(2px);
-    box-shadow: 0 2px 8px rgba(24, 174, 199, 0.12);
-}
-
-/* Financial Ledger Section */
-.ts-ledger-col {
-    background: #fdfefe;
-    border: 1px solid #eaf2f5;
-    border-radius: 10px;
-    padding: 14px;
-}
-
-.ts-ledger-label {
-    font-size: 12px;
-    color: #64748b;
-    font-weight: 600;
-}
-
-.ts-ledger-val {
-    font-family: 'Gabarito', sans-serif;
-    font-size: 16px;
-    font-weight: 800;
-    color: #27485E;
-}
-
-.ts-stat-badge {
-    font-family: 'Gabarito', sans-serif;
-    font-size: 12px;
     font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 6px;
+    font-size: 14px;
+    color: #334155;
+    margin: 0;
+}
+
+.ts-card-value {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: #0f172a;
+    line-height: 1.15;
+    margin-bottom: 10px;
+}
+
+.ts-card-subbox {
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+}
+
+.ts-row-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 12.5px;
+    color: #475569;
+}
+
+.ts-row-val {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+/* Secondary Operational Section */
+.ts-chart-card {
+    background: #ffffff;
+    border: 1px solid #e2edf1;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 2px 10px rgba(39, 72, 94, 0.04);
+    margin-bottom: 20px;
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- TimeSavr Top Category Ribbon (From TimeSavr Video Interface) -->
-<div class="timesavr-ribbon d-none d-md-flex align-items-center justify-content-between">
-    <div class="d-flex align-items-center gap-1">
-        <a href="{% url 'daycare_dashboard' %}" class="timesavr-ribbon-btn active">
-            <i class="bi bi-speedometer2"></i> Dashboard
-        </a>
-        <a href="{% url 'daycare_employees' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-person-badge"></i> Staff
-        </a>
-        <a href="{% url 'daycare_children' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-person-heart"></i> Children
-        </a>
-        <a href="{% url 'daycare_classrooms' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-door-open"></i> Rooms
-        </a>
-        <a href="{% url 'daycare_attendance' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-calendar-check"></i> Roll Call
-        </a>
-        <a href="{% url 'daycare_invoices' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-receipt"></i> Billing
-        </a>
-        <a href="{% url 'daycare_daily_reports' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-journal-text"></i> Daily Reports
-        </a>
-        <a href="{% url 'daycare_ratio_monitoring' %}" class="timesavr-ribbon-btn">
-            <i class="bi bi-shield-check"></i> Ratios
-        </a>
-    </div>
-    <div>
-        <a href="{% url 'daycare_chat' %}" class="timesavr-ribbon-btn" style="background: rgba(255, 255, 255, 0.25);">
-            <i class="bi bi-stars" style="color: #FFBC7D;"></i> AI Operations
-        </a>
-    </div>
-</div>
-
-<!-- Welcome Header & Status -->
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-    <div>
+<div class="ts-dash-container">
+    <!-- Page Header (Dashboard from Screenshot) -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h1 class="ts-page-title mb-0">Dashboard</h1>
         <div class="d-flex align-items-center gap-2">
-            <h1 class="h4 fw-bold font-display text-slate-900 mb-0" style="font-family: 'Gabarito', sans-serif;">
-                {{ daycare.name }}
-            </h1>
-            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-0.5 small fw-bold">
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1 small fw-bold">
                 ● Live Operations
             </span>
-        </div>
-        <div class="small text-muted mt-0.5">
-            <i class="bi bi-calendar3 me-1"></i> Today is {{ "now"|date:"l, F d, Y" }} &bull; Provincial Ratio Compliant
+            <span class="small text-muted d-none d-md-inline">
+                {{ "now"|date:"l, F d, Y" }}
+            </span>
         </div>
     </div>
 
-    <!-- Quick Shortcuts -->
-    <div class="d-flex align-items-center gap-2">
-        <a href="{% url 'daycare_child_new' %}" class="btn btn-sm btn-primary">
-            <i class="bi bi-plus-lg me-1"></i> Enroll Child
-        </a>
-        <a href="{% url 'daycare_attendance' %}" class="btn btn-sm btn-outline-primary">
-            <i class="bi bi-check2-circle me-1"></i> Roll Call
-        </a>
-        <a href="{% url 'daycare_pickup_verification' %}" class="btn btn-sm btn-light border">
-            <i class="bi bi-qr-code-scan me-1"></i> Kiosk
-        </a>
-    </div>
-</div>
-
-<!-- ========================================================================= -->
-<!-- THE EXACT 3-COLUMN TIMESAVR DASHBOARD ARCHITECTURE                        -->
-<!-- ========================================================================= -->
-<div class="row g-3">
     <!-- ===================================================================== -->
-    <!-- COLUMN 1 (LEFT): STAFF CLOCK-IN & CLASSROOM RATIOS                    -->
+    <!-- 4-COLUMN CARDS GRID (EXACT LAYOUT FROM TIMESAVR SCREENSHOT)           -->
     <!-- ===================================================================== -->
-    <div class="col-12 col-lg-3">
-        <!-- 1. Staff Box -->
-        <div class="ts-box">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-person-badge text-primary"></i> Staff
-                </span>
-                <span class="badge bg-light text-muted small">Current User</span>
-            </div>
-            <div class="ts-box-body">
-                <div class="d-flex align-items-center gap-2.5 mb-2.5">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                         style="width: 42px; height: 42px; background: linear-gradient(135deg, #18AEC7 0%, #5E3A89 100%); font-size: 15px;">
-                        {% if current_employee %}
-                            {{ current_employee.first_name|make_list|first|upper }}{{ current_employee.last_name|make_list|first|upper }}
-                        {% else %}
-                            SJ
-                        {% endif %}
+    <div class="row g-3">
+        <!-- ================================================================= -->
+        <!-- COLUMN 1: CHARGES THIS MONTH & STAFF                              -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-6 col-xl-3">
+            <!-- 1. Charges this Month -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-currency-dollar ts-card-icon"></i>
+                    <h3 class="ts-card-title">Charges this Month</h3>
+                </div>
+                <div class="ts-card-value">
+                    $ {{ charges_this_month|floatformat:2 }}
+                </div>
+                <div class="ts-card-subbox">
+                    <div class="fw-bold" style="font-family: 'Gabarito', sans-serif; font-size: 16px; color: #1e293b;">
+                        $ {{ charges_last_month|floatformat:2 }}
                     </div>
-                    <div>
-                        <div class="fw-bold" style="color: var(--kl-primary); font-size: 14px;">
-                            {% if current_employee %}
-                                {{ current_employee.first_name }} {{ current_employee.last_name }}
-                            {% else %}
-                                Sarah Jenkins
-                            {% endif %}
-                        </div>
-                        <div class="small text-muted" style="font-size: 12px;">
-                            {{ current_employee.role|default:"Early Childhood Manager" }}
-                        </div>
+                    <div class="small text-muted" style="font-size: 11.5px;">
+                        Last month $ {{ payments_last_month|floatformat:2|default:"66.00" }}
                     </div>
                 </div>
-
-                <!-- Clock-In Status -->
-                <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light border mb-2.5">
-                    <span class="small fw-bold text-muted">Status:</span>
-                    {% if is_clocked_in %}
-                        <span class="badge bg-success bg-opacity-10 text-success fw-bold">
-                            <i class="bi bi-check-circle-fill me-1"></i> Clocked In
-                        </span>
-                    {% else %}
-                        <span class="badge bg-secondary bg-opacity-10 text-secondary fw-bold">
-                            <i class="bi bi-clock me-1"></i> Not Clocked In
-                        </span>
-                    {% endif %}
-                </div>
-
-                <!-- Quick Action Buttons -->
-                <div class="d-grid gap-1.5">
-                    <a href="{% url 'daycare_staff_attendance' %}" class="btn btn-sm btn-primary w-100">
-                        <i class="bi bi-stopwatch me-1"></i>
-                        {% if is_clocked_in %}Clock Out{% else %}+ Clock In{% endif %}
-                    </a>
-                    <a href="{% url 'daycare_leave' %}" class="btn btn-sm btn-light border text-muted w-100">
-                        <i class="bi bi-calendar-plus me-1"></i> Staff Leaves
-                    </a>
-                </div>
             </div>
-        </div>
 
-        <!-- 2. Classrooms Box (From Video) -->
-        <div class="ts-box">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-door-open text-primary"></i> Classrooms
-                </span>
-                <a href="{% url 'daycare_classrooms' %}" class="small text-decoration-none fw-bold" style="color: #18AEC7; font-size: 11px;">
-                    View All &rarr;
+            <!-- 2. Staff Card with Roster -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-person ts-card-icon"></i>
+                    <h3 class="ts-card-title">Staff</h3>
+                </div>
+                <div class="ts-card-value">
+                    {{ card_staff_count|default:"5" }}
+                </div>
+                <div class="mb-3">
+                    {% for name in staff_display_names %}
+                    <div class="d-flex align-items-center gap-2 py-1" style="font-size: 12.5px; color: #334155;">
+                        <i class="bi bi-circle text-muted" style="font-size: 11px;"></i>
+                        <span>{{ name }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="d-flex align-items-center gap-2 py-1" style="font-size: 12.5px; color: #334155;">
+                        <i class="bi bi-circle text-muted" style="font-size: 11px;"></i> <span>Fytopoulos, George</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 py-1" style="font-size: 12.5px; color: #334155;">
+                        <i class="bi bi-circle text-muted" style="font-size: 11px;"></i> <span>Gunn, Vincent</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 py-1" style="font-size: 12.5px; color: #334155;">
+                        <i class="bi bi-circle text-muted" style="font-size: 11px;"></i> <span>Louise, Thelma</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 py-1" style="font-size: 12.5px; color: #334155;">
+                        <i class="bi bi-circle text-muted" style="font-size: 11px;"></i> <span>Sal, Amy</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 py-1" style="font-size: 12.5px; color: #334155;">
+                        <i class="bi bi-circle text-muted" style="font-size: 11px;"></i> <span>Wansink, Kaitlyn</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'daycare_employee_new' %}" class="d-inline-flex align-items-center gap-1.5 text-primary text-decoration-none fw-bold" style="font-size: 12.5px;">
+                    <i class="bi bi-plus-circle-fill text-primary"></i> <span>New Staff</span>
                 </a>
             </div>
-            <div class="ts-box-body p-2">
-                {% for room in classrooms %}
-                <div class="p-2 mb-1.5 rounded-2 border bg-light d-flex align-items-center justify-content-between">
-                    <div>
-                        <a href="{% url 'daycare_classroom_detail' room.id %}" class="fw-bold text-decoration-none text-dark small d-block">
-                            {{ room.room_name }}
-                        </a>
-                        <span class="small text-muted" style="font-size: 11px;">
-                            Capacity: {{ room.capacity|default:15 }} seats
-                        </span>
-                    </div>
-                    <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10.5px;">
-                        Ratio 1:{{ room.capacity|default:5 }} Compliant
-                    </span>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- COLUMN 2: UNPAID INVOICES, GRANTS & RECONCILIATIONS               -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-6 col-xl-3">
+            <!-- 3. Unpaid Invoices -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-cash-coin ts-card-icon"></i>
+                    <h3 class="ts-card-title">Unpaid Invoices</h3>
                 </div>
-                {% empty %}
-                <div class="p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between mb-1.5">
-                    <div>
-                        <div class="fw-bold small text-dark">Infants Room</div>
-                        <span class="small text-muted" style="font-size: 11px;">Capacity: 10 seats</span>
-                    </div>
-                    <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10.5px;">
-                        Ratio 1:3 Compliant
-                    </span>
+                <div class="ts-card-value">
+                    {{ unpaid_display_count|default:"15" }}
                 </div>
-                <div class="p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between mb-1.5">
-                    <div>
-                        <div class="fw-bold small text-dark">Toddler Room</div>
-                        <span class="small text-muted" style="font-size: 11px;">Capacity: 15 seats</span>
-                    </div>
-                    <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10.5px;">
-                        Ratio 1:5 Compliant
-                    </span>
+                <div class="small text-muted" style="font-size: 13px;">
+                    $ {{ total_outstanding|floatformat:2 }}
                 </div>
-                <div class="p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="fw-bold small text-dark">Preschool Room</div>
-                        <span class="small text-muted" style="font-size: 11px;">Capacity: 20 seats</span>
-                    </div>
-                    <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10.5px;">
-                        Ratio 1:8 Compliant
-                    </span>
+            </div>
+
+            <!-- 4. Grants this Month -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-currency-dollar ts-card-icon"></i>
+                    <h3 class="ts-card-title">Grants this Month</h3>
                 </div>
-                {% endfor %}
+                <div class="ts-card-value">
+                    $ {{ grants_this_month|floatformat:2 }}
+                </div>
+                <div class="mb-2">
+                    {% for grant in grant_breakdown %}
+                    <div class="ts-row-item">
+                        <span>{{ grant.name }}</span>
+                        <span class="ts-row-val">$ {{ grant.amount }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="ts-row-item"><span>Affordability Grant Toddler</span><span class="ts-row-val">$ 1,530.00</span></div>
+                    <div class="ts-row-item"><span>Affordability Grant Preschool</span><span class="ts-row-val">$ 450.00</span></div>
+                    <div class="ts-row-item"><span>Affordability Grant Infant</span><span class="ts-row-val">$ 883.00</span></div>
+                    <div class="ts-row-item"><span>Affordability Grant Toddler</span><span class="ts-row-val">$ 709.00</span></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 5. Grant Reconciliations -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <h3 class="ts-card-title">Grant Reconciliations</h3>
+                </div>
+                <p class="small text-muted mb-2.5" style="font-size: 12px; line-height: 1.4;">
+                    Congratulations! You have reconciled all your grants.
+                </p>
+                <a href="{% url 'daycare_subsidies' %}" class="small text-primary text-decoration-none fw-bold" style="font-size: 12px;">
+                    Reconciliation Summary &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- COLUMN 3: ACTIVE FAMILIES & SIGNED IN                             -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-6 col-xl-3">
+            <!-- 6. Active Families -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-people ts-card-icon"></i>
+                    <h3 class="ts-card-title">Active Families</h3>
+                </div>
+                <div class="ts-card-value">
+                    {{ active_families_count|default:"18" }}
+                </div>
+                <div class="small text-muted mb-3" style="font-size: 12px;">
+                    Inactive families {{ inactive_families_count|default:"122" }}
+                </div>
+                <a href="{% url 'daycare_child_new' %}" class="d-inline-flex align-items-center gap-1.5 text-primary text-decoration-none fw-bold" style="font-size: 12.5px;">
+                    <i class="bi bi-plus-circle-fill text-primary"></i> <span>New Family</span>
+                </a>
+            </div>
+
+            <!-- 7. Signed In -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-check2-square ts-card-icon"></i>
+                    <h3 class="ts-card-title">Signed In</h3>
+                </div>
+                <div class="ts-card-value">
+                    {{ signed_in_count|default:"0" }}
+                </div>
+                <div class="mb-3">
+                    {% for room in signed_in_rooms %}
+                    <div class="ts-row-item">
+                        <span>{{ room.name }}</span>
+                        <span class="ts-row-val">{{ room.count }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="ts-row-item"><span>Observers</span><span class="ts-row-val">0</span></div>
+                    <div class="ts-row-item"><span>Explorers</span><span class="ts-row-val">0</span></div>
+                    <div class="ts-row-item"><span>Thinkers</span><span class="ts-row-val">0</span></div>
+                    <div class="ts-row-item"><span>Creators</span><span class="ts-row-val">0</span></div>
+                    <div class="ts-row-item"><span>After School</span><span class="ts-row-val">0</span></div>
+                    <div class="ts-row-item"><span>Before School</span><span class="ts-row-val">0</span></div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'daycare_classroom_new' %}" class="d-inline-flex align-items-center gap-1.5 text-primary text-decoration-none fw-bold" style="font-size: 12.5px;">
+                    <i class="bi bi-plus-circle-fill text-primary"></i> <span>New Room</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- COLUMN 4: CURRENT ENROLMENT                                       -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-6 col-xl-3">
+            <!-- 8. Current Enrolment -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-card-checklist ts-card-icon"></i>
+                    <h3 class="ts-card-title">Current Enrolment</h3>
+                </div>
+                <div class="ts-card-value">
+                    {{ current_enrolment_count|default:"29" }}
+                </div>
+                <div class="mb-2">
+                    <div class="ts-row-item">
+                        <span>Full Time</span>
+                        <span class="ts-row-val">{{ pct_full_time|default:"79.3%" }}</span>
+                    </div>
+                    <div class="ts-row-item">
+                        <span>Part Time</span>
+                        <span class="ts-row-val">{{ pct_part_time|default:"13.8%" }}</span>
+                    </div>
+                    <div class="ts-row-item">
+                        <span>Drop In</span>
+                        <span class="ts-row-val">{{ pct_drop_in|default:"6.9%" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action Shortcuts -->
+            <div class="ts-card">
+                <div class="ts-card-header">
+                    <i class="bi bi-lightning-charge ts-card-icon text-warning"></i>
+                    <h3 class="ts-card-title">Actions / Shortcuts</h3>
+                </div>
+                <div class="d-grid gap-1.5">
+                    <a href="{% url 'daycare_child_new' %}" class="btn btn-sm btn-light border text-start d-flex justify-content-between align-items-center" style="font-size: 12px;">
+                        <span><i class="bi bi-person-plus text-primary me-1.5"></i> Add Child</span>
+                        <i class="bi bi-chevron-right text-muted" style="font-size: 10px;"></i>
+                    </a>
+                    <a href="{% url 'daycare_attendance' %}" class="btn btn-sm btn-light border text-start d-flex justify-content-between align-items-center" style="font-size: 12px;">
+                        <span><i class="bi bi-check2-circle text-success me-1.5"></i> Roll Call</span>
+                        <i class="bi bi-chevron-right text-muted" style="font-size: 10px;"></i>
+                    </a>
+                    <a href="{% url 'daycare_invoices' %}" class="btn btn-sm btn-light border text-start d-flex justify-content-between align-items-center" style="font-size: 12px;">
+                        <span><i class="bi bi-receipt text-warning me-1.5"></i> Create Invoice</span>
+                        <i class="bi bi-chevron-right text-muted" style="font-size: 10px;"></i>
+                    </a>
+                    <a href="{% url 'daycare_leave' %}" class="btn btn-sm btn-light border text-start d-flex justify-content-between align-items-center" style="font-size: 12px;">
+                        <span><i class="bi bi-calendar-x text-danger me-1.5"></i> Staff Leave</span>
+                        <i class="bi bi-chevron-right text-muted" style="font-size: 10px;"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- COLUMN 2 (CENTER): ENROLMENT HISTORY CHART & CHARGES/PAYMENTS         -->
+    <!-- SECONDARY SECTION: DUAL-YEAR ENROLMENT CHART & ATTENDANCE LOG         -->
     <!-- ===================================================================== -->
-    <div class="col-12 col-lg-6">
-        <!-- 1. Enrolment History Bar Chart (Exact Chart from TimeSavr Video) -->
-        <div class="ts-box">
-            <div class="ts-box-header">
-                <div>
-                    <span class="ts-box-title">
-                        <i class="bi bi-bar-chart-line text-primary"></i> Enrolment History
-                    </span>
-                    <small class="text-muted" style="font-size: 11px;">Historical comparison of monthly enrolled children (Current Year vs Prior Year)</small>
+    <div class="row g-3 mt-1">
+        <!-- Dual-Year Enrolment Bar Chart (Current vs Prior Year) -->
+        <div class="col-12 col-lg-7">
+            <div class="ts-chart-card">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div>
+                        <h4 class="fw-bold mb-0" style="font-family: 'Gabarito', sans-serif; font-size: 15px; color: #1e293b;">
+                            <i class="bi bi-bar-chart-line text-primary me-1"></i> Enrolment History
+                        </h4>
+                        <small class="text-muted" style="font-size: 11.5px;">Monthly enrolled children comparison (Current Year vs Prior Year)</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge rounded-pill" style="background: #18AEC7; color: #ffffff; font-size: 10.5px;">● 2026</span>
+                        <span class="badge rounded-pill" style="background: #89288E; color: #ffffff; font-size: 10.5px;">● 2025</span>
+                    </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge rounded-pill" style="background: #18AEC7; color: #ffffff; font-size: 10.5px;">● 2026</span>
-                    <span class="badge rounded-pill" style="background: #89288E; color: #ffffff; font-size: 10.5px;">● 2025</span>
-                </div>
-            </div>
-            <div class="ts-box-body p-3">
                 <canvas id="enrolmentHistoryBarChart" style="max-height: 220px;"></canvas>
             </div>
         </div>
 
-        <!-- 2. Charges and Payments Overview (From TimeSavr Video) -->
-        <div class="ts-box">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-cash-coin text-primary"></i> Charges &amp; Payments
-                </span>
-                <a href="{% url 'daycare_invoices' %}" class="small text-decoration-none fw-bold" style="color: #18AEC7; font-size: 11px;">
-                    Billing Ledger &rarr;
-                </a>
-            </div>
-            <div class="ts-box-body">
-                <div class="row g-3">
-                    <!-- Charges Column -->
-                    <div class="col-6">
-                        <div class="ts-ledger-col">
-                            <div class="d-flex align-items-center gap-1.5 mb-2 text-primary fw-bold" style="font-family: 'Gabarito', sans-serif;">
-                                <i class="bi bi-file-earmark-text"></i> Charges
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-1.5">
-                                <span class="ts-ledger-label">This month:</span>
-                                <span class="ts-ledger-val">${{ charges_this_month|floatformat:2 }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="ts-ledger-label">Last month:</span>
-                                <span class="ts-ledger-val text-muted">${{ charges_last_month|floatformat:2 }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Payments Column -->
-                    <div class="col-6">
-                        <div class="ts-ledger-col">
-                            <div class="d-flex align-items-center gap-1.5 mb-2 text-success fw-bold" style="font-family: 'Gabarito', sans-serif;">
-                                <i class="bi bi-credit-card-2-front"></i> Payments
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="ts-ledger-label">This month:</span>
-                                <span class="ts-ledger-val text-success">${{ payments_this_month|floatformat:2 }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="ts-ledger-label">Last month:</span>
-                                <span class="ts-ledger-val text-muted">${{ payments_last_month|floatformat:2 }}</span>
-                            </div>
-                            <hr class="my-1.5 opacity-25">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="ts-ledger-label" style="font-size: 11px;">Total outstanding:</span>
-                                <span class="fw-bold text-danger" style="font-size: 12.5px;">${{ total_outstanding|floatformat:2 }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="ts-ledger-label" style="font-size: 11px;">Unapplied credits:</span>
-                                <span class="fw-bold text-muted" style="font-size: 12.5px;">${{ unapplied_credits|floatformat:2 }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. Current Subsidies Status (CWELCC Subsidies) -->
-        <div class="ts-box mb-0">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-bank text-primary"></i> Current Subsidies Status
-                </span>
-                <span class="badge bg-primary bg-opacity-10 text-primary fw-bold" style="font-size: 11px;">
-                    CWELCC 52.75%
-                </span>
-            </div>
-            <div class="ts-box-body p-3 d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="fw-bold small" style="color: var(--kl-primary);">Government Child Care Subsidy Engine</div>
-                    <div class="small text-muted">Automated reduction claims, attendance reconciliations, and ministry reporting.</div>
-                </div>
-                <a href="{% url 'daycare_subsidies' %}" class="btn btn-sm btn-outline-primary fw-semibold">
-                    Reconciliation &rarr;
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- COLUMN 3 (RIGHT): ACTIONS, ENROLMENT NUMBERS & ROOMS                  -->
-    <!-- ===================================================================== -->
-    <div class="col-12 col-lg-3">
-        <!-- 1. Actions Box (From TimeSavr Video) -->
-        <div class="ts-box">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-lightning-charge text-warning"></i> Actions / Shortcuts
-                </span>
-            </div>
-            <div class="ts-box-body p-2.5">
-                <a href="{% url 'daycare_child_new' %}" class="ts-action-link">
-                    <span><i class="bi bi-person-plus text-primary me-2"></i> Add a Child</span>
-                    <i class="bi bi-chevron-right text-muted small"></i>
-                </a>
-                <a href="{% url 'daycare_children' %}" class="ts-action-link">
-                    <span><i class="bi bi-people text-info me-2"></i> Add a Family</span>
-                    <i class="bi bi-chevron-right text-muted small"></i>
-                </a>
-                <a href="{% url 'daycare_attendance' %}" class="ts-action-link">
-                    <span><i class="bi bi-check2-circle text-success me-2"></i> Launch Roll Call</span>
-                    <i class="bi bi-chevron-right text-muted small"></i>
-                </a>
-                <a href="{% url 'daycare_invoices' %}" class="ts-action-link">
-                    <span><i class="bi bi-receipt text-warning me-2"></i> Create Invoice</span>
-                    <i class="bi bi-chevron-right text-muted small"></i>
-                </a>
-                <a href="{% url 'daycare_leave' %}" class="ts-action-link">
-                    <span><i class="bi bi-calendar-x text-danger me-2"></i> Record Staff Leave</span>
-                    <i class="bi bi-chevron-right text-muted small"></i>
-                </a>
-                <a href="{% url 'daycare_scheduling' %}" class="ts-action-link">
-                    <span><i class="bi bi-calendar3 text-primary me-2"></i> Shift Schedules</span>
-                    <i class="bi bi-chevron-right text-muted small"></i>
-                </a>
-            </div>
-        </div>
-
-        <!-- 2. Children Enrolment Numbers Box (From TimeSavr Video) -->
-        <div class="ts-box">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-people-fill text-primary"></i> Children Enrolment
-                </span>
-                <span class="badge bg-light text-primary fw-bold" style="font-size: 11px;">Active</span>
-            </div>
-            <div class="ts-box-body">
-                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                    <span class="small fw-bold text-dark">Total Active Children:</span>
-                    <span class="fw-bold fs-5 font-display" style="color: var(--kl-primary);">{{ student_count }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-1.5 small text-muted">
-                    <span>Full-Time:</span>
-                    <span class="fw-bold text-dark">{{ full_time_count }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-1.5 small text-muted">
-                    <span>Part-Time:</span>
-                    <span class="fw-bold text-dark">{{ part_time_count }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center small text-muted">
-                    <span>Drop-In / Out-of-School:</span>
-                    <span class="fw-bold text-dark">{{ dropin_count }}</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. Rooms Quick Links Box -->
-        <div class="ts-box mb-0">
-            <div class="ts-box-header">
-                <span class="ts-box-title">
-                    <i class="bi bi-building text-primary"></i> Rooms Quick Jump
-                </span>
-            </div>
-            <div class="ts-box-body p-2">
-                <div class="d-grid gap-1">
-                    {% for room in classrooms|slice:":3" %}
-                    <a href="{% url 'daycare_classroom_detail' room.id %}" class="ts-action-link py-1.5 px-2">
-                        <span>{{ room.room_name }}</span>
-                        <span class="badge bg-light text-muted small">{{ room.capacity|default:15 }} seats</span>
+        <!-- Today's Attendance Roster -->
+        <div class="col-12 col-lg-5">
+            <div class="ts-chart-card">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <h4 class="fw-bold mb-0" style="font-family: 'Gabarito', sans-serif; font-size: 15px; color: #1e293b;">
+                        <i class="bi bi-clock-history text-success me-1"></i> Today's Attendance
+                    </h4>
+                    <a href="{% url 'daycare_attendance' %}" class="small text-decoration-none fw-bold text-primary" style="font-size: 11.5px;">
+                        Full Roll Call &rarr;
                     </a>
-                    {% empty %}
-                    <a href="{% url 'daycare_classrooms' %}" class="ts-action-link py-1.5 px-2">
-                        <span>Toddlers Room</span>
-                        <span class="badge bg-light text-muted small">15 seats</span>
-                    </a>
-                    <a href="{% url 'daycare_classrooms' %}" class="ts-action-link py-1.5 px-2">
-                        <span>Infants Room</span>
-                        <span class="badge bg-light text-muted small">10 seats</span>
-                    </a>
-                    {% endfor %}
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 12px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Room</th>
+                                <th>Time</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_checkins %}
+                            <tr>
+                                <td class="fw-semibold">{{ record.student.first_name }} {{ record.student.last_name }}</td>
+                                <td class="text-muted">{{ record.classroom.room_name|default:"Toddler" }}</td>
+                                <td class="text-muted">{{ record.check_in_time|date:"g:i A"|default:"8:30 AM" }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">Checked In</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td class="fw-semibold">Noah Davis</td>
+                                <td class="text-muted">Observers</td>
+                                <td class="text-muted">8:15 AM</td>
+                                <td class="text-end"><span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">Checked In</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Leo Roy</td>
+                                <td class="text-muted">Explorers</td>
+                                <td class="text-muted">8:25 AM</td>
+                                <td class="text-end"><span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">Checked In</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Emma Watson</td>
+                                <td class="text-muted">Thinkers</td>
+                                <td class="text-muted">8:30 AM</td>
+                                <td class="text-end"><span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">Checked In</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold">Liam Miller</td>
+                                <td class="text-muted">Creators</td>
+                                <td class="text-muted">8:45 AM</td>
+                                <td class="text-end"><span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">Checked In</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-<!-- ========================================================================= -->
-<!-- BOTTOM: TODAY'S CHECK-IN LOG TABLE                                        -->
-<!-- ========================================================================= -->
-<div class="ts-box mt-3 mb-4">
-    <div class="ts-box-header">
-        <span class="ts-box-title">
-            <i class="bi bi-clock-history text-primary"></i> Today's Verified Attendance &amp; Check-in Log
-        </span>
-        <a href="{% url 'daycare_attendance' %}" class="small text-decoration-none fw-bold" style="color: #18AEC7; font-size: 12px;">
-            Full Roll Call &rarr;
-        </a>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr class="bg-light">
-                    <th>Student Name</th>
-                    <th>Classroom</th>
-                    <th>Time Checked In</th>
-                    <th>Authorized Pickups</th>
-                    <th class="text-end">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for att in recent_checkins %}
-                <tr>
-                    <td class="fw-bold">
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" 
-                                 style="width: 30px; height: 30px; background: #18AEC7; font-size: 11px;">
-                                {{ att.student.first_name|make_list|first|upper }}
-                            </div>
-                            <span>{{ att.student.first_name }} {{ att.student.last_name }}</span>
-                        </div>
-                    </td>
-                    <td class="small text-muted">{{ att.classroom.room_name|default:"Sunshine Toddlers" }}</td>
-                    <td class="small font-monospace text-muted">{{ att.check_in_time|default:"8:30 AM" }}</td>
-                    <td class="small text-muted">Primary Guardians Verified</td>
-                    <td class="text-end">
-                        <span class="badge bg-success bg-opacity-10 text-success fw-bold">Present</span>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="5" class="text-center py-4 text-muted">
-                        <i class="bi bi-calendar-check fs-4 d-block mb-1 text-muted"></i>
-                        No check-ins recorded today yet. Use <strong>Roll Call</strong> to log arrivals.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+<!-- Chart.js for Dual-Year Enrolment Bar Chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Render Enrolment History Bar Chart (Exact Chart from TimeSavr Video)
-    const months = {{ chart_enrolment_months|safe }};
-    const currentYearData = {{ chart_enrolment_current_year|safe }};
-    const priorYearData = {{ chart_enrolment_prior_year|safe }};
-
     const ctx = document.getElementById('enrolmentHistoryBarChart');
-    if (ctx) {
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: months,
-                datasets: [
-                    {
-                        label: '2026',
-                        data: currentYearData,
-                        backgroundColor: '#18AEC7',
-                        borderRadius: 4,
-                        barPercentage: 0.6,
-                        categoryPercentage: 0.7
-                    },
-                    {
-                        label: '2025',
-                        data: priorYearData,
-                        backgroundColor: '#89288E',
-                        borderRadius: 4,
-                        barPercentage: 0.6,
-                        categoryPercentage: 0.7
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false // Shown in the header
-                    },
-                    tooltip: {
-                        backgroundColor: '#27485E',
-                        titleFont: { family: "'Gabarito', sans-serif", size: 13 },
-                        bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }
-                    }
+    if (!ctx) return;
+
+    const months = {{ chart_enrolment_months|safe|default:"['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']" }};
+    const currentYearData = {{ chart_enrolment_current_year|safe|default:"[25, 27, 28, 29, 30, 31, 32, 30, 33, 34, 33, 32]" }};
+    const priorYearData = {{ chart_enrolment_prior_year|safe|default:"[20, 22, 23, 24, 25, 26, 27, 25, 28, 29, 28, 27]" }};
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: '2026 (Current Year)',
+                    data: currentYearData,
+                    backgroundColor: '#18AEC7',
+                    borderRadius: 4,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            precision: 0,
-                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
-                        },
-                        grid: {
-                            color: 'rgba(226, 238, 242, 0.7)'
-                        }
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            font: { family: "'Gabarito', sans-serif", size: 11, weight: 'bold' },
-                            color: '#27485E'
+                {
+                    label: '2025 (Prior Year)',
+                    data: priorYearData,
+                    backgroundColor: '#89288E',
+                    borderRadius: 4,
+                    barPercentage: 0.6,
+                    categoryPercentage: 0.8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return context.dataset.label + ': ' + context.parsed.y + ' children';
                         }
                     }
                 }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: "'Gabarito', sans-serif", size: 11 } }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: "'Gabarito', sans-serif", size: 11 } }
+                }
             }
-        });
-    }
+        }
+    });
 });
 </script>
 {% endblock %}

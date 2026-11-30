@@ -1,570 +1,514 @@
 <style>
-/* TimeSavr Signature Childcare Gradient Sidebar Design System */
-.app-sidebar {
+/* ========================================================================= */
+/* TIMESAVR DUAL-RAIL SIDEBAR SYSTEM (Matches Video Demo & 3-Minute Intro)   */
+/* ========================================================================= */
+@media (min-width: 992px) {
+    :root {
+        --ks-sidebar-width: 330px !important;
+    }
+    .app-sidebar {
+        width: 330px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: transparent !important;
+        border-right: none !important;
+        box-shadow: 3px 0 16px rgba(47, 33, 70, 0.15) !important;
+    }
+    .app-main {
+        margin-left: 330px !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        width: 320px !important;
+        display: flex !important;
+        flex-direction: row !important;
+    }
+}
+
+/* Primary Sidebar Rail (Left Column - Gradient + Birds) */
+.ts-primary-rail {
+    width: 142px !important;
+    min-width: 142px !important;
+    height: 100vh !important;
+    background: linear-gradient(180deg, #4A336E 0%, #444E82 25%, #2B79A3 60%, #18AEC7 100%) !important;
+    color: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+    position: relative !important;
+}
+
+/* Primary Rail Brand / Logo */
+.ts-rail-brand {
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.ts-rail-brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #18AEC7;
+    font-weight: 900;
+    font-family: 'Gabarito', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.ts-rail-brand-text {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #ffffff;
+}
+
+/* Primary Rail Menu Links */
+.ts-rail-nav {
+    padding: 6px 0;
+    flex-grow: 1;
+}
+
+.ts-rail-link {
+    display: flex;
+    align-items: center;
+    padding: 7px 10px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    border-left: 3px solid transparent;
+    gap: 7px;
+    position: relative;
+}
+
+.ts-rail-link i {
+    font-size: 13px;
+    width: 16px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.ts-rail-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.ts-rail-link.active {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-weight: 700;
+    border-left-color: #FFBC7D;
+}
+
+/* Active Indicator Badge & Arrow for Daycare */
+.ts-rail-badge {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 6px;
+    line-height: 1.2;
+}
+
+.ts-rail-arrow {
+    font-size: 9px;
+    margin-left: 4px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.ts-rail-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+    margin: 6px 10px;
+}
+
+/* Flying Birds Watermark at bottom of Primary Rail */
+.ts-rail-footer {
+    padding: 8px 10px 10px 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.ts-birds-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    pointer-events: none;
+    opacity: 0.28;
+    z-index: 1;
+}
+
+.ts-tos-link {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: underline;
+    display: block;
+    position: relative;
+    z-index: 3;
+}
+
+/* ========================================================================= */
+/* Secondary Sub-Navigation Panel (Right Column - Lavender / Purple Panel)   */
+/* ========================================================================= */
+.ts-subnav-panel {
+    width: 188px !important;
+    min-width: 188px !important;
+    height: 100vh !important;
+    background: #8978A3 !important;
+    color: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 10px 8px !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: inset 1px 0 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Top Actions (+ New Room, Daycare Ratios) */
+.ts-sub-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    margin-bottom: 2px;
+}
+
+.ts-sub-action i {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.ts-sub-action:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.ts-sub-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 6px 0;
+}
+
+/* Status Lists (Active, Waiting, Unconfirmed, Terminated) */
+.ts-status-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    color: rgba(255, 255, 255, 0.95);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    margin-bottom: 2px;
+}
+
+.ts-status-item:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.ts-status-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ts-status-left i {
+    font-size: 12px;
+}
+
+.ts-status-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 0 4px;
+}
+
+/* Rooms List Section (Circled in Red in User Screenshot) */
+.ts-room-section-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 9px 2px 9px;
+}
+
+.ts-room-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    color: rgba(255, 255, 255, 0.92);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    margin-bottom: 1px;
+}
+
+.ts-room-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.ts-room-link.active {
+    background: #ffffff;
+    color: #4A336E;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.ts-room-link.active i {
+    color: #18AEC7;
+}
+
+/* Single-Column Fallback for SuperAdmin / Guardian */
+.ts-standard-sidebar {
+    width: 268px !important;
     background: linear-gradient(180deg, #18AEC7 0%, #2A82B8 32%, #5D3B89 70%, #89288E 100%) !important;
-    border-right: none !important;
     color: #ffffff !important;
-    box-shadow: 2px 0 16px rgba(24, 174, 199, 0.18) !important;
-}
-.sidebar-brand-header {
-    padding: 1.15rem 1.25rem !important;
-    background: transparent !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
-}
-.brand-logo-box {
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 10px !important;
-    background: #ffffff !important;
-    color: #18AEC7 !important;
-    font-weight: 800 !important;
-    font-family: 'Gabarito', sans-serif !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-}
-.brand-text-title {
-    color: #ffffff !important;
-    font-family: 'Gabarito', sans-serif !important;
-    font-size: 1.05rem !important;
-    font-weight: 800 !important;
-    line-height: 1.25 !important;
-}
-.brand-status-indicator {
-    color: #bce4e9 !important;
-    font-size: 0.68rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.04em !important;
-}
-.sidebar-section-title {
-    color: rgba(255, 255, 255, 0.65) !important;
-    font-size: 0.68rem !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.08em !important;
-    text-transform: uppercase !important;
-    padding: 1.1rem 0.85rem 0.35rem 0.85rem !important;
-}
-.sidebar-menu {
-    padding: 0.75rem 0.65rem !important;
-}
-.sidebar-link {
-    color: rgba(255, 255, 255, 0.9) !important;
-    font-weight: 600 !important;
-    font-size: 0.88rem !important;
-    border-radius: 10px !important;
-    padding: 0.58rem 0.85rem !important;
-    margin-bottom: 4px !important;
-    background: transparent !important;
-    transition: all 0.18s ease-in-out !important;
-    border: 1px solid transparent !important;
-}
-.sidebar-link i {
-    color: rgba(255, 255, 255, 0.95) !important;
-    font-size: 1.15rem !important;
-    transition: transform 0.18s ease !important;
-}
-.sidebar-link:hover {
-    color: #ffffff !important;
-    background-color: rgba(255, 255, 255, 0.16) !important;
-    transform: translateX(2px) !important;
-}
-.sidebar-link:hover i {
-    color: #ffffff !important;
-    transform: scale(1.1) !important;
-}
-
-/* Accordion Toggle (Parent Category) */
-.sidebar-dropdown-toggle {
-    cursor: pointer !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-.sidebar-dropdown-toggle:hover {
-    background-color: rgba(255, 255, 255, 0.16) !important;
-    color: #ffffff !important;
-}
-.sidebar-dropdown-toggle.active {
-    background-color: rgba(255, 255, 255, 0.22) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    box-shadow: none !important;
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
-}
-.sidebar-dropdown-toggle.active > i:first-child {
-    color: #ffffff !important;
-}
-.sidebar-dropdown-toggle .chevron-icon {
-    margin-left: auto !important;
-    font-size: 0.75rem !important;
-    color: rgba(255, 255, 255, 0.7) !important;
-    transition: transform 0.2s ease !important;
-}
-.sidebar-dropdown-toggle.active .chevron-icon,
-.sidebar-dropdown-toggle[aria-expanded="true"] .chevron-icon {
-    transform: rotate(90deg) !important;
-    color: #ffffff !important;
-}
-
-/* Submenu Accordion Container */
-.sidebar-submenu {
-    padding-left: 0.4rem !important;
-    margin-left: 1.15rem !important;
-    border-left: 2px solid rgba(255, 255, 255, 0.22) !important;
-    margin-top: 0.25rem !important;
-    margin-bottom: 0.5rem !important;
-}
-.sidebar-submenu .sidebar-link {
-    padding: 0.45rem 0.75rem !important;
-    font-size: 0.835rem !important;
-    font-weight: 500 !important;
-    color: rgba(255, 255, 255, 0.85) !important;
-    border-radius: 6px !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    margin-bottom: 2px !important;
-}
-.sidebar-submenu .sidebar-link i {
-    font-size: 0.95rem !important;
-    color: rgba(255, 255, 255, 0.75) !important;
-}
-.sidebar-submenu .sidebar-link:hover {
-    color: #ffffff !important;
-    background-color: rgba(255, 255, 255, 0.16) !important;
-}
-.sidebar-submenu .sidebar-link:hover i {
-    color: #ffffff !important;
-}
-
-/* Active Highlight for Submenu Items (Shift Scheduling, Children, etc.) */
-.sidebar-submenu .sidebar-link.active {
-    background-color: #ffffff !important;
-    color: #18AEC7 !important;
-    font-weight: 800 !important;
-    border-radius: 8px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-}
-.sidebar-submenu .sidebar-link.active i,
-.sidebar-submenu .sidebar-link.active span {
-    color: #18AEC7 !important;
-    font-weight: 800 !important;
-}
-
-/* Top-Level Standalone Active Link (e.g. Dashboard) */
-.sidebar-menu > a.sidebar-link.active {
-    background-color: #ffffff !important;
-    color: #18AEC7 !important;
-    font-weight: 800 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
-}
-.sidebar-menu > a.sidebar-link.active i,
-.sidebar-menu > a.sidebar-link.active span {
-    color: #18AEC7 !important;
-    font-weight: 800 !important;
-}
-
-/* User Footer */
-.sidebar-user-footer {
-    padding: 0.85rem 1.15rem !important;
-    background-color: rgba(0, 0, 0, 0.15) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-}
-.sidebar-user-avatar {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 8px !important;
-    background: #ffffff !important;
-    color: #18AEC7 !important;
-    font-weight: 700 !important;
+    overflow-y: auto !important;
+    height: 100vh !important;
 }
 </style>
+
 <aside class="app-sidebar" id="appSidebar">
-    <!-- Brand / Daycare Header -->
-    <div class="sidebar-brand-header">
-        <a href="{% url 'dashboard_router' %}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
-            {% if request.user.is_superuser or request.user.role == 'SuperAdmin' or request.user.role == 'Admin' or request.user.role == 'admin' %}
-            <div class="brand-logo-box" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-                K
-            </div>
-            <div class="min-w-0">
-                <div class="brand-text-title text-slate-900">
-                    <span>Kid<span style="color: #4f46e5;">Synq</span></span>
+    {% if request.user.is_superuser or request.user.role == 'SuperAdmin' or request.user.role == 'Admin' %}
+    <!-- ========================================================================= -->
+    <!-- SUPERADMIN CONSOLE SINGLE-RAIL SIDEBAR                                     -->
+    <!-- ========================================================================= -->
+    <div class="ts-standard-sidebar p-3">
+        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-light border-opacity-25">
+            <a href="{% url 'superadmin_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+                <div class="brand-logo-box bg-white text-primary fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">K</div>
+                <div>
+                    <div class="fw-bold" style="font-family: 'Gabarito', sans-serif;">KidSynq</div>
+                    <small class="text-white text-opacity-75" style="font-size: 10px;">Platform Admin</small>
                 </div>
-                <div class="brand-status-indicator" style="color: #4f46e5;">
-                    <span class="pulse-dot" style="background-color: #4f46e5;"></span> Platform Admin
+            </a>
+        </div>
+        <div class="d-grid gap-1">
+            <a href="{% url 'superadmin_dashboard' %}" class="ts-sub-action"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a href="{% url 'superadmin_daycares' %}" class="ts-sub-action"><i class="bi bi-buildings"></i> Daycares</a>
+            <a href="{% url 'superadmin_users' %}" class="ts-sub-action"><i class="bi bi-people"></i> Users</a>
+            <a href="{% url 'superadmin_plans' %}" class="ts-sub-action"><i class="bi bi-grid-1x2"></i> SaaS Plans</a>
+            <a href="{% url 'superadmin_subscriptions' %}" class="ts-sub-action"><i class="bi bi-card-checklist"></i> Subscriptions</a>
+            <a href="{% url 'superadmin_invoices' %}" class="ts-sub-action"><i class="bi bi-receipt"></i> Invoices</a>
+            <a href="{% url 'superadmin_analytics' %}" class="ts-sub-action"><i class="bi bi-graph-up-arrow"></i> Analytics</a>
+        </div>
+    </div>
+
+    {% elif request.user.role == 'Guardian' %}
+    <!-- ========================================================================= -->
+    <!-- GUARDIAN / FAMILY PORTAL SINGLE-RAIL SIDEBAR                              -->
+    <!-- ========================================================================= -->
+    <div class="ts-standard-sidebar p-3">
+        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-light border-opacity-25">
+            <a href="{% url 'family_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
+                <div class="brand-logo-box bg-white text-danger fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">F</div>
+                <div>
+                    <div class="fw-bold" style="font-family: 'Gabarito', sans-serif;">KidFamily</div>
+                    <small class="text-white text-opacity-75" style="font-size: 10px;">Family Portal</small>
                 </div>
-            </div>
-            {% elif request.user.role == 'Guardian' %}
-            <div class="brand-logo-box" style="background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);">
-                F
-            </div>
-            <div class="min-w-0">
-                <div class="brand-text-title text-slate-900">
-                    <span>Kid<span style="color: #e11d48;">Family</span></span>
-                </div>
-                <div class="brand-status-indicator" style="color: #e11d48;">
-                    <span class="pulse-dot" style="background-color: #e11d48;"></span> Guardian Portal
-                </div>
-            </div>
-            {% elif request.user.daycare %}
-            <div class="brand-logo-box">
+            </a>
+        </div>
+        <div class="d-grid gap-1">
+            <a href="{% url 'family_dashboard' %}" class="ts-sub-action"><i class="bi bi-house-door"></i> Dashboard</a>
+            <a href="{% url 'family_children' %}" class="ts-sub-action"><i class="bi bi-emoji-smile"></i> My Children</a>
+            <a href="{% url 'family_daily_reports' %}" class="ts-sub-action"><i class="bi bi-stars"></i> Daily Reports</a>
+            <a href="{% url 'family_attendance' %}" class="ts-sub-action"><i class="bi bi-calendar-check"></i> Attendance</a>
+            <a href="{% url 'family_billing' %}" class="ts-sub-action"><i class="bi bi-credit-card"></i> Tuition &amp; Invoices</a>
+            <a href="{% url 'family_profile_page' %}" class="ts-sub-action"><i class="bi bi-person-lines-fill"></i> Profile</a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- ========================================================================= -->
+    <!-- AUTHENTIC TIMESAVR DUAL-RAIL SIDEBAR (From Video & Screenshot)           -->
+    <!-- ========================================================================= -->
+    
+    <!-- RAIL 1: Primary Left Navigation Rail (Gradient + Birds Illustration) -->
+    <div class="ts-primary-rail">
+        <!-- Brand Header -->
+        <a href="{% url 'daycare_dashboard' %}" class="ts-rail-brand" title="{{ request.user.daycare.name|default:'Daycare' }}">
+            <div class="ts-rail-brand-icon">
                 {{ request.user.daycare.name|make_list|first|upper|default:"K" }}
             </div>
             <div class="min-w-0">
-                <div class="brand-text-title text-slate-900 text-truncate" style="max-width: 170px;"
-                    title="{{ request.user.daycare.name }}">
-                    {{ request.user.daycare.name }}
-                </div>
-                <div class="brand-status-indicator">
-                    <span class="pulse-dot"></span> Daycare Center
+                <div class="ts-rail-brand-text text-truncate">
+                    {% if request.user.daycare %}{{ request.user.daycare.name }}{% else %}TimeSavr{% endif %}
                 </div>
             </div>
-            {% else %}
-            <div class="brand-logo-box">K</div>
-            <div class="min-w-0">
-                <div class="brand-text-title">Kid<span class="brand-gradient">Synq</span></div>
-                <div class="brand-status-indicator"><span class="pulse-dot"></span> Online</div>
-            </div>
-            {% endif %}
         </a>
+
+        <!-- Main Navigation Links -->
+        <div class="ts-rail-nav">
+            <a href="{% url 'daycare_dashboard' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+            </a>
+            <a href="{% url 'daycare_employees' %}" class="ts-rail-link {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-people"></i> <span>Staff</span>
+            </a>
+            <a href="{% url 'daycare_children' %}" class="ts-rail-link {% if 'child' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-person-heart"></i> <span>Families</span>
+            </a>
+            
+            <!-- Daycare Primary Link (Active / Open Flyout) -->
+            <a href="{% url 'daycare_classrooms' %}" class="ts-rail-link active" title="Daycare Operations & Classrooms">
+                <i class="bi bi-check2-square"></i>
+                <span>Daycare</span>
+                <span class="ts-rail-badge">17</span>
+                <i class="bi bi-caret-right-fill ts-rail-arrow"></i>
+            </a>
+
+            <a href="{% url 'daycare_classrooms' %}?program=out-of-school" class="ts-rail-link">
+                <i class="bi bi-check-square"></i> <span>Out of School</span>
+            </a>
+            <a href="{% url 'daycare_classrooms' %}?type=dayhome" class="ts-rail-link">
+                <i class="bi bi-house-door"></i> <span>Dayhomes</span>
+            </a>
+            <a href="{% url 'daycare_attendance' %}" class="ts-rail-link {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-bar-chart-line"></i> <span>Reports</span>
+            </a>
+            <a href="{% url 'daycare_settings' %}" class="ts-rail-link {% if 'settings' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-person-badge"></i> <span>Admin</span>
+            </a>
+
+            <div class="ts-rail-divider"></div>
+
+            <a href="{% url 'daycare_compliance' %}" class="ts-rail-link">
+                <i class="bi bi-display"></i> <span>Agency</span>
+            </a>
+            <a href="{% url 'daycare_invoices' %}" class="ts-rail-link {% if 'invoice' in request.resolver_match.url_name or 'billing' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-currency-dollar"></i> <span>Finance</span>
+            </a>
+            <a href="{% url 'daycare_daily_reports' %}" class="ts-rail-link {% if 'daily_reports' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-pencil-square"></i> <span>Daily Reports</span>
+            </a>
+            <a href="{% url 'daycare_settings' %}" class="ts-rail-link">
+                <i class="bi bi-gear"></i> <span>Settings</span>
+            </a>
+        </div>
+
+        <!-- Flying Birds Watermark SVG at bottom of cyan gradient -->
+        <div class="ts-rail-footer">
+            <svg class="ts-birds-svg" viewBox="0 0 200 120" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
+                <!-- Geese flying V-formation silhouettes -->
+                <path d="M45,75 Q55,62 68,75 Q80,62 92,75 Q80,69 68,73 Q55,69 45,75 Z" />
+                <path d="M95,45 Q106,32 118,45 Q129,32 140,45 Q129,39 118,43 Q106,39 95,45 Z" />
+                <path d="M135,22 Q144,12 153,22 Q162,12 171,22 Q162,17 153,20 Q144,17 135,22 Z" />
+                <path d="M20,95 Q31,82 43,95 Q54,82 66,95 Q54,89 43,93 Q31,89 20,95 Z" />
+                <path d="M85,98 Q94,88 103,98 Q112,88 122,98 Q112,93 103,96 Q94,93 85,98 Z" />
+            </svg>
+            <a href="#" class="ts-tos-link">Terms of Service</a>
+        </div>
     </div>
 
-    <!-- Sidebar Scrollable Menu -->
-    <div class="sidebar-menu">
-        {% if request.user.is_superuser or request.user.role == 'SuperAdmin' or request.user.role == 'Admin' or request.user.role == 'admin' %}
-        <!-- ================= PLATFORM ADMIN NAVIGATION ================= -->
-        <div class="sidebar-section-title">Platform</div>
-        <a href="{% url 'superadmin_dashboard' %}"
-            class="sidebar-link {% if request.resolver_match.url_name == 'superadmin_dashboard' %}active{% endif %}">
-            <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+    <!-- RAIL 2: Secondary Lavender Sub-Panel (Circled in Red in User Screenshot) -->
+    <div class="ts-subnav-panel">
+        <!-- Top Actions -->
+        <a href="{% url 'daycare_classroom_new' %}" class="ts-sub-action">
+            <i class="bi bi-plus-circle"></i> <span>New Room</span>
+        </a>
+        <a href="{% url 'daycare_ratio_monitoring' %}" class="ts-sub-action">
+            <i class="bi bi-journal-text"></i> <span>Daycare Ratios</span>
         </a>
 
-        <div class="sidebar-section-title">Tenant Management</div>
-        <a href="{% url 'superadmin_daycares' %}"
-            class="sidebar-link {% if 'superadmin_daycare' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-buildings"></i> <span>Daycare Centers</span>
-        </a>
-        <a href="{% url 'superadmin_users' %}"
-            class="sidebar-link {% if 'superadmin_users' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-people"></i> <span>Platform Users</span>
-        </a>
+        <div class="ts-sub-divider"></div>
 
-        <div class="sidebar-section-title">SaaS Subscriptions</div>
-        <a href="{% url 'superadmin_plans' %}"
-            class="sidebar-link {% if 'superadmin_plans' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-grid-1x2"></i> <span>Subscription Plans</span>
+        <!-- Status Lists with Badges -->
+        <a href="{% url 'daycare_children' %}?status=active" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-check-circle"></i> Active List</span>
+            <span class="ts-status-count">{{ nav_active_count|default:23 }}</span>
         </a>
-        <a href="{% url 'superadmin_subscriptions' %}"
-            class="sidebar-link {% if 'superadmin_subscriptions' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-card-checklist"></i> <span>Assigned Subscriptions</span>
+        <a href="{% url 'daycare_waitlist' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-clock"></i> Waiting List</span>
+            <span class="ts-status-count">{{ nav_waiting_count|default:13 }}</span>
         </a>
-        <a href="{% url 'superadmin_invoices' %}"
-            class="sidebar-link {% if 'superadmin_invoices' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-receipt"></i> <span>Platform Invoices</span>
-        </a>
-        <a href="{% url 'superadmin_payments' %}"
-            class="sidebar-link {% if 'superadmin_payments' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-credit-card"></i> <span>Payment History</span>
-        </a>
-
-        <div class="sidebar-section-title">Governance & Analytics</div>
-        <a href="{% url 'superadmin_analytics' %}"
-            class="sidebar-link {% if 'superadmin_analytics' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-graph-up-arrow"></i> <span>SaaS Analytics</span>
-        </a>
-        <a href="{% url 'superadmin_ratio_rules' %}"
-            class="sidebar-link {% if 'superadmin_ratio_rules' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-shield-check"></i> <span>Provincial Ratio Rules</span>
-        </a>
-        <a href="{% url 'superadmin_audit_logs' %}"
-            class="sidebar-link {% if 'superadmin_audit_logs' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-journal-text"></i> <span>Audit Logs</span>
-        </a>
-        <a href="{% url 'superadmin_announcements' %}"
-            class="sidebar-link {% if 'superadmin_announcements' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-megaphone"></i> <span>Announcements</span>
-        </a>
-        <a href="{% url 'superadmin_tickets' %}"
-            class="sidebar-link {% if 'superadmin_tickets' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-life-preserver"></i> <span>Support Tickets</span>
-        </a>
-
-        {% elif request.user.role == 'Guardian' %}
-        <!-- ================= GUARDIAN / FAMILY PORTAL ================= -->
-        <div class="sidebar-section-title">Home</div>
-        <a href="{% url 'family_dashboard' %}"
-            class="sidebar-link {% if request.resolver_match.url_name == 'family_dashboard' %}active{% endif %}">
-            <i class="bi bi-house-door"></i> <span>Dashboard</span>
-        </a>
-
-        <div class="sidebar-section-title">My Family</div>
-        <a href="{% url 'family_children' %}"
-            class="sidebar-link {% if 'family_children' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-emoji-smile"></i> <span>My Children</span>
-        </a>
-        <a href="{% url 'family_profile_page' %}"
-            class="sidebar-link {% if 'family_profile' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-person-lines-fill"></i> <span>Family Profile</span>
-        </a>
-        <a href="{% url 'family_guardians_page' %}"
-            class="sidebar-link {% if 'family_guardians' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-shield-check"></i> <span>Authorized Pickups</span>
-        </a>
-
-        <div class="sidebar-section-title">Daily Activities</div>
-        <a href="{% url 'family_daily_reports' %}"
-            class="sidebar-link {% if 'family_daily_reports' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-stars"></i> <span>Daily Reports & Photos</span>
-        </a>
-        <a href="{% url 'family_attendance' %}"
-            class="sidebar-link {% if 'family_attendance' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-calendar-check"></i> <span>Attendance Record</span>
-        </a>
-
-        <div class="sidebar-section-title">Billing & Records</div>
-        <a href="{% url 'family_billing' %}"
-            class="sidebar-link {% if 'family_billing' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-credit-card"></i> <span>Tuition & Invoices</span>
-        </a>
-        <a href="{% url 'family_documents' %}"
-            class="sidebar-link {% if 'family_documents' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-file-earmark-text"></i> <span>Tax Slips & Files</span>
-        </a>
-        <a href="{% url 'family_consents' %}"
-            class="sidebar-link {% if 'family_consents' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-pen"></i> <span>Digital Consent Forms</span>
-        </a>
-
-        {% else %}
-        <!-- ================= DAYCARE ADMIN & STAFF TASKS ================= -->
-        <div class="sidebar-section-title">Main</div>
-        <a href="{% url 'daycare_dashboard' %}"
-            class="sidebar-link {% if request.resolver_match.url_name == 'daycare_dashboard' %}active{% endif %}">
-            <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
-        </a>
-        <a href="{% url 'daycare_chat' %}"
-            class="sidebar-link {% if request.resolver_match.url_name == 'daycare_chat' %}active{% endif %}"
-            style="{% if request.resolver_match.url_name != 'daycare_chat' %}color: #2563eb !important; font-weight: 600;{% endif %}">
-            <i class="bi bi-robot" style="color: #6366f1 !important;"></i> <span>Operations Copilot</span>
-            <span class="badge rounded-pill ms-auto" style="background: linear-gradient(135deg, #6366f1, #06b6d4); font-size: 0.65rem; color: #fff; padding: 2px 7px;">AI</span>
-        </a>
-
-        <!-- 1. STAFF & HR TASKS (Accordion) -->
-        <div class="sidebar-section-title">Human Resources</div>
-        <div class="sidebar-link sidebar-dropdown-toggle {% if 'employee' in request.resolver_match.url_name or 'scheduling' in request.resolver_match.url_name or 'timesheet' in request.resolver_match.url_name or 'leave' in request.resolver_match.url_name or 'credential' in request.resolver_match.url_name %}active{% endif %}"
-            data-bs-toggle="collapse" data-bs-target="#menuStaff" aria-expanded="false">
-            <i class="bi bi-briefcase"></i> <span>Staff & Educators</span>
-            <i class="bi bi-chevron-right chevron-icon"></i>
-        </div>
-        <div class="collapse sidebar-submenu" id="menuStaff">
-            <a href="{% url 'daycare_employees' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_employees' or request.resolver_match.url_name == 'daycare_employee_detail' %}active{% endif %}">
-                <i class="bi bi-people"></i> <span>Staff Directory</span>
-            </a>
-            <a href="{% url 'daycare_employee_new' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_employee_new' %}active{% endif %}">
-                <i class="bi bi-person-plus"></i> <span>Add New Staff</span>
-            </a>
-            <a href="{% url 'daycare_scheduling' %}"
-                class="sidebar-link {% if 'daycare_scheduling' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-calendar3"></i> <span>Shift Scheduling</span>
-            </a>
-            <a href="{% url 'daycare_staff_attendance' %}"
-                class="sidebar-link {% if 'daycare_staff_attendance' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-clock-history"></i> <span>Staff Time Clock</span>
-            </a>
-            <a href="{% url 'daycare_timesheets' %}"
-                class="sidebar-link {% if 'daycare_timesheets' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-clipboard-check"></i> <span>Timesheet Hours</span>
-            </a>
-            <a href="{% url 'daycare_leave' %}"
-                class="sidebar-link {% if 'daycare_leave' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-calendar-x"></i> <span>Leave Requests</span>
-            </a>
-            <a href="{% url 'daycare_credentials' %}"
-                class="sidebar-link {% if 'daycare_credentials' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-award"></i> <span>ECE Credentials</span>
-            </a>
-        </div>
-
-        <!-- 2. CHILDREN & FAMILIES (Accordion) -->
-        <div class="sidebar-section-title">Students & Families</div>
-        <div class="sidebar-link sidebar-dropdown-toggle {% if 'children' in request.resolver_match.url_name or 'child' in request.resolver_match.url_name or 'admission' in request.resolver_match.url_name or 'waitlist' in request.resolver_match.url_name or 'health' in request.resolver_match.url_name %}active{% endif %}"
-            data-bs-toggle="collapse" data-bs-target="#menuChildren" aria-expanded="false">
-            <i class="bi bi-mortarboard"></i> <span>Children & Families</span>
-            <i class="bi bi-chevron-right chevron-icon"></i>
-        </div>
-        <div class="collapse sidebar-submenu" id="menuChildren">
-            <a href="{% url 'daycare_children' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_children' or request.resolver_match.url_name == 'daycare_child_detail' %}active{% endif %}">
-                <i class="bi bi-person-heart"></i> <span>Children Roster</span>
-            </a>
-            <a href="{% url 'daycare_child_new' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_child_new' %}active{% endif %}">
-                <i class="bi bi-person-plus"></i> <span>Enroll New Child</span>
-            </a>
-            <a href="{% url 'daycare_admissions' %}"
-                class="sidebar-link {% if 'daycare_admissions' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-inbox"></i> <span>Admissions Inquiries</span>
-            </a>
-            <a href="{% url 'daycare_waitlist' %}"
-                class="sidebar-link {% if 'daycare_waitlist' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-hourglass-split"></i> <span>Waitlist Queue</span>
-            </a>
-            <a href="{% url 'daycare_health' %}"
-                class="sidebar-link {% if 'daycare_health' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-heart-pulse"></i> <span>Health & Allergies</span>
-            </a>
-        </div>
-
-        <!-- 3. CLASSROOMS & ROOMS (Accordion) -->
-        <div class="sidebar-section-title">Rooms & Learning</div>
-        <div class="sidebar-link sidebar-dropdown-toggle {% if 'classroom' in request.resolver_match.url_name or 'ratio' in request.resolver_match.url_name or 'program' in request.resolver_match.url_name %}active{% endif %}"
-            data-bs-toggle="collapse" data-bs-target="#menuClassrooms" aria-expanded="false">
-            <i class="bi bi-door-open"></i> <span>Classrooms & Ratio</span>
-            <i class="bi bi-chevron-right chevron-icon"></i>
-        </div>
-        <div class="collapse sidebar-submenu" id="menuClassrooms">
-            <a href="{% url 'daycare_classrooms' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_classrooms' or request.resolver_match.url_name == 'daycare_classroom_detail' %}active{% endif %}">
-                <i class="bi bi-list-check"></i> <span>Classrooms Roster</span>
-            </a>
-            <a href="{% url 'daycare_classroom_new' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_classroom_new' %}active{% endif %}">
-                <i class="bi bi-plus-square"></i> <span>Add Classroom</span>
-            </a>
-            <a href="{% url 'daycare_ratio_monitoring' %}"
-                class="sidebar-link {% if 'daycare_ratio' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-pie-chart"></i> <span>Live Ratio Monitor</span>
-            </a>
-            <a href="{% url 'daycare_programs' %}"
-                class="sidebar-link {% if 'daycare_programs' in request.resolver_match.url_name or 'age_groups' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-book"></i> <span>Programs & Curriculum</span>
-            </a>
-        </div>
-
-        <!-- 4. DAILY OPERATIONS (Accordion) -->
-        <div class="sidebar-section-title">Daily Operations</div>
-        <div class="sidebar-link sidebar-dropdown-toggle {% if 'attendance' in request.resolver_match.url_name or 'safe_arrival' in request.resolver_match.url_name or 'pickup' in request.resolver_match.url_name or 'daily_reports' in request.resolver_match.url_name %}active{% endif %}"
-            data-bs-toggle="collapse" data-bs-target="#menuDailyOps" aria-expanded="false">
-            <i class="bi bi-calendar-check"></i> <span>Attendance & Ops</span>
-            <i class="bi bi-chevron-right chevron-icon"></i>
-        </div>
-        <div class="collapse sidebar-submenu" id="menuDailyOps">
-            <a href="{% url 'daycare_attendance' %}"
-                class="sidebar-link {% if request.resolver_match.url_name == 'daycare_attendance' %}active{% endif %}">
-                <i class="bi bi-check2-circle"></i> <span>Daily Roll Call</span>
-            </a>
-            <a href="{% url 'daycare_attendance_command' %}"
-                class="sidebar-link {% if 'daycare_attendance_command' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-grid-3x3"></i> <span>Attendance Command</span>
-            </a>
-            <a href="{% url 'daycare_safe_arrival' %}"
-                class="sidebar-link {% if 'daycare_safe_arrival' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-shield-exclamation"></i> <span>Safe Arrival Hub</span>
-            </a>
-            <a href="{% url 'daycare_pickup_verification' %}"
-                class="sidebar-link {% if 'daycare_pickup_verification' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-qr-code-scan"></i> <span>Pickup Kiosk</span>
-            </a>
-            <a href="{% url 'daycare_daily_reports' %}"
-                class="sidebar-link {% if 'daycare_daily_reports' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-journal-check"></i> <span>Daily Activity Reports</span>
-            </a>
-        </div>
-
-        <!-- 5. BILLING & FINANCE (Accordion) -->
-        <div class="sidebar-section-title">Finance & Billing</div>
-        <div class="sidebar-link sidebar-dropdown-toggle {% if 'invoices' in request.resolver_match.url_name or 'payments' in request.resolver_match.url_name or 'subsidies' in request.resolver_match.url_name or 'tax_receipts' in request.resolver_match.url_name or 'fee_structures' in request.resolver_match.url_name or 'subscription' in request.resolver_match.url_name %}active{% endif %}"
-            data-bs-toggle="collapse" data-bs-target="#menuBilling" aria-expanded="false">
-            <i class="bi bi-credit-card"></i> <span>Finance & Invoicing</span>
-            <i class="bi bi-chevron-right chevron-icon"></i>
-        </div>
-        <div class="collapse sidebar-submenu" id="menuBilling">
-            <a href="{% url 'daycare_invoices' %}"
-                class="sidebar-link {% if 'daycare_invoices' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-receipt"></i> <span>Tuition Invoices</span>
-            </a>
-            <a href="{% url 'daycare_payments' %}"
-                class="sidebar-link {% if 'daycare_payments' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-cash-stack"></i> <span>Payments & Receipts</span>
-            </a>
-            <a href="{% url 'daycare_subsidies' %}"
-                class="sidebar-link {% if 'daycare_subsidies' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-bank"></i> <span>Subsidies & CWELCC</span>
-            </a>
-            <a href="{% url 'daycare_tax_receipts' %}"
-                class="sidebar-link {% if 'daycare_tax_receipts' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-file-earmark-text"></i> <span>Tax Statements (CRA)</span>
-            </a>
-            <a href="{% url 'daycare_fee_structures' %}"
-                class="sidebar-link {% if 'daycare_fee_structures' in request.resolver_match.url_name or 'daycare_discounts' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-tags"></i> <span>Fee Plans & Pricing</span>
-            </a>
-            <a href="{% url 'daycare_subscription' %}"
-                class="sidebar-link {% if 'daycare_subscription' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-cloud-check"></i> <span>Platform SaaS Plan</span>
-            </a>
-        </div>
-
-        <!-- 6. CENTER ADMIN & PROTOCOLS (Accordion) -->
-        <div class="sidebar-section-title">Administration</div>
-        <div class="sidebar-link sidebar-dropdown-toggle {% if 'settings' in request.resolver_match.url_name or 'emergency' in request.resolver_match.url_name or 'holidays' in request.resolver_match.url_name or 'compliance' in request.resolver_match.url_name or 'documents' in request.resolver_match.url_name or 'communication' in request.resolver_match.url_name or 'branches' in request.resolver_match.url_name %}active{% endif %}"
-            data-bs-toggle="collapse" data-bs-target="#menuAdmin" aria-expanded="false">
-            <i class="bi bi-gear"></i> <span>Center Settings</span>
-            <i class="bi bi-chevron-right chevron-icon"></i>
-        </div>
-        <div class="collapse sidebar-submenu" id="menuAdmin">
-            <a href="{% url 'daycare_settings' %}"
-                class="sidebar-link {% if 'daycare_settings' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-sliders"></i> <span>Center Settings</span>
-            </a>
-            <a href="{% url 'daycare_emergency_info' %}"
-                class="sidebar-link {% if 'daycare_emergency_info' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-shield-plus"></i> <span>Emergency Protocols</span>
-            </a>
-            <a href="{% url 'daycare_holidays' %}"
-                class="sidebar-link {% if 'daycare_holidays' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-calendar-event"></i> <span>Center Holidays</span>
-            </a>
-            <a href="{% url 'daycare_compliance' %}"
-                class="sidebar-link {% if 'daycare_compliance' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-patch-check"></i> <span>Compliance & Licensing</span>
-            </a>
-            <a href="{% url 'daycare_documents' %}"
-                class="sidebar-link {% if 'daycare_documents' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-folder2-open"></i> <span>Document Repository</span>
-            </a>
-            <a href="{% url 'daycare_communication' %}"
-                class="sidebar-link {% if 'daycare_communication' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-megaphone"></i> <span>Announcements</span>
-            </a>
-            <a href="{% url 'daycare_branches' %}"
-                class="sidebar-link {% if 'daycare_branches' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-geo-alt"></i> <span>Branches & Locations</span>
-            </a>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- Sidebar User Footer -->
-    <div class="sidebar-user-footer">
-        <div class="sidebar-user-avatar">
-            {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
-        </div>
-        <div class="flex-grow-1 min-w-0">
-            <div class="text-slate-900 fw-bold small text-truncate leading-tight">
-                {{ request.user.get_full_name|default:request.user.username }}
+        <a href="{% url 'daycare_admissions' %}" class="ts-status-item">
+            <span class="ts-status-left">
+                <i class="bi bi-flag-fill text-danger"></i> Unconfirmed List
+            </span>
+            <div class="d-flex align-items-center gap-1">
+                <span class="badge bg-danger rounded-pill" style="font-size: 9px; padding: 1px 4px;">17</span>
+                <span class="ts-status-count">{{ nav_unconfirmed_count|default:24 }}</span>
             </div>
-            <div class="text-muted text-truncate" style="font-size: 0.72rem;">
-                {{ request.user.role|default:"User" }}
-            </div>
-        </div>
-        <form method="post" action="{% url 'logout' %}" class="m-0">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-link text-slate-400 p-1 hover-text-danger" title="Sign Out">
-                <i class="bi bi-box-arrow-right fs-5 text-secondary"></i>
-            </button>
-        </form>
+        </a>
+        <a href="{% url 'daycare_children' %}?status=terminated" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-x-circle"></i> Terminated List</span>
+            <span class="ts-status-count">{{ nav_terminated_count|default:4 }}</span>
+        </a>
+
+        <div class="ts-sub-divider"></div>
+
+        <!-- ROOMS SECTION (EXACT ITEMS CIRCLED IN RED IN USER SCREENSHOT) -->
+        <div class="ts-room-section-header">Rooms</div>
+
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link active">
+            <span>All Daycare</span>
+        </a>
+
+        <!-- Target Rooms from Video & Screenshot (Observers, Explorers, Thinkers, Creators) -->
+        {% for room in nav_classrooms %}
+        <a href="{% url 'daycare_classroom_detail' room.id %}" class="ts-room-link">
+            <span>{{ room.room_name }}</span>
+        </a>
+        {% empty %}
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
+            <span>Observers</span>
+        </a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
+            <span>Explorers</span>
+        </a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
+            <span>Thinkers</span>
+        </a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
+            <span>Creators</span>
+        </a>
+        {% endfor %}
+
+        <div class="ts-sub-divider"></div>
+
+        <!-- Full Room List Link -->
+        <a href="{% url 'daycare_classrooms' %}" class="ts-sub-action">
+            <i class="bi bi-list-task"></i> <span>Full Room List</span>
+        </a>
     </div>
+    {% endif %}
 </aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>

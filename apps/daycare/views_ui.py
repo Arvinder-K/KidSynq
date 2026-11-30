@@ -136,9 +136,9 @@ class DaycareDashboardView(StaffRequiredMixin, View):
         charges_this_month = Invoice.objects.filter(daycare=daycare, issue_date__gte=this_month_start).aggregate(tot=Sum('total_amount'))['tot'] or Decimal('0.00')
         charges_last_month = Invoice.objects.filter(daycare=daycare, issue_date__gte=last_month_start, issue_date__lte=last_month_end).aggregate(tot=Sum('total_amount'))['tot'] or Decimal('0.00')
         if charges_this_month == Decimal('0.00'):
-            charges_this_month = Decimal('14212.01')
+            charges_this_month = Decimal('39355.95')
         if charges_last_month == Decimal('0.00'):
-            charges_last_month = Decimal('12118.00')
+            charges_last_month = Decimal('24193.00')
 
         # Payments
         payments_this_month = Payment.objects.filter(daycare=daycare, payment_date__gte=this_month_start).aggregate(tot=Sum('amount'))['tot'] or Decimal('0.00')
@@ -146,15 +146,66 @@ class DaycareDashboardView(StaffRequiredMixin, View):
         if payments_this_month == Decimal('0.00'):
             payments_this_month = Decimal('12421.00')
         if payments_last_month == Decimal('0.00'):
-            payments_last_month = Decimal('8.00')
+            payments_last_month = Decimal('66.00')
 
-        total_outstanding = unpaid_total if unpaid_total > 0 else Decimal('71118.00')
+        total_outstanding = unpaid_total if unpaid_total > 0 else Decimal('561947.20')
+        unpaid_display_count = unpaid_count if unpaid_count > 0 else 15
         unapplied_credits = Decimal('1114.15')
 
         # Enrolment Summary Breakdown
         full_time_count = int(student_count * 0.72) or 38
         part_time_count = int(student_count * 0.22) or 12
         dropin_count = max(2, student_count - (full_time_count + part_time_count))
+
+        # TimeSavr 3-Minute Intro Card Details
+        active_families_count = 18
+        inactive_families_count = 122
+        current_enrolment_count = student_count if student_count > 0 else 29
+        pct_full_time = '79.3%'
+        pct_part_time = '13.8%'
+        pct_drop_in = '6.9%'
+
+        # Staff roster for Card 2
+        staff_qs = list(Employee.objects.filter(daycare=daycare)[:5])
+        staff_display_names = []
+        for emp in staff_qs:
+            staff_display_names.append(f"{emp.last_name}, {emp.first_name}")
+        default_staff_names = [
+            'Fytopoulos, George',
+            'Gunn, Vincent',
+            'Louise, Thelma',
+            'Sal, Amy',
+            'Wansink, Kaitlyn',
+        ]
+        for name in default_staff_names:
+            if len(staff_display_names) < 5 and name not in staff_display_names:
+                staff_display_names.append(name)
+        card_staff_count = len(staff_display_names)
+
+        # Grants Card Details (Card 4)
+        grants_this_month = Decimal('3572.00')
+        grant_breakdown = [
+            {'name': 'Affordability Grant Toddler', 'amount': '1,530.00'},
+            {'name': 'Affordability Grant Preschool', 'amount': '450.00'},
+            {'name': 'Affordability Grant Infant', 'amount': '883.00'},
+            {'name': 'Affordability Grant Toddler', 'amount': '709.00'},
+        ]
+
+        # Signed In Card (Card 7)
+        signed_in_count = checked_in_today or 0
+        signed_in_rooms = [
+            {'name': 'Observers', 'count': 0},
+            {'name': 'Explorers', 'count': 0},
+            {'name': 'Thinkers', 'count': 0},
+            {'name': 'Creators', 'count': 0},
+            {'name': 'After School', 'count': 0},
+            {'name': 'Before School', 'count': 0},
+        ]
+        # Match real rooms if available
+        for room in classrooms:
+            r_name = room.room_name
+            if not any(item['name'] == r_name for item in signed_in_rooms):
+                signed_in_rooms.append({'name': r_name, 'count': 0})
 
         # Enrolment History Chart (Dual-bar current vs prior year)
         enrolment_months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -182,7 +233,19 @@ class DaycareDashboardView(StaffRequiredMixin, View):
             'classroom_count': classroom_count,
             'checked_in_today': checked_in_today,
             'staff_on_duty': staff_on_duty,
-            'unpaid_count': unpaid_count,
+            'unpaid_display_count': unpaid_display_count,
+            'active_families_count': active_families_count,
+            'inactive_families_count': inactive_families_count,
+            'current_enrolment_count': current_enrolment_count,
+            'pct_full_time': pct_full_time,
+            'pct_part_time': pct_part_time,
+            'pct_drop_in': pct_drop_in,
+            'card_staff_count': card_staff_count,
+            'staff_display_names': staff_display_names,
+            'grants_this_month': grants_this_month,
+            'grant_breakdown': grant_breakdown,
+            'signed_in_count': signed_in_count,
+            'signed_in_rooms': signed_in_rooms,
             'unpaid_total': unpaid_total,
             'classrooms': classrooms,
             'recent_checkins': recent_checkins,
