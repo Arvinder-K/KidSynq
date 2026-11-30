@@ -10,27 +10,28 @@
    Dual Split-Screen Architecture (Linear & Stripe Inspired)
    ========================================================================== */
 :root {
-    --ks-brand-blue: #0284c7;
-    --ks-brand-navy: #0f172a;
-    --ks-brand-indigo: #2563eb;
-    --ks-brand-teal: #0d9488;
-    --ks-slate-900: #0f172a;
-    --ks-slate-800: #1e293b;
-    --ks-slate-700: #334155;
-    --ks-slate-600: #475569;
+    --ks-brand-blue: #27485E;
+    --ks-brand-navy: #06283F;
+    --ks-brand-indigo: #3D698B;
+    --ks-brand-teal: #D34371;
+    --ks-brand-accent: #D34371;
+    --ks-slate-900: #27485E;
+    --ks-slate-800: #27485E;
+    --ks-slate-700: #3D698B;
+    --ks-slate-600: #5a7689;
     --ks-slate-500: #64748b;
     --ks-slate-400: #94a3b8;
     --ks-slate-300: #cbd5e1;
     --ks-slate-200: #e2e8f0;
     --ks-slate-100: #f1f5f9;
-    --ks-slate-50: #f8fafc;
+    --ks-slate-50: #f7fbfd;
 }
 
 html, body {
     height: 100%;
     margin: 0;
     padding: 0;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Gabarito', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: var(--ks-slate-800);
     background-color: #ffffff;
     -webkit-font-smoothing: antialiased;
@@ -387,9 +388,10 @@ html, body {
 
 .portal-segmented-btn.is-active {
     background: #ffffff;
-    color: var(--ks-brand-blue);
+    color: #27485E;
     font-weight: 700;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 8px rgba(39, 72, 94, 0.12);
+    border-bottom: 2px solid #D34371;
 }
 
 .portal-segmented-btn.is-active i {
@@ -521,17 +523,20 @@ html, body {
 .btn-submit-pro {
     width: 100%;
     height: 48px;
-    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    background: #D34371;
     color: #ffffff !important;
     border: none;
     border-radius: 10px;
     font-size: 0.95rem;
     font-weight: 700;
+    font-family: 'Gabarito', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    box-shadow: 0 4px 14px rgba(211, 67, 113, 0.28);
     transition: all 0.2s cubic-bezier(0.2, 0.8, 0.4, 1);
     cursor: pointer;
     text-decoration: none;
@@ -540,7 +545,8 @@ html, body {
 
 .btn-submit-pro:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    background: #be3561;
+    box-shadow: 0 6px 20px rgba(211, 67, 113, 0.4);
     color: #ffffff !important;
 }
 

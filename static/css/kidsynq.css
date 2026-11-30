@@ -6,34 +6,55 @@
 
 :root {
     --ks-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --ks-font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    --ks-font-display: 'Gabarito', 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    --ks-font-brand: 'Gabarito', sans-serif;
 
-    /* Brand Primary Palette (Teal / Cyan / Emerald) */
-    --ks-primary: #0d9488;
-    --ks-primary-hover: #0f766e;
-    --ks-primary-light: #f0fdfa;
-    --ks-primary-border: #99f6e4;
-    --ks-primary-gradient: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+    /* KinderLogix Brand Identity Palette */
+    --ks-navy: #27485E;
+    --ks-navy-dark: #06283F;
+    --ks-navy-hover: #1b3546;
+    --ks-navy-gradient: linear-gradient(225deg, #27485E 0%, #06283F 100%);
+
+    --ks-steel: #3D698B;
+    --ks-steel-hover: #2e5370;
+
+    --ks-accent: #D34371;
+    --ks-accent-hover: #be3561;
+    --ks-accent-light: #fdf2f6;
+    --ks-accent-border: #f8b4cb;
+    --ks-accent-gradient: linear-gradient(135deg, #D34371 0%, #E85D88 100%);
+
+    --ks-aqua: #BCE4E9;
+    --ks-aqua-light: #eaf7f9;
+    --ks-sage: #95BCC5;
+    --ks-peach: #FFBC7D;
+
+    /* Brand Primary Action Palette (Maps to KinderLogix Accent for High-Conversion CTAs) */
+    --ks-primary: #D34371;
+    --ks-primary-hover: #be3561;
+    --ks-primary-light: #fdf2f6;
+    --ks-primary-border: #f8b4cb;
+    --ks-primary-gradient: linear-gradient(135deg, #D34371 0%, #E85D88 100%);
     
-    /* Vibrant Accent Colors */
-    --ks-cyan: #06b6d4;
-    --ks-cyan-gradient: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
-    --ks-indigo: #4f46e5;
-    --ks-indigo-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    /* Secondary & Complementary Accent Colors */
+    --ks-cyan: #3D698B;
+    --ks-cyan-gradient: linear-gradient(135deg, #3D698B 0%, #27485E 100%);
+    --ks-indigo: #27485E;
+    --ks-indigo-gradient: linear-gradient(135deg, #3D698B 0%, #27485E 100%);
     --ks-emerald: #10b981;
     --ks-emerald-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
     --ks-amber: #f59e0b;
     --ks-amber-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    --ks-rose: #f43f5e;
-    --ks-rose-gradient: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+    --ks-rose: #D34371;
+    --ks-rose-gradient: linear-gradient(135deg, #D34371 0%, #be3561 100%);
     --ks-purple: #8b5cf6;
     --ks-purple-gradient: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
 
     /* Slate Grayscale */
     --ks-slate-900: #0f172a;
     --ks-slate-800: #1e293b;
-    --ks-slate-700: #334155;
-    --ks-slate-600: #475569;
+    --ks-slate-700: #27485E;
+    --ks-slate-600: #3D698B;
     --ks-slate-500: #64748b;
     --ks-slate-400: #94a3b8;
     --ks-slate-300: #cbd5e1;
@@ -41,18 +62,18 @@
     --ks-slate-100: #f1f5f9;
     --ks-slate-50: #f8fafc;
 
-    /* Sidebar Light Theme */
+    /* Sidebar Light Theme (KinderLogix Clean Slate) */
     --ks-sidebar-bg: #ffffff;
     --ks-sidebar-header-bg: #ffffff;
-    --ks-sidebar-text: #475569;
-    --ks-sidebar-hover-bg: #f8fafc;
+    --ks-sidebar-text: #27485E;
+    --ks-sidebar-hover-bg: #f0f7fa;
     --ks-sidebar-border: #e2e8f0;
-    --ks-sidebar-active-bg: #0d9488;
+    --ks-sidebar-active-bg: #27485E;
     --ks-sidebar-active-text: #ffffff;
     --ks-sidebar-width: 268px;
 
     /* Body & Surface Backgrounds */
-    --ks-body-bg: #f8fafc;
+    --ks-body-bg: #f7fbfd;
     --ks-card-bg: #ffffff;
     --ks-border-color: #e2e8f0;
     
@@ -77,8 +98,8 @@ body {
 
 h1, h2, h3, h4, h5, h6, .font-display {
     font-family: var(--ks-font-display);
-    color: var(--ks-slate-900);
-    letter-spacing: -0.02em;
+    color: var(--ks-navy);
+    letter-spacing: -0.01em;
     font-weight: 700;
 }
 
@@ -296,32 +317,32 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 .sidebar-submenu .sidebar-link.active {
-    background-color: #f0fdfa;
-    color: #0f766e;
+    background-color: #fdf2f6;
+    color: #D34371;
     font-weight: 700;
-    border-left: 3px solid #0d9488;
+    border-left: 3px solid #D34371;
     border-radius: 0 8px 8px 0;
-    box-shadow: 0 1px 3px rgba(13, 148, 136, 0.08);
+    box-shadow: 0 1px 3px rgba(211, 67, 113, 0.08);
 }
 
 .sidebar-submenu .sidebar-link.active i,
 .sidebar-submenu .sidebar-link.active span {
-    color: #0f766e;
+    color: #D34371;
     font-weight: 700;
 }
 
 .sidebar-menu > a.sidebar-link.active {
-    background-color: #f0fdfa;
-    color: #0f766e;
+    background-color: #fdf2f6;
+    color: #D34371;
     font-weight: 700;
-    border-left: 3px solid #0d9488;
+    border-left: 3px solid #D34371;
     border-radius: 0 8px 8px 0;
-    box-shadow: 0 1px 3px rgba(13, 148, 136, 0.08);
+    box-shadow: 0 1px 3px rgba(211, 67, 113, 0.08);
 }
 
 .sidebar-menu > a.sidebar-link.active i,
 .sidebar-menu > a.sidebar-link.active span {
-    color: #0f766e;
+    color: #D34371;
     font-weight: 700;
 }
 
@@ -696,26 +717,55 @@ h1, h2, h3, h4, h5, h6, .font-display {
     background: var(--ks-primary-gradient);
     border: none;
     color: #ffffff;
-    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: 0 2px 8px rgba(211, 67, 113, 0.28);
 }
 
 .btn-primary:hover, .btn-primary:focus {
-    background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+    background: linear-gradient(135deg, #be3561 0%, #a82950 100%);
     color: #ffffff;
-    box-shadow: 0 4px 10px rgba(13, 148, 136, 0.35);
+    box-shadow: 0 4px 12px rgba(211, 67, 113, 0.4);
+    transform: translateY(-1px);
+}
+
+.btn-navy {
+    background: var(--ks-navy);
+    border: 1px solid var(--ks-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-navy:hover, .btn-navy:focus {
+    background: var(--ks-navy-hover);
+    border-color: var(--ks-navy-hover);
+    color: #ffffff;
     transform: translateY(-1px);
 }
 
 .btn-outline-primary {
-    color: var(--ks-primary);
-    border-color: var(--ks-primary);
+    color: var(--ks-accent);
+    border-color: var(--ks-accent);
     background-color: #ffffff;
 }
 
 .btn-outline-primary:hover {
-    background: var(--ks-primary-gradient);
+    background: var(--ks-accent-gradient);
     border-color: transparent;
     color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-outline-navy {
+    color: var(--ks-navy);
+    border-color: var(--ks-navy);
+    background-color: transparent;
+}
+
+.btn-outline-navy:hover {
+    background: var(--ks-navy);
+    color: #ffffff;
+    border-color: var(--ks-navy);
     transform: translateY(-1px);
 }
 
