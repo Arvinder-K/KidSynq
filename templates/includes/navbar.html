@@ -1,4 +1,4 @@
-<header class="app-navbar">
+<header class="app-navbar" style="border-top: 3px solid #18AEC7; border-image: linear-gradient(90deg, #18AEC7 0%, #2FA8CE 35%, #5E3A89 70%, #89288E 100%) 1;">
     <div class="d-flex align-items-center gap-2 gap-sm-3">
         <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
             <i class="bi bi-list fs-5"></i>
@@ -17,8 +17,8 @@
             </span>
         {% elif request.user.daycare %}
             <div class="d-flex align-items-center gap-2">
-                <span class="navbar-brand-pill">
-                    <i class="bi bi-building text-primary"></i> {{ request.user.daycare.name }}
+                <span class="navbar-brand-pill" style="background-color: #eaf7f9; color: #18AEC7; border-color: #bce4e9;">
+                    <i class="bi bi-building"></i> {{ request.user.daycare.name }}
                 </span>
                 <button type="button" class="copy-link-pill d-none d-md-inline-flex"
                         onclick="copyToClipboard('{{ request.scheme }}://{{ request.get_host }}/register/{{ request.user.daycare.id }}/', this)"
@@ -35,6 +35,21 @@
     </div>
 
     <div class="d-flex align-items-center gap-2 gap-sm-3">
+        <!-- TimeSavr Style Primary Support Dropdown -->
+        <div class="dropdown d-none d-md-block">
+            <button class="btn btn-sm btn-light border d-flex align-items-center gap-1.5 text-muted px-2.5 py-1" type="button" id="supportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-question-circle text-primary"></i>
+                <span class="small fw-semibold">Primary Support</span>
+                <i class="bi bi-chevron-down small" style="font-size: 10px;"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="supportDropdown" style="min-width: 220px;">
+                <li><a class="dropdown-item py-2 small fw-semibold" href="{% url 'daycare_chat' %}"><i class="bi bi-stars text-warning me-2"></i> AI Operations Copilot</a></li>
+                <li><a class="dropdown-item py-2 small" href="#"><i class="bi bi-book text-primary me-2"></i> Documentation & Guides</a></li>
+                <li><a class="dropdown-item py-2 small" href="tel:18005437967"><i class="bi bi-telephone text-success me-2"></i> Toll-Free Phone Support</a></li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li><a class="dropdown-item py-2 small text-muted" href="#"><i class="bi bi-shield-check text-info me-2"></i> CWELCC Audit Assistance</a></li>
+            </ul>
+        </div>
         {% if request.user.daycare and not request.user.is_superuser and request.user.role != 'Guardian' %}
             <!-- Fast Workflow Shortcuts -->
             <div class="d-none d-lg-flex align-items-center gap-2">

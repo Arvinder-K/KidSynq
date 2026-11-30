@@ -1,43 +1,43 @@
 <style>
-/* Modern React SaaS Sidebar Design System - Bright & Clean Childcare Theme */
+/* TimeSavr Signature Childcare Gradient Sidebar Design System */
 .app-sidebar {
-    background-color: #ffffff !important;
-    border-right: 1px solid #e2e8f0 !important;
-    color: #475569 !important;
-    box-shadow: 1px 0 3px 0 rgba(0, 0, 0, 0.02) !important;
+    background: linear-gradient(180deg, #18AEC7 0%, #2A82B8 32%, #5D3B89 70%, #89288E 100%) !important;
+    border-right: none !important;
+    color: #ffffff !important;
+    box-shadow: 2px 0 16px rgba(24, 174, 199, 0.18) !important;
 }
 .sidebar-brand-header {
     padding: 1.15rem 1.25rem !important;
-    background-color: #ffffff !important;
-    border-bottom: 1px solid #f1f5f9 !important;
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 .brand-logo-box {
     width: 38px !important;
     height: 38px !important;
     border-radius: 10px !important;
-    background: linear-gradient(135deg, #27485E 0%, #3D698B 100%) !important;
-    color: #ffffff !important;
+    background: #ffffff !important;
+    color: #18AEC7 !important;
     font-weight: 800 !important;
     font-family: 'Gabarito', sans-serif !important;
-    box-shadow: 0 4px 12px rgba(39, 72, 94, 0.25) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
 }
 .brand-text-title {
-    color: #27485E !important;
+    color: #ffffff !important;
     font-family: 'Gabarito', sans-serif !important;
-    font-size: 0.98rem !important;
+    font-size: 1.05rem !important;
     font-weight: 800 !important;
     line-height: 1.25 !important;
 }
 .brand-status-indicator {
-    color: #D34371 !important;
+    color: #bce4e9 !important;
     font-size: 0.68rem !important;
     font-weight: 700 !important;
     letter-spacing: 0.04em !important;
 }
 .sidebar-section-title {
-    color: #94a3b8 !important;
+    color: rgba(255, 255, 255, 0.65) !important;
     font-size: 0.68rem !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
     padding: 1.1rem 0.85rem 0.35rem 0.85rem !important;
@@ -46,27 +46,29 @@
     padding: 0.75rem 0.65rem !important;
 }
 .sidebar-link {
-    color: #475569 !important;
-    font-weight: 500 !important;
-    font-size: 0.86rem !important;
-    border-radius: 8px !important;
-    padding: 0.52rem 0.8rem !important;
-    margin-bottom: 3px !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    border-radius: 10px !important;
+    padding: 0.58rem 0.85rem !important;
+    margin-bottom: 4px !important;
     background: transparent !important;
-    transition: all 0.15s ease-in-out !important;
+    transition: all 0.18s ease-in-out !important;
     border: 1px solid transparent !important;
 }
 .sidebar-link i {
-    color: #64748b !important;
-    font-size: 1.1rem !important;
-    transition: color 0.15s ease !important;
+    color: rgba(255, 255, 255, 0.95) !important;
+    font-size: 1.15rem !important;
+    transition: transform 0.18s ease !important;
 }
 .sidebar-link:hover {
-    color: #0f172a !important;
-    background-color: #f1f5f9 !important;
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    transform: translateX(2px) !important;
 }
 .sidebar-link:hover i {
-    color: #27485E !important;
+    color: #ffffff !important;
+    transform: scale(1.1) !important;
 }
 
 /* Accordion Toggle (Parent Category) */
@@ -76,44 +78,44 @@
     box-shadow: none !important;
 }
 .sidebar-dropdown-toggle:hover {
-    background-color: #f1f5f9 !important;
-    color: #27485E !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
 }
 .sidebar-dropdown-toggle.active {
-    background-color: #f8fafc !important;
-    color: #27485E !important;
-    font-weight: 600 !important;
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
     box-shadow: none !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
 .sidebar-dropdown-toggle.active > i:first-child {
-    color: #27485E !important;
+    color: #ffffff !important;
 }
 .sidebar-dropdown-toggle .chevron-icon {
     margin-left: auto !important;
     font-size: 0.75rem !important;
-    color: #94a3b8 !important;
-    transition: transform 0.2s ease, color 0.15s ease !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+    transition: transform 0.2s ease !important;
 }
 .sidebar-dropdown-toggle.active .chevron-icon,
 .sidebar-dropdown-toggle[aria-expanded="true"] .chevron-icon {
     transform: rotate(90deg) !important;
-    color: #27485E !important;
+    color: #ffffff !important;
 }
 
 /* Submenu Accordion Container */
 .sidebar-submenu {
     padding-left: 0.4rem !important;
     margin-left: 1.15rem !important;
-    border-left: 2px solid #e2e8f0 !important;
+    border-left: 2px solid rgba(255, 255, 255, 0.22) !important;
     margin-top: 0.25rem !important;
     margin-bottom: 0.5rem !important;
 }
 .sidebar-submenu .sidebar-link {
-    padding: 0.44rem 0.75rem !important;
+    padding: 0.45rem 0.75rem !important;
     font-size: 0.835rem !important;
     font-weight: 500 !important;
-    color: #64748b !important;
+    color: rgba(255, 255, 255, 0.85) !important;
     border-radius: 6px !important;
     background: transparent !important;
     border: none !important;
@@ -122,58 +124,56 @@
 }
 .sidebar-submenu .sidebar-link i {
     font-size: 0.95rem !important;
-    color: #94a3b8 !important;
+    color: rgba(255, 255, 255, 0.75) !important;
 }
 .sidebar-submenu .sidebar-link:hover {
-    color: #27485E !important;
-    background-color: #f1f5f9 !important;
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
 }
 .sidebar-submenu .sidebar-link:hover i {
-    color: #27485E !important;
+    color: #ffffff !important;
 }
 
 /* Active Highlight for Submenu Items (Shift Scheduling, Children, etc.) */
 .sidebar-submenu .sidebar-link.active {
-    background-color: #fdf0f4 !important;
-    color: #D34371 !important;
-    font-weight: 700 !important;
-    border-left: 3px solid #D34371 !important;
-    border-radius: 0 8px 8px 0 !important;
-    box-shadow: 0 1px 3px rgba(211, 67, 113, 0.08) !important;
+    background-color: #ffffff !important;
+    color: #18AEC7 !important;
+    font-weight: 800 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
 }
 .sidebar-submenu .sidebar-link.active i,
 .sidebar-submenu .sidebar-link.active span {
-    color: #D34371 !important;
-    font-weight: 700 !important;
+    color: #18AEC7 !important;
+    font-weight: 800 !important;
 }
 
 /* Top-Level Standalone Active Link (e.g. Dashboard) */
 .sidebar-menu > a.sidebar-link.active {
-    background-color: #fdf0f4 !important;
-    color: #D34371 !important;
-    font-weight: 700 !important;
-    border-left: 3px solid #D34371 !important;
-    border-radius: 0 8px 8px 0 !important;
-    box-shadow: 0 1px 3px rgba(211, 67, 113, 0.08) !important;
+    background-color: #ffffff !important;
+    color: #18AEC7 !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
 }
 .sidebar-menu > a.sidebar-link.active i,
 .sidebar-menu > a.sidebar-link.active span {
-    color: #D34371 !important;
-    font-weight: 700 !important;
+    color: #18AEC7 !important;
+    font-weight: 800 !important;
 }
 
 /* User Footer */
 .sidebar-user-footer {
     padding: 0.85rem 1.15rem !important;
-    background-color: #f8fafc !important;
-    border-top: 1px solid #f1f5f9 !important;
+    background-color: rgba(0, 0, 0, 0.15) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 .sidebar-user-avatar {
     width: 36px !important;
     height: 36px !important;
     border-radius: 8px !important;
-    background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%) !important;
-    color: #ffffff !important;
+    background: #ffffff !important;
+    color: #18AEC7 !important;
     font-weight: 700 !important;
 }
 </style>
