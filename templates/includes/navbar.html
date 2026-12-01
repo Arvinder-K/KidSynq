@@ -1,79 +1,123 @@
 <!-- ========================================================================= -->
-<!-- TOP NOTICE BAR (Authentic TimeSavr Violet Top Banner from Screenshot)     -->
+<!-- TOP NOTICE BAR (KidSynq Violet Top Banner)                                -->
 <!-- ========================================================================= -->
-<div class="d-flex align-items-center justify-content-between px-3 py-1.5" 
+<div class="d-flex align-items-center justify-content-between px-3 py-1.5"
      style="background-color: #302347; color: #ffffff; font-size: 12px; font-weight: 500;">
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2 min-w-0">
         <div class="d-inline-flex align-items-center gap-1 text-white-50">
-            <a href="#" class="text-white text-opacity-75 text-decoration-none" title="Previous alert"><i class="bi bi-chevron-left" style="font-size: 11px;"></i></a>
-            <a href="#" class="text-white text-opacity-75 text-decoration-none" title="Next alert"><i class="bi bi-chevron-right" style="font-size: 11px;"></i></a>
+            <button type="button" onclick="cycleTopNotice(-1)" class="btn btn-link p-0 text-white text-opacity-75 text-decoration-none" title="Previous alert" style="line-height: 1;">
+                <i class="bi bi-chevron-left" style="font-size: 11px;"></i>
+            </button>
+            <button type="button" onclick="cycleTopNotice(1)" class="btn btn-link p-0 text-white text-opacity-75 text-decoration-none" title="Next alert" style="line-height: 1;">
+                <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
+            </button>
         </div>
-        <a href="{% url 'daycare_leave' %}" class="text-white text-decoration-none hover-underline">
-            <span>You have unconfirmed staff attendance records</span>
+        <a id="ksTopNoticeLink" href="{% url 'daycare_staff_attendance' %}" class="text-white text-decoration-none text-truncate">
+            <span id="ksTopNoticeText">You have unconfirmed staff attendance records</span>
         </a>
     </div>
 
-    <!-- Right: TimeSavr Support Cyan Dropdown Pill -->
-    <div class="dropdown">
-        <button class="btn btn-sm text-white px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-1"
-                style="background-color: #18AEC7; font-size: 11px; font-weight: 700; border: none;"
-                type="button" id="topSupportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-            <span>TimeSavr Support</span>
-            <i class="bi bi-caret-down-fill" style="font-size: 9px;"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="topSupportDropdown" style="min-width: 210px; font-size: 12px;">
-            <li><a class="dropdown-item py-1.5 fw-bold" href="{% url 'daycare_chat' %}"><i class="bi bi-stars text-warning me-2"></i> AI Operations Copilot</a></li>
-            <li><a class="dropdown-item py-1.5" href="tel:18005437967"><i class="bi bi-telephone text-success me-2"></i> 1-800-543-7967 (Toll-Free)</a></li>
-            <li><a class="dropdown-item py-1.5" href="#"><i class="bi bi-book text-primary me-2"></i> Knowledge Base &amp; Guides</a></li>
-            <li><hr class="dropdown-divider my-1"></li>
-            <li><a class="dropdown-item py-1.5 text-muted" href="#"><i class="bi bi-shield-check text-info me-2"></i> CWELCC Audit Assistance</a></li>
-        </ul>
+    <!-- Right: AI Chat Quick Pill & KidSynq Support Dropdown -->
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a href="{% url 'daycare_chat' %}"
+           class="btn btn-sm text-white px-2.5 py-0.5 rounded-pill d-none d-sm-inline-flex align-items-center gap-1 text-decoration-none"
+           style="background: linear-gradient(135deg, #5D3B89 0%, #D34371 100%); font-size: 11px; font-weight: 700; border: none;">
+            <i class="bi bi-stars" style="color: #FFBC7D;"></i>
+            <span>AI Chat</span>
+        </a>
+
+        <div class="dropdown">
+            <button class="btn btn-sm text-white px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-1"
+                    style="background-color: #18AEC7; font-size: 11px; font-weight: 700; border: none;"
+                    type="button" id="topSupportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <span>KidSynq Support</span>
+                <i class="bi bi-caret-down-fill" style="font-size: 9px;"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="topSupportDropdown" style="min-width: 220px; font-size: 12px;">
+                <li><a class="dropdown-item py-1.5 fw-bold" href="{% url 'daycare_chat' %}"><i class="bi bi-stars text-warning me-2"></i> AI Chat &amp; Copilot</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_compliance' %}"><i class="bi bi-shield-check text-info me-2"></i> Licensing &amp; Ratio Help</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_subsidies' %}"><i class="bi bi-bank text-primary me-2"></i> CWELCC Subsidy Support</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_documents' %}"><i class="bi bi-book text-primary me-2"></i> Guides &amp; Documents</a></li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li><a class="dropdown-item py-1.5" href="mailto:support@kidsynq.com"><i class="bi bi-envelope text-success me-2"></i> support@kidsynq.com</a></li>
+            </ul>
+        </div>
     </div>
 </div>
 
 <!-- ========================================================================= -->
-<!-- MAIN APP NAVBAR (Search, Center Selector, Support & Fast Actions)         -->
+<!-- MAIN APP NAVBAR (Search, Center Selector, AI Chat, Roll Call & Profile)   -->
 <!-- ========================================================================= -->
-<header class="app-navbar" style="border-bottom: 1px solid #e2eef2; background: #ffffff; padding: 8px 18px;">
+<header class="app-navbar" style="border-bottom: 1px solid rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.84); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); padding: 8px 18px;">
     <!-- Left: Mobile Toggle & Search Box -->
     <div class="d-flex align-items-center gap-3">
         <button class="btn btn-sm btn-light border d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
             <i class="bi bi-list fs-5"></i>
         </button>
 
-        <!-- Search Input Field (From Screenshot) -->
+        <!-- Search Input Field -->
         <div class="position-relative" style="width: 220px;">
             <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2.5 text-muted" style="font-size: 12px;"></i>
-            <input type="text" class="form-control form-control-sm ps-4 pe-2 bg-light border-0" 
-                   placeholder="Search..." style="font-size: 12px; border-radius: 8px;"
+            <input type="text" class="form-control form-control-sm ps-4 pe-2 bg-light border-0"
+                   placeholder="Search children, rooms..." style="font-size: 12px; border-radius: 8px;"
                    onkeydown="if(event.key==='Enter'){window.location.href='{% url 'daycare_children' %}?q='+encodeURIComponent(this.value);}">
         </div>
     </div>
 
-    <!-- Right: Daycare Center Selector, Support, Fast Icons & User Profile -->
-    <div class="d-flex align-items-center gap-2 gap-sm-3">
-        <!-- Center Selector Dropdown ("Little Nerds ▾" in Screenshot) -->
+    <!-- Right: AI Chat, Roll Call, Center Selector, Support, Quick Icons & User Profile -->
+    <div class="d-flex align-items-center gap-2 gap-sm-2.5">
+        {% if request.user.daycare and not request.user.is_superuser and request.user.role != 'Guardian' %}
+        <!-- KidSynq Primary Workflow Links -->
+        <div class="d-none d-xl-flex align-items-center gap-1.5">
+            <a href="{% url 'daycare_chat' %}"
+               class="btn btn-sm d-inline-flex align-items-center gap-1.5 text-white fw-bold"
+               style="background: linear-gradient(135deg, #4A336E 0%, #18AEC7 100%); border: none; border-radius: 8px; font-size: 12px; padding: 4px 10px;"
+               title="Open KidSynq AI Chat">
+                <i class="bi bi-stars" style="color: #FFBC7D; font-size: 12px;"></i>
+                <span>AI Chat</span>
+            </a>
+            <a href="{% url 'daycare_attendance' %}"
+               class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 fw-semibold"
+               style="border-radius: 8px; font-size: 12px; padding: 4px 10px;"
+               title="Daily Attendance Roll Call">
+                <i class="bi bi-check2-circle"></i>
+                <span>Roll Call</span>
+            </a>
+            <a href="{% url 'daycare_child_new' %}"
+               class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 fw-semibold text-dark"
+               style="border-radius: 8px; font-size: 12px; padding: 4px 10px;"
+               title="Enroll New Child">
+                <i class="bi bi-person-plus text-primary"></i>
+                <span>Enroll</span>
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Center Selector Dropdown -->
         <div class="dropdown">
             <button class="btn btn-sm btn-light border d-flex align-items-center gap-1.5 px-2.5 py-1 text-dark fw-bold"
                     type="button" id="daycareSelectDropdown" data-bs-toggle="dropdown" aria-expanded="false"
                     style="font-family: 'Gabarito', sans-serif; font-size: 13px;">
                 <i class="bi bi-building text-primary"></i>
-                <span>{{ request.user.daycare.name|default:"Little Stars Learning Academy" }}</span>
+                <span class="text-truncate" style="max-width: 170px;">{{ request.user.daycare.name|default:"KidSynq Center" }}</span>
                 <i class="bi bi-caret-down-fill text-muted" style="font-size: 9px;"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="daycareSelectDropdown" style="min-width: 240px; font-size: 12px;">
-                <li class="px-3 py-1 text-muted fw-bold text-uppercase" style="font-size: 10px;">Current Center</li>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="daycareSelectDropdown" style="min-width: 245px; font-size: 12px;">
+                <li class="px-3 py-1 text-muted fw-bold text-uppercase" style="font-size: 10px;">Active Daycare Center</li>
                 <li>
                     <a class="dropdown-item py-1.5 fw-bold text-primary active" href="{% url 'daycare_dashboard' %}">
-                        <i class="bi bi-check-circle-fill me-2"></i> {{ request.user.daycare.name|default:"Little Stars Learning Academy" }}
+                        <i class="bi bi-check-circle-fill me-2"></i> {{ request.user.daycare.name|default:"KidSynq Center" }}
                     </a>
                 </li>
                 <li><hr class="dropdown-divider my-1"></li>
+                {% if request.user.daycare %}
                 <li>
                     <button class="dropdown-item py-1.5" onclick="copyToClipboard('{{ request.scheme }}://{{ request.get_host }}/register/{{ request.user.daycare.id }}/', this)">
                         <i class="bi bi-link-45deg me-2 text-info"></i> Copy Parent Registration Link
                     </button>
                 </li>
+                {% endif %}
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_pickup_verification' %}"><i class="bi bi-qr-code-scan me-2 text-success"></i> Pickup Kiosk</a></li>
                 <li><a class="dropdown-item py-1.5" href="{% url 'daycare_settings' %}"><i class="bi bi-gear me-2"></i> Center Settings</a></li>
             </ul>
         </div>
@@ -86,29 +130,31 @@
                 <span>Support</span>
                 <i class="bi bi-caret-down-fill" style="font-size: 9px;"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="navSupportDropdown" style="min-width: 200px; font-size: 12px;">
-                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_chat' %}"><i class="bi bi-stars text-warning me-2"></i> AI Assistant</a></li>
-                <li><a class="dropdown-item py-1.5" href="tel:18005437967"><i class="bi bi-telephone text-success me-2"></i> Contact TimeSavr</a></li>
-                <li><a class="dropdown-item py-1.5" href="#"><i class="bi bi-file-earmark-text text-primary me-2"></i> User Documentation</a></li>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="navSupportDropdown" style="min-width: 210px; font-size: 12px;">
+                <li><a class="dropdown-item py-1.5 fw-semibold" href="{% url 'daycare_chat' %}"><i class="bi bi-stars text-warning me-2"></i> KidSynq AI Chat</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_documents' %}"><i class="bi bi-file-earmark-text text-primary me-2"></i> Center Documents</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_compliance' %}"><i class="bi bi-patch-check text-info me-2"></i> Ratio &amp; Licensing Compliance</a></li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li><a class="dropdown-item py-1.5" href="mailto:support@kidsynq.com"><i class="bi bi-envelope text-success me-2"></i> Contact KidSynq Support</a></li>
             </ul>
         </div>
 
         <!-- Action Icons (Refresh ⟳, Add +, Settings ⚙) -->
         <div class="d-flex align-items-center gap-1">
-            <!-- Refresh Button -->
-            <button class="btn btn-sm btn-light border rounded-2 p-1 text-muted" type="button" 
-                    onclick="window.location.reload();" title="Refresh Dashboard" style="width: 28px; height: 28px;">
+            <button class="btn btn-sm btn-light border rounded-2 p-1 text-muted" type="button"
+                    onclick="window.location.reload();" title="Refresh Page" style="width: 28px; height: 28px;">
                 <i class="bi bi-arrow-clockwise" style="font-size: 13px;"></i>
             </button>
 
-            <!-- Quick Add Dropdown (+) -->
             <div class="dropdown">
-                <button class="btn btn-sm btn-light border rounded-2 p-1 text-muted" type="button" 
-                        id="quickAddDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Quick Add Menu"
+                <button class="btn btn-sm btn-light border rounded-2 p-1 text-muted" type="button"
+                        id="quickAddDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Quick Actions"
                         style="width: 28px; height: 28px;">
                     <i class="bi bi-plus-lg" style="font-size: 13px;"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="quickAddDropdown" style="min-width: 180px; font-size: 12px;">
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="quickAddDropdown" style="min-width: 195px; font-size: 12px;">
+                    <li><a class="dropdown-item py-1.5 fw-semibold" href="{% url 'daycare_chat' %}"><i class="bi bi-stars text-warning me-2"></i> Ask AI Chat</a></li>
+                    <li><hr class="dropdown-divider my-1"></li>
                     <li><a class="dropdown-item py-1.5" href="{% url 'daycare_classroom_new' %}"><i class="bi bi-door-open text-primary me-2"></i> New Room</a></li>
                     <li><a class="dropdown-item py-1.5" href="{% url 'daycare_employee_new' %}"><i class="bi bi-person-plus text-info me-2"></i> New Staff</a></li>
                     <li><a class="dropdown-item py-1.5" href="{% url 'daycare_child_new' %}"><i class="bi bi-person-heart text-success me-2"></i> New Family / Child</a></li>
@@ -116,29 +162,30 @@
                 </ul>
             </div>
 
-            <!-- Settings Button (⚙) -->
-            <a href="{% url 'daycare_settings' %}" class="btn btn-sm btn-light border rounded-2 p-1 text-muted" 
-               title="Daycare Settings" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
+            <a href="{% url 'daycare_settings' %}" class="btn btn-sm btn-light border rounded-2 p-1 text-muted"
+               title="Center Settings" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
                 <i class="bi bi-gear" style="font-size: 13px;"></i>
             </a>
         </div>
 
         <!-- User Profile Avatar & Sign Out -->
         <div class="dropdown">
-            <button class="btn btn-sm btn-light rounded-pill border d-flex align-items-center gap-1.5 px-2 py-0.5" 
+            <button class="btn btn-sm btn-light rounded-pill border d-flex align-items-center gap-1.5 px-2 py-0.5"
                     type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" 
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold"
                      style="width: 26px; height: 26px; font-size: 11px; background: linear-gradient(135deg, #18AEC7 0%, #4A336E 100%);">
                     {{ request.user.first_name|default:request.user.username|make_list|first|upper }}
                 </div>
                 <i class="bi bi-caret-down-fill text-muted" style="font-size: 8px;"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="userMenuDropdown" style="min-width: 200px; font-size: 12px;">
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" aria-labelledby="userMenuDropdown" style="min-width: 205px; font-size: 12px;">
                 <li class="px-3 py-1 border-bottom">
                     <div class="fw-bold text-dark text-truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
                     <small class="text-muted">{{ request.user.email }}</small>
                 </li>
-                <li><a class="dropdown-item py-1.5 mt-1" href="{% url 'daycare_settings' %}"><i class="bi bi-person-gear me-2"></i> Account Settings</a></li>
+                <li><a class="dropdown-item py-1.5 mt-1" href="{% url 'daycare_profile' %}"><i class="bi bi-person-circle me-2 text-primary"></i> My Profile</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_chat' %}"><i class="bi bi-stars me-2 text-warning"></i> AI Chat Assistant</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_settings' %}"><i class="bi bi-gear me-2"></i> Center Settings</a></li>
                 <li><hr class="dropdown-divider my-1"></li>
                 <li>
                     <form method="post" action="{% url 'logout' %}" class="m-0">
@@ -152,3 +199,23 @@
         </div>
     </div>
 </header>
+
+<script>
+(function () {
+    const notices = [
+        { text: 'You have unconfirmed staff attendance records', url: "{% url 'daycare_staff_attendance' %}" },
+        { text: 'Monitor live provincial classroom ratios & compliance', url: "{% url 'daycare_ratio_monitoring' %}" },
+        { text: 'Ask KidSynq AI Chat for instant attendance & billing insights', url: "{% url 'daycare_chat' %}" }
+    ];
+    let idx = 0;
+    window.cycleTopNotice = function (dir) {
+        idx = (idx + dir + notices.length) % notices.length;
+        const link = document.getElementById('ksTopNoticeLink');
+        const text = document.getElementById('ksTopNoticeText');
+        if (link && text) {
+            text.textContent = notices[idx].text;
+            link.setAttribute('href', notices[idx].url);
+        }
+    };
+})();
+</script>

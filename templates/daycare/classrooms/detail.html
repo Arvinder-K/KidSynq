@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ classroom.room_name }} Attendance &bull; {{ daycare.name }} | TimeSavr{% endblock %}
+{% block title %}{{ classroom.room_name }} Attendance &bull; {{ daycare.name }} | KidSynq{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ========================================================================= */
-/* TIMESAVR CLASSROOM ATTENDANCE & CHILD ASSIGNMENT WORKSTATION               */
+/* KIDSYNQ CLASSROOM ATTENDANCE & CHILD ASSIGNMENT WORKSTATION                */
 /* ========================================================================= */
 .ts-room-page {
     padding: 16px 20px;
-    background-color: #f7fbfd;
+    background: transparent;
     min-height: calc(100vh - 85px);
 }
 
@@ -36,11 +36,13 @@
 
 /* Main Attendance Card */
 .ts-attend-card {
-    background: #ffffff;
-    border: 1px solid #e2edf1;
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.94);
+    border-radius: 14px;
     padding: 20px 24px;
-    box-shadow: 0 2px 12px rgba(39, 72, 94, 0.05);
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     margin-top: 14px;
 }
 
@@ -308,6 +310,10 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'daycare_chat' %}" class="btn btn-sm text-white fw-semibold d-inline-flex align-items-center gap-1"
+               style="background: linear-gradient(135deg, #4A336E 0%, #18AEC7 100%); border: none;">
+                <i class="bi bi-stars text-warning"></i> AI Chat
+            </a>
             <a href="{% url 'daycare_classrooms' %}" class="btn btn-sm btn-light border text-muted">
                 <i class="bi bi-arrow-left me-1"></i> Full Room List
             </a>
@@ -440,7 +446,7 @@
                         </td>
                     </tr>
                     {% empty %}
-                    <!-- Sample TimeSavr Roster Rows from Screenshot -->
+                    <!-- Sample Roster Rows -->
                     <tr class="ts-attend-row">
                         <td class="ts-attend-td"><span class="ts-child-name">Belcher, Simon</span></td>
                         <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>

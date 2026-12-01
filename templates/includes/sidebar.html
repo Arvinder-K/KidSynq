@@ -1,6 +1,6 @@
 <style>
 /* ========================================================================= */
-/* TIMESAVR UNIFIED FLYOUT SIDEBAR SYSTEM (Primary Rail + Collapsible Drawers) */
+/* KIDSYNQ UNIFIED FLYOUT SIDEBAR SYSTEM (Primary Rail + Collapsible Drawers) */
 /* ========================================================================= */
 @media (min-width: 992px) {
     .app-sidebar.ts-dual-rail-sidebar {
@@ -463,19 +463,19 @@
 
     {% else %}
     <!-- ========================================================================= -->
-    <!-- AUTHENTIC TIMESAVR SIDEBAR (Compact Primary Rail + Flyout Drawers)        -->
+    <!-- KIDSYNQ SIDEBAR (Compact Primary Rail + Flyout Drawers)                   -->
     <!-- ========================================================================= -->
 
     <!-- RAIL 1: Primary Left Navigation Rail (Always Visible) -->
     <div class="ts-primary-rail">
         <!-- Brand Header -->
-        <a href="{% url 'daycare_dashboard' %}" class="ts-rail-brand" title="{{ request.user.daycare.name|default:'Daycare' }}">
+        <a href="{% url 'daycare_dashboard' %}" class="ts-rail-brand" title="{{ request.user.daycare.name|default:'KidSynq' }}">
             <div class="ts-rail-brand-icon">
                 {{ request.user.daycare.name|make_list|first|upper|default:"K" }}
             </div>
             <div class="ts-rail-brand-wrap">
                 <div class="ts-rail-brand-text">
-                    {% if request.user.daycare %}{{ request.user.daycare.name }}{% else %}TimeSavr{% endif %}
+                    {% if request.user.daycare %}{{ request.user.daycare.name }}{% else %}KidSynq{% endif %}
                 </div>
             </div>
         </a>
@@ -484,6 +484,11 @@
         <div class="ts-rail-nav">
             <a href="{% url 'daycare_dashboard' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_dashboard' %}active{% endif %}">
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+            </a>
+            <a href="{% url 'daycare_chat' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_chat' %}active{% endif %}" title="KidSynq AI Chat & Operations Copilot">
+                <i class="bi bi-stars" style="color: #FFBC7D;"></i>
+                <span>AI Chat</span>
+                <span class="ts-rail-badge" style="background: #D34371; font-size: 9px;">AI</span>
             </a>
 
             <!-- Staff -->
@@ -600,7 +605,7 @@
                 <path d="M20,95 Q31,82 43,95 Q54,82 66,95 Q54,89 43,93 Q31,89 20,95 Z" />
                 <path d="M85,98 Q94,88 103,98 Q112,88 122,98 Q112,93 103,96 Q94,93 85,98 Z" />
             </svg>
-            <a href="#" class="ts-tos-link">Terms of Service</a>
+            <a href="{% url 'daycare_compliance' %}" class="ts-tos-link">KidSynq Compliance &amp; Terms</a>
         </div>
     </div>
 
