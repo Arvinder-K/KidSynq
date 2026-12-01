@@ -352,7 +352,7 @@
                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 small" aria-labelledby="signedInDropdown">
                     <li class="px-3 py-1 text-muted fw-bold">Live Room Status</li>
                     <li class="px-3 py-1"><i class="bi bi-circle-fill text-success me-1.5" style="font-size: 8px;"></i> Present: {{ signed_in_count|default:0 }}</li>
-                    <li class="px-3 py-1"><i class="bi bi-circle-fill text-danger me-1.5" style="font-size: 8px;"></i> Out: {{ assigned_count|default:0|add:"-0" }}</li>
+                    <li class="px-3 py-1"><i class="bi bi-circle-fill text-danger me-1.5" style="font-size: 8px;"></i> Out: {{ signed_out_count|default:0 }}</li>
                 </ul>
             </div>
         </div>
@@ -377,18 +377,18 @@
         <div class="table-responsive">
             <table class="ts-attend-table">
                 <tbody>
-                    {% for s in students %}
+                    {% for row in student_rows %}
                     <tr class="ts-attend-row">
                         <!-- Child Name (Last, First) -->
                         <td class="ts-attend-td" style="min-width: 170px;">
-                            <a href="{% url 'daycare_child_detail' s.id %}" class="ts-child-name">
-                                {{ s.last_name }}, {{ s.first_name }}
+                            <a href="{% url 'daycare_child_detail' row.student.id %}" class="ts-child-name">
+                                {{ row.student.last_name }}, {{ row.student.first_name }}
                             </a>
                         </td>
 
                         <!-- Chat / Message Bubble Icon -->
                         <td class="ts-attend-td text-center" style="width: 38px;">
-                            <i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;" title="Daily Notes for {{ s.first_name }}"></i>
+                            <i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;" title="Daily Notes for {{ row.student.first_name }}"></i>
                         </td>
 
                         <!-- IN / OUT / ABS Status Toggle Buttons -->
@@ -398,27 +398,27 @@
                                 <form method="post" class="d-inline m-0">
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="mark_attendance">
-                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
                                     <input type="hidden" name="status" value="IN">
-                                    <button type="submit" class="ts-status-btn ts-btn-in {% if s.id in attendance_map and attendance_map.s.id.attendance_status == 'IN' or s.id in attendance_map and attendance_map.s.id.attendance_status == 'PRESENT' %}active{% endif %}" title="Mark In">IN</button>
+                                    <button type="submit" class="ts-status-btn ts-btn-in {% if row.status == 'IN' %}active{% endif %}" title="Mark In">IN</button>
                                 </form>
 
                                 <!-- OUT Button -->
                                 <form method="post" class="d-inline m-0">
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="mark_attendance">
-                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
                                     <input type="hidden" name="status" value="OUT">
-                                    <button type="submit" class="ts-status-btn ts-btn-out active" title="Mark Out">OUT</button>
+                                    <button type="submit" class="ts-status-btn ts-btn-out {% if row.status == 'OUT' %}active{% endif %}" title="Mark Out">OUT</button>
                                 </form>
 
                                 <!-- ABS Button -->
                                 <form method="post" class="d-inline m-0">
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="mark_attendance">
-                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
                                     <input type="hidden" name="status" value="ABS">
-                                    <button type="submit" class="ts-status-btn ts-btn-abs" title="Mark Absent">ABS</button>
+                                    <button type="submit" class="ts-status-btn ts-btn-abs {% if row.status == 'ABS' %}active{% endif %}" title="Mark Absent">ABS</button>
                                 </form>
                             </div>
                         </td>
@@ -426,9 +426,9 @@
                         <!-- Time In to Time Out Fields -->
                         <td class="ts-attend-td" style="min-width: 220px;">
                             <div class="d-flex align-items-center gap-1.5">
-                                <input type="text" class="ts-time-box" placeholder="   :   ">
+                                <input type="text" class="ts-time-box" value="{{ row.check_in }}" placeholder="   :   " readonly>
                                 <span class="small text-muted">to</span>
-                                <input type="text" class="ts-time-box" placeholder="   :   ">
+                                <input type="text" class="ts-time-box" value="{{ row.check_out }}" placeholder="   :   " readonly>
                             </div>
                         </td>
 

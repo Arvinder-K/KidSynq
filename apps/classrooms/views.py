@@ -88,18 +88,40 @@ class ClassroomDetailView(StaffRequiredMixin, View):
             daycare=daycare, attendance_date=today, student_id__in=assigned_student_ids
         )
         attendance_map = {att.student_id: att for att in att_records}
-        signed_in_count = sum(1 for att in attendance_map.values() if att.attendance_status in ['present', 'checked_in', 'PRESENT', 'CHECKED_IN', 'IN'])
 
+        student_rows = []
+        signed_in_count = 0
+        for s in students:
+            att = attendance_map.get(s.id)
+            raw_status = (att.attendance_status or '').upper() if att else ''
+            if raw_status in ('IN', 'PRESENT', 'CHECKED_IN'):
+                norm_status = 'IN'
+                signed_in_count += 1
+            elif raw_status in ('ABS', 'ABSENT'):
+                norm_status = 'ABS'
+            else:
+                norm_status = 'OUT'
+
+            student_rows.append({
+                'student': s,
+                'status': norm_status,
+                'check_in': att.check_in_time.strftime('%I:%M %p').lstrip('0') if att and att.check_in_time else '',
+                'check_out': att.check_out_time.strftime('%I:%M %p').lstrip('0') if att and att.check_out_time else '',
+            })
+
+        signed_out_count = len(students) - signed_in_count
         teachers = ClassroomTeacherAssignment.objects.filter(classroom=room).select_related('employee')
 
         return render(request, self.template_name, {
             'classroom': room,
             'all_classrooms': all_classrooms,
             'students': students,
+            'student_rows': student_rows,
             'assigned_count': len(students),
             'unassigned_students': unassigned_students,
             'attendance_map': attendance_map,
             'signed_in_count': signed_in_count,
+            'signed_out_count': signed_out_count,
             'today': today,
             'teachers': teachers
         })
