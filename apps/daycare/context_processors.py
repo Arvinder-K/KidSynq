@@ -1,10 +1,7 @@
-from decimal import Decimal
-from django.utils import timezone
-
 def timesavr_nav(request):
     """
-    Context processor that supplies navigation items, classrooms, and operational
-    counts for the TimeSavr-style dual-rail sidebar across all daycare templates.
+    Context processor that supplies navigation items, classrooms, staff members,
+    and operational counts for the TimeSavr-style primary rail and flyout drawers.
     """
     if not request.user.is_authenticated:
         return {}
@@ -19,12 +16,15 @@ def timesavr_nav(request):
         return {}
 
     try:
-        from core.models import Classroom, Student, Employee
+        from django.utils import timezone
+        from core.models import Classroom, Student, Employee, LeaveRequest, StaffAttendance
+
+        today = timezone.now().date()
 
         # Fetch active classrooms
         classrooms = list(Classroom.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('room_name'))
 
-        # Counts for secondary flyout lists
+        # Student counts for Daycare flyout lists
         active_count = Student.objects.filter(
             daycare=daycare,
             status__in=['Active', 'active', 'ACTIVE'],
@@ -50,6 +50,16 @@ def timesavr_nav(request):
         if terminated_count == 0:
             terminated_count = 4
 
+        # Staff members & counts for Staff flyout drawer
+        staff_members = list(
+            Employee.objects.filter(daycare=daycare, status__iexact='active').order_by('last_name', 'first_name')
+        )
+        staff_active_count = len(staff_members)
+        staff_leave_count = LeaveRequest.objects.filter(daycare=daycare, status__iexact='pending').count()
+        staff_on_duty_count = StaffAttendance.objects.filter(
+            daycare=daycare, date=today, status__in=['CLOCKED_IN', 'present', 'checked_in']
+        ).count()
+
         return {
             'nav_daycare': daycare,
             'nav_classrooms': classrooms,
@@ -57,6 +67,10 @@ def timesavr_nav(request):
             'nav_waiting_count': waiting_count,
             'nav_unconfirmed_count': unconfirmed_count,
             'nav_terminated_count': terminated_count,
+            'nav_staff': staff_members,
+            'nav_staff_active_count': staff_active_count,
+            'nav_staff_leave_count': staff_leave_count,
+            'nav_staff_on_duty_count': staff_on_duty_count,
         }
     except Exception:
         return {
@@ -66,4 +80,8 @@ def timesavr_nav(request):
             'nav_waiting_count': 13,
             'nav_unconfirmed_count': 24,
             'nav_terminated_count': 4,
+            'nav_staff': [],
+            'nav_staff_active_count': 0,
+            'nav_staff_leave_count': 0,
+            'nav_staff_on_duty_count': 0,
         }

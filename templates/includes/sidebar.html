@@ -454,9 +454,20 @@
             <a href="{% url 'daycare_dashboard' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_dashboard' %}active{% endif %}">
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
             </a>
-            <a href="{% url 'daycare_employees' %}" class="ts-rail-link {% if 'employee' in request.resolver_match.url_name or 'scheduling' in request.resolver_match.url_name or 'timesheet' in request.resolver_match.url_name or 'leave' in request.resolver_match.url_name or 'credential' in request.resolver_match.url_name or 'staff_attendance' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-people"></i> <span>Staff</span>
-            </a>
+            <!-- Staff Trigger Button (Opens / Closes Lavender Staff Flyout Drawer) -->
+            <button type="button"
+                    id="tsStaffToggleBtn"
+                    class="ts-rail-link ts-flyout-trigger {% if 'employee' in request.resolver_match.url_name or 'scheduling' in request.resolver_match.url_name or 'timesheet' in request.resolver_match.url_name or 'leave' in request.resolver_match.url_name or 'credential' in request.resolver_match.url_name or 'staff_attendance' in request.resolver_match.url_name or 'overtime' in request.resolver_match.url_name or 'shift_swaps' in request.resolver_match.url_name or 'shortages' in request.resolver_match.url_name %}active{% endif %}"
+                    aria-expanded="false"
+                    aria-controls="tsStaffSubnav"
+                    data-target="tsStaffSubnav"
+                    title="Open Staff Menu">
+                <i class="bi bi-people"></i>
+                <span>Staff</span>
+                {% if nav_staff_active_count %}<span class="ts-rail-badge">{{ nav_staff_active_count }}</span>{% endif %}
+                <i class="bi bi-caret-right-fill ts-rail-arrow"></i>
+            </button>
+
             <a href="{% url 'daycare_children' %}" class="ts-rail-link {% if 'child' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-person-heart"></i> <span>Families</span>
             </a>
@@ -464,9 +475,10 @@
             <!-- Daycare Trigger Button (Opens / Closes Lavender Sub-Panel Flyout) -->
             <button type="button"
                     id="tsDaycareToggleBtn"
-                    class="ts-rail-link {% if 'classroom' in request.resolver_match.url_name or 'ratio' in request.resolver_match.url_name or 'waitlist' in request.resolver_match.url_name or 'admission' in request.resolver_match.url_name %}active{% endif %}"
+                    class="ts-rail-link ts-flyout-trigger {% if 'classroom' in request.resolver_match.url_name or 'ratio' in request.resolver_match.url_name or 'waitlist' in request.resolver_match.url_name or 'admission' in request.resolver_match.url_name %}active{% endif %}"
                     aria-expanded="false"
                     aria-controls="tsDaycareSubnav"
+                    data-target="tsDaycareSubnav"
                     title="Open Daycare Menu">
                 <i class="bi bi-check2-square"></i>
                 <span>Daycare</span>
@@ -516,7 +528,85 @@
         </div>
     </div>
 
-    <!-- RAIL 2: Secondary Lavender Sub-Panel (Appears when Daycare clicked, closes when not required) -->
+    <!-- RAIL 2A: Secondary Lavender Sub-Panel for STAFF (Appears when Staff clicked, closes when not required) -->
+    <div class="ts-subnav-panel" id="tsStaffSubnav" aria-hidden="true">
+        <div class="ts-subnav-top">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.72);">Staff Menu</span>
+            <button type="button" class="ts-subnav-close" aria-label="Close Staff Menu" title="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Top Actions -->
+        <a href="{% url 'daycare_employee_new' %}" class="ts-sub-action">
+            <i class="bi bi-person-plus"></i> <span>New Staff</span>
+        </a>
+        <a href="{% url 'daycare_staff_dashboard' %}" class="ts-sub-action">
+            <i class="bi bi-speedometer2"></i> <span>Staff Overview</span>
+        </a>
+
+        <div class="ts-sub-divider"></div>
+
+        <!-- Status & HR Lists -->
+        <a href="{% url 'daycare_employees' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-check-circle"></i> Active Staff</span>
+            <span class="ts-status-count">{{ nav_staff_active_count|default:0 }}</span>
+        </a>
+        <a href="{% url 'daycare_staff_attendance' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-clock-history"></i> Staff Time Clock</span>
+            <span class="ts-status-count">{{ nav_staff_on_duty_count|default:0 }}</span>
+        </a>
+        <a href="{% url 'daycare_timesheets' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-clipboard-check"></i> Timesheet Hours</span>
+        </a>
+        <a href="{% url 'daycare_scheduling' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-calendar3"></i> Shift Scheduling</span>
+        </a>
+        <a href="{% url 'daycare_leave' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-calendar-x"></i> Leave Requests</span>
+            {% if nav_staff_leave_count %}
+            <span class="badge bg-danger rounded-pill" style="font-size: 9px; padding: 1px 5px;">{{ nav_staff_leave_count }}</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'daycare_credentials' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-award"></i> ECE Credentials</span>
+        </a>
+        <a href="{% url 'daycare_overtime' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-hourglass-top"></i> Overtime</span>
+        </a>
+        <a href="{% url 'daycare_shift_swaps' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-arrow-left-right"></i> Shift Swaps</span>
+        </a>
+        <a href="{% url 'daycare_shortages' %}" class="ts-status-item">
+            <span class="ts-status-left"><i class="bi bi-exclamation-triangle"></i> Staff Shortages</span>
+        </a>
+
+        <div class="ts-sub-divider"></div>
+
+        <!-- STAFF MEMBERS QUICK JUMP -->
+        <div class="ts-room-section-header">Staff Members</div>
+
+        <a href="{% url 'daycare_employees' %}"
+           class="ts-room-link {% if request.resolver_match.url_name == 'daycare_employees' %}active{% endif %}">
+            <span>All Staff</span>
+        </a>
+
+        {% for emp in nav_staff %}
+        <a href="{% url 'daycare_employee_detail' emp.id %}"
+           class="ts-room-link {% if request.resolver_match.url_name == 'daycare_employee_detail' and request.resolver_match.kwargs.pk|stringformat:'s' == emp.id|stringformat:'s' %}active{% endif %}">
+            <span class="text-truncate">{{ emp.last_name }}, {{ emp.first_name }}</span>
+        </a>
+        {% endfor %}
+
+        <div class="ts-sub-divider"></div>
+
+        <!-- Full Staff Directory Link -->
+        <a href="{% url 'daycare_employees' %}" class="ts-sub-action">
+            <i class="bi bi-list-task"></i> <span>Full Staff Directory</span>
+        </a>
+    </div>
+
+    <!-- RAIL 2B: Secondary Lavender Sub-Panel for DAYCARE (Appears when Daycare clicked, closes when not required) -->
     <div class="ts-subnav-panel" id="tsDaycareSubnav" aria-hidden="true">
         <div class="ts-subnav-top">
             <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.72);">Daycare Menu</span>
@@ -590,64 +680,75 @@
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const toggleBtn = document.getElementById('tsDaycareToggleBtn');
-        const subnavPanel = document.getElementById('tsDaycareSubnav');
-        const closeBtn = document.getElementById('tsSubnavCloseBtn');
-        if (!toggleBtn || !subnavPanel) return;
+        const triggers = Array.from(document.querySelectorAll('.ts-flyout-trigger'));
+        const panels = Array.from(document.querySelectorAll('.ts-subnav-panel'));
+        if (!triggers.length || !panels.length) return;
 
-        function openDaycareFlyout() {
-            subnavPanel.classList.add('is-open');
-            subnavPanel.setAttribute('aria-hidden', 'false');
-            toggleBtn.classList.add('flyout-active');
-            toggleBtn.setAttribute('aria-expanded', 'true');
+        function closeAllFlyouts() {
+            panels.forEach(function (panel) {
+                panel.classList.remove('is-open');
+                panel.setAttribute('aria-hidden', 'true');
+            });
+            triggers.forEach(function (btn) {
+                btn.classList.remove('flyout-active');
+                btn.setAttribute('aria-expanded', 'false');
+            });
         }
 
-        function closeDaycareFlyout() {
-            subnavPanel.classList.remove('is-open');
-            subnavPanel.setAttribute('aria-hidden', 'true');
-            toggleBtn.classList.remove('flyout-active');
-            toggleBtn.setAttribute('aria-expanded', 'false');
+        function openFlyout(trigger, panel) {
+            closeAllFlyouts();
+            panel.classList.add('is-open');
+            panel.setAttribute('aria-hidden', 'false');
+            trigger.classList.add('flyout-active');
+            trigger.setAttribute('aria-expanded', 'true');
         }
 
-        // Toggle on clicking Daycare in left menu
-        toggleBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (subnavPanel.classList.contains('is-open')) {
-                closeDaycareFlyout();
-            } else {
-                openDaycareFlyout();
-            }
-        });
+        triggers.forEach(function (btn) {
+            const targetId = btn.getAttribute('data-target');
+            const panel = targetId ? document.getElementById(targetId) : null;
+            if (!panel) return;
 
-        // Close button inside flyout
-        if (closeBtn) {
-            closeBtn.addEventListener('click', function (e) {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                closeDaycareFlyout();
-            });
-        }
-
-        // Close when clicking any link inside the flyout
-        subnavPanel.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', function () {
-                closeDaycareFlyout();
+                if (panel.classList.contains('is-open')) {
+                    closeAllFlyouts();
+                } else {
+                    openFlyout(btn, panel);
+                }
             });
         });
 
-        // Close when clicking anywhere outside the flyout or trigger button
+        // Close buttons and links inside each flyout
+        panels.forEach(function (panel) {
+            const closeBtn = panel.querySelector('.ts-subnav-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeAllFlyouts();
+                });
+            }
+            panel.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    closeAllFlyouts();
+                });
+            });
+        });
+
+        // Close when clicking anywhere outside the open flyout or trigger buttons
         document.addEventListener('click', function (e) {
-            if (!subnavPanel.classList.contains('is-open')) return;
-            if (!subnavPanel.contains(e.target) && !toggleBtn.contains(e.target)) {
-                closeDaycareFlyout();
+            const clickedInsidePanel = panels.some(function (p) { return p.contains(e.target); });
+            const clickedTrigger = triggers.some(function (t) { return t.contains(e.target); });
+            if (!clickedInsidePanel && !clickedTrigger) {
+                closeAllFlyouts();
             }
         });
 
         // Close when pressing Escape
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && subnavPanel.classList.contains('is-open')) {
-                closeDaycareFlyout();
+            if (e.key === 'Escape') {
+                closeAllFlyouts();
             }
         });
 
@@ -655,7 +756,7 @@
         const backdrop = document.getElementById('sidebarBackdrop');
         if (backdrop) {
             backdrop.addEventListener('click', function () {
-                closeDaycareFlyout();
+                closeAllFlyouts();
             });
         }
     });
