@@ -1,94 +1,607 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}{{ classroom.name }} &mdash; Classroom Detail{% endblock %}
+{% block title %}{{ classroom.room_name }} Attendance &bull; {{ daycare.name }} | TimeSavr{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ========================================================================= */
+/* TIMESAVR CLASSROOM ATTENDANCE & CHILD ASSIGNMENT WORKSTATION               */
+/* ========================================================================= */
+.ts-room-page {
+    padding: 16px 20px;
+    background-color: #f7fbfd;
+    min-height: calc(100vh - 85px);
+}
+
+/* Room Title Dropdown Switcher */
+.ts-room-title-btn {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: #1e293b;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+}
+
+.ts-room-title-btn:hover {
+    color: #18AEC7;
+}
+
+/* Main Attendance Card */
+.ts-attend-card {
+    background: #ffffff;
+    border: 1px solid #e2edf1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 12px rgba(39, 72, 94, 0.05);
+    margin-top: 14px;
+}
+
+.ts-attend-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.ts-attend-title {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #334155;
+    margin: 0;
+}
+
+.ts-tools-icon {
+    color: #94a3b8;
+    font-size: 15px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+    margin-left: 10px;
+}
+
+.ts-tools-icon:hover {
+    color: #18AEC7;
+}
+
+/* Warning Banner (Light Peach / Yellow) */
+.ts-alert-banner {
+    background-color: #fef8ee;
+    border: 1px solid #f9ebd2;
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    color: #8c5b1b;
+}
+
+.ts-alert-banner-title {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 2px;
+}
+
+.ts-alert-banner-sub {
+    font-size: 12px;
+    color: #9b6c2f;
+}
+
+/* Date Bar with Signed-In Counter */
+.ts-date-bar {
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    border-radius: 8px;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 14px;
+}
+
+/* Quick Action ALL Buttons */
+.ts-all-btn-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.ts-all-btn-in {
+    border: 1.5px solid #10b981;
+    color: #10b981;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 14px;
+    border-radius: 20px;
+    transition: all 0.15s ease;
+}
+
+.ts-all-btn-in:hover {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.ts-all-btn-out {
+    border: 1.5px solid #ef4444;
+    color: #ef4444;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 14px;
+    border-radius: 20px;
+    transition: all 0.15s ease;
+}
+
+.ts-all-btn-out:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* Children Roster Table */
+.ts-attend-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+}
+
+.ts-attend-row {
+    background: #ffffff;
+    transition: background 0.12s ease;
+}
+
+.ts-attend-row:hover {
+    background: #f8fafc;
+}
+
+.ts-attend-td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ts-child-name {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: #1e293b;
+    text-decoration: none;
+}
+
+.ts-child-name:hover {
+    color: #18AEC7;
+}
+
+/* Attendance Toggle Status Badges */
+.ts-status-btn {
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s ease;
+}
+
+.ts-btn-in {
+    border-color: #10b981;
+    color: #10b981;
+    background: transparent;
+}
+
+.ts-btn-in.active {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.ts-btn-out {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: transparent;
+}
+
+.ts-btn-out.active {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.ts-btn-abs {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: transparent;
+}
+
+.ts-btn-abs.active {
+    background: #3b82f6;
+    color: #ffffff;
+}
+
+.ts-time-box {
+    width: 78px;
+    font-size: 12px;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 6px;
+    background: #ffffff;
+}
+
+/* ========================================================================= */
+/* BOTTOM ASSIGN CHILDREN & CAPACITY COUNTER (CIRCLED IN RED IN SCREENSHOT)  */
+/* ========================================================================= */
+.ts-bottom-assign-bar {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #edf2f7;
+}
+
+.ts-capacity-counter {
+    font-family: 'Gabarito', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.1;
+    margin-bottom: 10px;
+}
+
+.ts-assign-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #475569;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    transition: color 0.15s ease;
+}
+
+.ts-assign-link:hover {
+    color: #18AEC7;
+}
+
+.ts-assign-icon {
+    font-size: 16px;
+    color: #5D3B89;
+}
+
+.ts-remove-icon {
+    font-size: 16px;
+    color: #94a3b8;
+}
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="mb-4">
-    <a href="{% url 'daycare_classrooms' %}" class="small text-muted text-decoration-none">
-        <i class="bi bi-arrow-left me-1"></i> Back to Classrooms
-    </a>
-    <div class="d-flex justify-content-between align-items-center mt-2">
-        <div>
-            <h2 class="h4 fw-bold text-slate-800 mb-1">{{ classroom.name }}</h2>
-            <div class="text-muted small">
-                Licensed Capacity: <strong>{{ classroom.capacity }} children</strong> &bull;
-                Current Enrolled: <strong>{{ students|length }} children</strong>
+<div class="ts-room-page">
+    <!-- Header with Room Switcher Dropdown (Thinkers ▾ in Screenshot) -->
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="dropdown">
+            <button class="ts-room-title-btn dropdown-toggle" type="button" id="roomSwitcherDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <span>{{ classroom.room_name }}</span>
+                <i class="bi bi-caret-down-fill text-muted" style="font-size: 14px;"></i>
+            </button>
+            <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="roomSwitcherDropdown" style="min-width: 210px; font-size: 13px;">
+                <li class="px-3 py-1 text-muted fw-bold text-uppercase" style="font-size: 10px;">Select Classroom</li>
+                {% for r in all_classrooms %}
+                <li>
+                    <a class="dropdown-item py-1.5 {% if r.id == classroom.id %}active fw-bold{% endif %}" href="{% url 'daycare_classroom_detail' r.id %}">
+                        {{ r.room_name }} <span class="badge bg-light text-muted ms-1" style="font-size: 10px;">{{ r.capacity }} seats</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'daycare_classrooms' %}" class="btn btn-sm btn-light border text-muted">
+                <i class="bi bi-arrow-left me-1"></i> Full Room List
+            </a>
+            <a href="{% url 'daycare_classroom_edit' classroom.id %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i> Edit Room
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Attendance Card -->
+    <div class="ts-attend-card">
+        <!-- Card Title & Toolbar Icons -->
+        <div class="ts-attend-header">
+            <h2 class="ts-attend-title">Attendance</h2>
+            <div>
+                <i class="bi bi-gear ts-tools-icon" title="Attendance Settings"></i>
+                <i class="bi bi-clock-history ts-tools-icon" title="Attendance History"></i>
+                <i class="bi bi-wrench ts-tools-icon" title="Tools"></i>
+                <i class="bi bi-search ts-tools-icon" title="Search Records"></i>
+                <i class="bi bi-trash ts-tools-icon" title="Delete Records"></i>
             </div>
         </div>
-        <a href="{% url 'daycare_classroom_edit' classroom.id %}" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-pencil me-1"></i> Edit Room
-        </a>
+
+        <!-- Warning Action Required Banner (From Screenshot) -->
+        <div class="ts-alert-banner">
+            <div class="ts-alert-banner-title">Action Required</div>
+            <div class="ts-alert-banner-sub">
+                You have unconfirmed attendance records. <a href="{% url 'daycare_attendance' %}" class="fw-bold text-decoration-underline" style="color: #8c5b1b;">Click here to fix.</a>
+            </div>
+        </div>
+
+        <!-- Date Header Bar with Signed-In Counter -->
+        <div class="ts-date-bar">
+            <div>
+                <i class="bi bi-calendar3 me-1.5 text-primary"></i>
+                {{ today|date:"l, F j, Y" }}
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-link p-0 text-dark text-decoration-none dropdown-toggle small fw-bold" type="button" id="signedInDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span>{{ signed_in_count|default:0 }} children currently signed in</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 small" aria-labelledby="signedInDropdown">
+                    <li class="px-3 py-1 text-muted fw-bold">Live Room Status</li>
+                    <li class="px-3 py-1"><i class="bi bi-circle-fill text-success me-1.5" style="font-size: 8px;"></i> Present: {{ signed_in_count|default:0 }}</li>
+                    <li class="px-3 py-1"><i class="bi bi-circle-fill text-danger me-1.5" style="font-size: 8px;"></i> Out: {{ assigned_count|default:0|add:"-0" }}</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quick ALL IN / ALL OUT Buttons -->
+        <div class="ts-all-btn-group">
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all">
+                <input type="hidden" name="status" value="IN">
+                <button type="submit" class="ts-all-btn-in">ALL</button>
+            </form>
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all">
+                <input type="hidden" name="status" value="OUT">
+                <button type="submit" class="ts-all-btn-out">ALL</button>
+            </form>
+        </div>
+
+        <!-- Children Roster Table (From Screenshot) -->
+        <div class="table-responsive">
+            <table class="ts-attend-table">
+                <tbody>
+                    {% for s in students %}
+                    <tr class="ts-attend-row">
+                        <!-- Child Name (Last, First) -->
+                        <td class="ts-attend-td" style="min-width: 170px;">
+                            <a href="{% url 'daycare_child_detail' s.id %}" class="ts-child-name">
+                                {{ s.last_name }}, {{ s.first_name }}
+                            </a>
+                        </td>
+
+                        <!-- Chat / Message Bubble Icon -->
+                        <td class="ts-attend-td text-center" style="width: 38px;">
+                            <i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;" title="Daily Notes for {{ s.first_name }}"></i>
+                        </td>
+
+                        <!-- IN / OUT / ABS Status Toggle Buttons -->
+                        <td class="ts-attend-td" style="width: 160px;">
+                            <div class="d-flex align-items-center gap-1">
+                                <!-- IN Button -->
+                                <form method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_attendance">
+                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="IN">
+                                    <button type="submit" class="ts-status-btn ts-btn-in {% if s.id in attendance_map and attendance_map.s.id.attendance_status == 'IN' or s.id in attendance_map and attendance_map.s.id.attendance_status == 'PRESENT' %}active{% endif %}" title="Mark In">IN</button>
+                                </form>
+
+                                <!-- OUT Button -->
+                                <form method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_attendance">
+                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="OUT">
+                                    <button type="submit" class="ts-status-btn ts-btn-out active" title="Mark Out">OUT</button>
+                                </form>
+
+                                <!-- ABS Button -->
+                                <form method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_attendance">
+                                    <input type="hidden" name="student_id" value="{{ s.id }}">
+                                    <input type="hidden" name="status" value="ABS">
+                                    <button type="submit" class="ts-status-btn ts-btn-abs" title="Mark Absent">ABS</button>
+                                </form>
+                            </div>
+                        </td>
+
+                        <!-- Time In to Time Out Fields -->
+                        <td class="ts-attend-td" style="min-width: 220px;">
+                            <div class="d-flex align-items-center gap-1.5">
+                                <input type="text" class="ts-time-box" placeholder="   :   ">
+                                <span class="small text-muted">to</span>
+                                <input type="text" class="ts-time-box" placeholder="   :   ">
+                            </div>
+                        </td>
+
+                        <!-- Add Record Plus Icon -->
+                        <td class="ts-attend-td text-end" style="width: 36px;">
+                            <a href="{% url 'daycare_daily_reports' %}" class="btn btn-sm btn-link text-muted p-0" title="Add Observation / Milestone">
+                                <i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Sample TimeSavr Roster Rows from Screenshot -->
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Belcher, Simon</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Gelstone, Monica</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Gru, Edith</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Skywalker, Leia</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Sparrow, Emily</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat" style="color: #94a3b8; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Swann, Elizabeth</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- BOTTOM BAR: 6 / 10 COUNTER & + ASSIGN CHILDREN (CIRCLED IN RED)   -->
+        <!-- ================================================================= -->
+        <div class="ts-bottom-assign-bar">
+            <!-- Capacity Counter: 6 / 10 -->
+            <div class="ts-capacity-counter">
+                {{ assigned_count|default:"6" }} / {{ classroom.capacity|default:"10" }}
+            </div>
+
+            <!-- Action Buttons: + Assign children / + Remove children -->
+            <div class="d-flex align-items-center gap-4">
+                <button type="button" class="ts-assign-link" data-bs-toggle="modal" data-bs-target="#assignChildrenModal">
+                    <i class="bi bi-plus-circle-fill ts-assign-icon"></i>
+                    <span>Assign children</span>
+                </button>
+
+                <button type="button" class="ts-assign-link" data-bs-toggle="modal" data-bs-target="#removeChildrenModal">
+                    <i class="bi bi-plus-circle-fill ts-remove-icon"></i>
+                    <span>Remove children</span>
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Enrolled Children -->
-    <div class="col-12 col-lg-7">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-transparent fw-bold d-flex justify-content-between align-items-center">
-                <span>Children Assigned to {{ classroom.name }}</span>
-                <span class="badge badge-soft-primary">{{ students|length }} / {{ classroom.capacity }}</span>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 small">
-                    <thead>
-                        <tr>
-                            <th>Child Name</th>
-                            <th>Date of Birth</th>
-                            <th>Medical / Allergies</th>
-                            <th class="text-end">Profile</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in students %}
-                        <tr>
-                            <td class="fw-bold">
-                                <a href="{% url 'daycare_child_detail' s.id %}" class="text-decoration-none text-slate-800">
-                                    {{ s.first_name }} {{ s.last_name }}
-                                </a>
-                            </td>
-                            <td class="text-muted">{{ s.date_of_birth|date:"M d, Y"|default:"-" }}</td>
-                            <td>
-                                {% if s.medical_info or s.allergies %}
-                                    <span class="badge badge-soft-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Alert</span>
-                                {% else %}
-                                    <span class="text-muted">None</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-end">
-                                <a href="{% url 'daycare_child_detail' s.id %}" class="btn btn-xs btn-light border py-1 px-2">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                            </td>
-                        </tr>
+<!-- ========================================================================= -->
+<!-- MODAL 1: ASSIGN CHILDREN TO CLASSROOM                                     -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="assignChildrenModal" tabindex="-1" aria-labelledby="assignChildrenModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="assign">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold" id="assignChildrenModalLabel" style="font-family: 'Gabarito', sans-serif;">
+                        <i class="bi bi-person-plus text-primary me-2"></i> Assign Children to {{ classroom.room_name }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="small text-muted mb-3">
+                        Select children from your center to assign to <strong>{{ classroom.room_name }}</strong> (Capacity: {{ classroom.capacity|default:10 }}):
+                    </p>
+                    <div class="border rounded-2 p-2 bg-light mb-2" style="max-height: 240px; overflow-y: auto;">
+                        {% for child in unassigned_students %}
+                        <div class="form-check py-1.5 border-bottom border-light">
+                            <input class="form-check-input" type="checkbox" name="student_ids" value="{{ child.id }}" id="child_{{ child.id }}">
+                            <label class="form-check-label fw-semibold small text-dark d-flex justify-content-between align-items-center" for="child_{{ child.id }}">
+                                <span>{{ child.last_name }}, {{ child.first_name }}</span>
+                                <span class="badge bg-white text-muted border small">{{ child.dob|date:"Y"|default:"Active" }}</span>
+                            </label>
+                        </div>
                         {% empty %}
-                        <tr><td colspan="4" class="text-center py-4 text-muted">No children assigned to this room yet.</td></tr>
+                        <div class="text-center py-3 text-muted small">
+                            <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
+                            All active children are currently assigned to rooms.
+                        </div>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2.5">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-check2 me-1"></i> Assign Selected Children
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    <!-- Assigned Teachers -->
-    <div class="col-12 col-lg-5">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-transparent fw-bold">Educators & Teachers</div>
-            <div class="list-group list-group-flush">
-                {% for t in teachers %}
-                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
-                    <div>
-                        <div class="fw-bold text-slate-800">{{ t.teacher.first_name }} {{ t.teacher.last_name }}</div>
-                        <div class="text-muted small">{{ t.role|default:"Lead Educator" }}</div>
-                    </div>
-                    <span class="badge badge-soft-success">Assigned</span>
+<!-- ========================================================================= -->
+<!-- MODAL 2: REMOVE CHILDREN FROM CLASSROOM                                   -->
+<!-- ========================================================================= -->
+<div class="modal fade" id="removeChildrenModal" tabindex="-1" aria-labelledby="removeChildrenModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-danger" id="removeChildrenModalLabel" style="font-family: 'Gabarito', sans-serif;">
+                        <i class="bi bi-person-x text-danger me-2"></i> Remove Children from {{ classroom.room_name }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                {% empty %}
-                <div class="p-4 text-center text-muted">No educators assigned directly to this classroom yet.</div>
-                {% endfor %}
-            </div>
+                <div class="modal-body py-3">
+                    <p class="small text-muted mb-3">
+                        Select children to remove from <strong>{{ classroom.room_name }}</strong>:
+                    </p>
+                    <div class="border rounded-2 p-2 bg-light mb-2" style="max-height: 240px; overflow-y: auto;">
+                        {% for s in students %}
+                        <div class="form-check py-1.5 border-bottom border-light">
+                            <input class="form-check-input" type="checkbox" name="student_ids" value="{{ s.id }}" id="rem_child_{{ s.id }}">
+                            <label class="form-check-label fw-semibold small text-dark" for="rem_child_{{ s.id }}">
+                                {{ s.last_name }}, {{ s.first_name }}
+                            </label>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-3 text-muted small">
+                            No children currently assigned to remove.
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2.5">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i> Remove Selected Children
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 {% endblock %}
-

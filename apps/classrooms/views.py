@@ -5,7 +5,7 @@ from django.views import View
 
 from core.decorators import StaffRequiredMixin
 from core.models import (
-    Daycare, Classroom, ClassroomTeacherAssignment, Student,
+    Daycare, Classroom, ClassroomTeacherAssignment, ClassroomStudent, Student,
     StudentAttendance, StaffAttendance, Program, RatioRule
 )
 
@@ -67,14 +67,113 @@ class ClassroomDetailView(StaffRequiredMixin, View):
     def get(self, request, pk):
         daycare = get_user_daycare(request.user)
         room = get_object_or_404(Classroom, pk=pk, daycare=daycare)
-        students = Student.objects.filter(classroom_enrollments__classroom=room, classroom_enrollments__status='Active', deleted_at__isnull=True)
+        all_classrooms = Classroom.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('room_name')
+
+        # Assigned students in this room
+        assigned_enrollments = ClassroomStudent.objects.filter(
+            classroom=room, status='Active', student__deleted_at__isnull=True
+        ).select_related('student').order_by('student__last_name', 'student__first_name')
+
+        students = [ce.student for ce in assigned_enrollments]
+        assigned_student_ids = [s.id for s in students]
+
+        # Unassigned students in the daycare
+        unassigned_students = Student.objects.filter(
+            daycare=daycare, status__iexact='Active', deleted_at__isnull=True
+        ).exclude(id__in=assigned_student_ids).order_by('last_name', 'first_name')
+
+        # Today's attendance
+        today = timezone.now().date()
+        att_records = StudentAttendance.objects.filter(
+            daycare=daycare, attendance_date=today, student_id__in=assigned_student_ids
+        )
+        attendance_map = {att.student_id: att for att in att_records}
+        signed_in_count = sum(1 for att in attendance_map.values() if att.attendance_status in ['present', 'checked_in', 'PRESENT', 'CHECKED_IN', 'IN'])
+
         teachers = ClassroomTeacherAssignment.objects.filter(classroom=room).select_related('employee')
 
         return render(request, self.template_name, {
             'classroom': room,
+            'all_classrooms': all_classrooms,
             'students': students,
+            'assigned_count': len(students),
+            'unassigned_students': unassigned_students,
+            'attendance_map': attendance_map,
+            'signed_in_count': signed_in_count,
+            'today': today,
             'teachers': teachers
         })
+
+    def post(self, request, pk):
+        daycare = get_user_daycare(request.user)
+        room = get_object_or_404(Classroom, pk=pk, daycare=daycare)
+        action = request.POST.get('action')
+
+        if action == 'assign':
+            student_ids = request.POST.getlist('student_ids')
+            assigned_count = 0
+            for sid in student_ids:
+                student_obj = Student.objects.filter(id=sid, daycare=daycare).first()
+                if student_obj:
+                    cs, created = ClassroomStudent.objects.get_or_create(
+                        classroom=room, student=student_obj,
+                        defaults={'status': 'Active', 'start_date': timezone.now().date()}
+                    )
+                    if not created and cs.status != 'Active':
+                        cs.status = 'Active'
+                        cs.save()
+                    assigned_count += 1
+            messages.success(request, f"Successfully assigned {assigned_count} children to {room.room_name}.")
+
+        elif action == 'remove':
+            student_ids = request.POST.getlist('student_ids')
+            removed_count = ClassroomStudent.objects.filter(
+                classroom=room, student_id__in=student_ids
+            ).update(status='Inactive')
+            messages.success(request, f"Successfully removed {removed_count} children from {room.room_name}.")
+
+        elif action == 'mark_attendance':
+            student_id = request.POST.get('student_id')
+            status = request.POST.get('status', 'IN').upper()
+            today = timezone.now().date()
+            time_now = timezone.now().time()
+            student_obj = Student.objects.filter(id=student_id, daycare=daycare).first()
+            if student_obj:
+                att, _ = StudentAttendance.objects.get_or_create(
+                    daycare=daycare, student=student_obj, attendance_date=today,
+                    defaults={'classroom': room, 'attendance_status': status}
+                )
+                att.attendance_status = status
+                att.classroom = room
+                if status == 'IN':
+                    if not att.check_in_time:
+                        att.check_in_time = time_now
+                elif status == 'OUT':
+                    att.check_out_time = time_now
+                att.save()
+            messages.success(request, f"Updated attendance for {student_obj.first_name}.")
+
+        elif action == 'mark_all':
+            status = request.POST.get('status', 'IN').upper()
+            today = timezone.now().date()
+            time_now = timezone.now().time()
+            assigned = ClassroomStudent.objects.filter(classroom=room, status='Active')
+            for cs in assigned:
+                att, _ = StudentAttendance.objects.get_or_create(
+                    daycare=daycare, student=cs.student, attendance_date=today,
+                    defaults={'classroom': room, 'attendance_status': status}
+                )
+                att.attendance_status = status
+                att.classroom = room
+                if status == 'IN':
+                    if not att.check_in_time:
+                        att.check_in_time = time_now
+                elif status == 'OUT':
+                    att.check_out_time = time_now
+                att.save()
+            messages.success(request, f"Marked all children in {room.room_name} as {status}.")
+
+        return redirect('daycare_classroom_detail', pk=pk)
 
 class RatioMonitoringView(StaffRequiredMixin, View):
     template_name = 'daycare/ratio/live_monitor.html'
