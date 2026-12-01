@@ -1562,4 +1562,26 @@ class FamilyDetailView(StaffRequiredMixin, View):
             messages.success(request, "Family notes saved successfully.")
             active_tab = 'notes'
 
+        elif action == 'rename_family':
+            new_name = request.POST.get('family_name', '').strip()
+            if not new_name:
+                messages.error(request, "Family Name cannot be empty.")
+            else:
+                old_name = family.family_name
+                family.family_name = new_name
+                if family.primary_contact == old_name:
+                    family.primary_contact = new_name
+                family.save(update_fields=['family_name', 'primary_contact', 'updated_at'])
+                messages.success(request, f"Family renamed to '{family.family_name}'.")
+
+        elif action == 'delete_family':
+            if FamilyChild.objects.filter(family=family, student__deleted_at__isnull=True).exists():
+                messages.error(request, "Cannot delete a family that still has active children linked. Remove or reassign children first.")
+            else:
+                deleted_name = family.family_name
+                FamilyGuardian.objects.filter(family=family).delete()
+                family.delete()
+                messages.success(request, f"Family '{deleted_name}' deleted.")
+                return redirect('daycare_families')
+
         return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab={active_tab}")

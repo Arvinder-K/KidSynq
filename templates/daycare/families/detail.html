@@ -172,28 +172,23 @@
                     data-bs-toggle="dropdown" aria-expanded="false">
                 FAMILY
             </button>
-            <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="familyMenuBtn" style="min-width: 215px; font-size: 13px;">
-                <li>
-                    <a class="dropdown-item fw-semibold text-primary py-2" href="{% url 'daycare_child_new' %}?family_id={{ family.id }}">
-                        <i class="bi bi-person-plus-fill me-2"></i> New Child
-                    </a>
-                </li>
-                <li>
-                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="mother">
-                        <i class="bi bi-person-heart text-muted me-2"></i> Edit Mother
-                    </button>
-                </li>
-                <li>
-                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="father">
-                        <i class="bi bi-person text-muted me-2"></i> Edit Father
-                    </button>
-                </li>
+            <ul class="dropdown-menu shadow border py-1" aria-labelledby="familyMenuBtn" style="min-width: 195px; font-size: 13px; border-radius: 2px;">
                 <li>
                     <button type="button" class="dropdown-item py-1.5" data-switch-tab="overview">
-                        <i class="bi bi-house-gear text-muted me-2"></i> Family Overview
+                        Overview
                     </button>
                 </li>
+                <li>
+                    <a class="dropdown-item fw-semibold py-1.5" href="{% url 'daycare_child_new' %}?family_id={{ family.id }}">
+                        New Child
+                    </a>
+                </li>
                 <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5" data-bs-toggle="modal" data-bs-target="#ksRenameFamilyModal">
+                        Rename Family
+                    </button>
+                </li>
                 <li>
                     <form method="post" class="m-0">
                         {% csrf_token %}
@@ -201,12 +196,39 @@
                         <input type="hidden" name="tab" value="{{ active_tab }}">
                         <button type="submit" class="dropdown-item py-1.5">
                             {% if family.status|lower == 'active' %}
-                            <i class="bi bi-slash-circle text-danger me-2"></i> Mark Family Inactive
+                            Make Inactive
                             {% else %}
-                            <i class="bi bi-check-circle text-success me-2"></i> Mark Family Active
+                            Make Active
                             {% endif %}
                         </button>
                     </form>
+                </li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5 text-danger" data-bs-toggle="modal" data-bs-target="#ksDeleteFamilyModal">
+                        Delete Family
+                    </button>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="mother">
+                        Mother
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="father">
+                        Father
+                    </button>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <a class="dropdown-item py-1.5" href="{% url 'daycare_consent_forms' %}">
+                        Agreements Form
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item py-1.5" href="{% url 'daycare_tax_receipts' %}">
+                        Annual Tax Receipt
+                    </a>
                 </li>
             </ul>
         </div>
@@ -722,6 +744,70 @@
             </div>
         </div>
 
+    </div>
+</div>
+
+<!-- Rename Family Modal -->
+<div class="modal fade" id="ksRenameFamilyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content overflow-hidden" style="border: 1px solid #475569; border-radius: 2px; box-shadow: 0 18px 48px rgba(15, 23, 42, 0.35);">
+            <div class="modal-header border-0 position-relative justify-content-center" style="background: #6c628c; color: #ffffff; padding: 10px 16px;">
+                <h5 class="modal-title fw-medium mb-0" style="font-size: 16px;">Rename Family</h5>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Close" style="font-size: 11px;"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="rename_family">
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                <div class="modal-body bg-white" style="padding: 20px 20px 12px 20px;">
+                    <label for="ksRenameFamilyInput" class="form-label mb-1 fw-medium" style="font-size: 13px; color: #334155;">Family Name</label>
+                    <input type="text" name="family_name" id="ksRenameFamilyInput" class="form-control"
+                           style="border: 1.5px solid #0f172a; border-radius: 3px; font-size: 14px; padding: 7px 10px;"
+                           value="{{ family.family_name }}" required>
+                </div>
+                <div class="modal-footer border-0 bg-white pt-1 pb-3 px-4 gap-2">
+                    <button type="submit" class="btn btn-sm text-white fw-bold text-uppercase px-3"
+                            style="background: #6c628c; border: none; border-radius: 2px; font-size: 12px; padding: 7px 16px;">
+                        SAVE
+                    </button>
+                    <button type="button" class="btn btn-sm text-white fw-bold text-uppercase px-3" data-bs-dismiss="modal"
+                            style="background: #7c729b; border: none; border-radius: 2px; font-size: 12px; padding: 7px 16px;">
+                        CANCEL
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Family Confirmation Modal -->
+<div class="modal fade" id="ksDeleteFamilyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content overflow-hidden" style="border: 1px solid #475569; border-radius: 2px; box-shadow: 0 18px 48px rgba(15, 23, 42, 0.35);">
+            <div class="modal-header border-0 position-relative justify-content-center" style="background: #6c628c; color: #ffffff; padding: 10px 16px;">
+                <h5 class="modal-title fw-medium mb-0" style="font-size: 16px;">Delete Family</h5>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3" data-bs-dismiss="modal" aria-label="Close" style="font-size: 11px;"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_family">
+                <div class="modal-body bg-white" style="padding: 20px 20px 12px 20px;">
+                    <p class="mb-0 text-slate-800" style="font-size: 14px;">
+                        Are you sure you want to delete <strong>{{ family.family_name }}</strong>?
+                    </p>
+                </div>
+                <div class="modal-footer border-0 bg-white pt-1 pb-3 px-4 gap-2">
+                    <button type="submit" class="btn btn-sm btn-danger text-white fw-bold text-uppercase px-3"
+                            style="border-radius: 2px; font-size: 12px; padding: 7px 16px;">
+                        DELETE
+                    </button>
+                    <button type="button" class="btn btn-sm text-white fw-bold text-uppercase px-3" data-bs-dismiss="modal"
+                            style="background: #7c729b; border: none; border-radius: 2px; font-size: 12px; padding: 7px 16px;">
+                        CANCEL
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}
