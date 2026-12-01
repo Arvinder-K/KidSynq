@@ -73,20 +73,20 @@
     --ks-sidebar-width: 268px;
 
     /* Body & Surface Backgrounds */
-    --ks-body-bg: #f1f7fe;
-    --ks-card-bg: rgba(255, 255, 255, 0.86);
-    --ks-border-color: rgba(226, 232, 240, 0.9);
+    --ks-body-bg: #f7fbfd;
+    --ks-card-bg: #ffffff;
+    --ks-border-color: #e2e8f0;
     
     /* Soft Elevation Shadows */
     --ks-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-    --ks-shadow-sm: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
-    --ks-shadow-md: 0 10px 26px -4px rgba(15, 23, 42, 0.09), 0 6px 12px -3px rgba(0, 0, 0, 0.03);
-    --ks-shadow-lg: 0 16px 36px -6px rgba(15, 23, 42, 0.11), 0 8px 14px -6px rgba(0, 0, 0, 0.04);
+    --ks-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+    --ks-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 10px 15px -3px rgba(0, 0, 0, 0.03);
+    --ks-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.07), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
 }
 
 /* Base Document Reset & Typography */
 body {
-    background: linear-gradient(180deg, #ffffff 0%, #f1f7fe 45%, #e9f2fb 100%);
+    background-color: var(--ks-body-bg);
     color: var(--ks-slate-800);
     font-family: var(--ks-font-body);
     font-size: 0.925rem;
@@ -94,68 +94,6 @@ body {
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
-
-/* App-Wide KidSynq Copilot Ambient Glow Backdrop */
-.ks-ambient-backdrop {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-    background:
-        radial-gradient(circle at 18% 12%, rgba(6, 182, 212, 0.14), transparent 45%),
-        radial-gradient(circle at 82% 16%, rgba(245, 158, 11, 0.14), transparent 45%),
-        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08), transparent 52%),
-        linear-gradient(180deg, #ffffff 0%, #f1f7fe 45%, #e9f2fb 100%);
-}
-
-.ks-ambient-orbs {
-    position: absolute;
-    inset: -8%;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.ks-ambient-orb {
-    opacity: 0.64;
-    filter: blur(20px) saturate(140%);
-    will-change: transform;
-    border-radius: 50%;
-    position: absolute;
-    transform: translate3d(0, 0, 0) scale(1);
-}
-
-.ks-orb-a {
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 34% 28%, #38bdf8 0%, #0284c7 40%, rgba(2, 132, 199, 0.25) 75%, transparent 100%);
-    width: min(46vw, 620px);
-    top: -12%;
-    left: 2%;
-}
-
-.ks-orb-b {
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 35% 33%, #fb7185 0%, #f43f5e 40%, rgba(244, 63, 94, 0.25) 75%, transparent 100%);
-    width: min(40vw, 560px);
-    top: -6%;
-    right: -7%;
-}
-
-.ks-orb-c {
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 42% 34%, #fde047 0%, #f59e0b 42%, rgba(245, 158, 11, 0.25) 75%, transparent 100%);
-    width: min(44vw, 590px);
-    bottom: -22%;
-    left: 14%;
-}
-
-.ks-orb-d {
-    aspect-ratio: 1;
-    background: radial-gradient(circle at 37% 31%, #5eead4 0%, #0d9488 40%, rgba(13, 148, 136, 0.25) 75%, transparent 100%);
-    width: min(38vw, 520px);
-    bottom: -18%;
-    right: 12%;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
@@ -166,15 +104,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 /* App Shell Layout */
-.app-wrapper, .clean-wrapper {
-    position: relative;
-    z-index: 1;
-}
-
-.clean-wrapper {
-    background: transparent !important;
-}
-
 .app-wrapper {
     display: flex;
     min-height: 100vh;
@@ -449,17 +378,12 @@ h1, h2, h3, h4, h5, h6, .font-display {
     flex-direction: column;
     min-width: 0;
     min-height: 100vh;
-    background: transparent !important;
-    position: relative;
-    z-index: 1;
 }
 
 /* App Navbar */
 .app-navbar {
-    background-color: rgba(255, 255, 255, 0.85);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--ks-border-color);
     padding: 0.75rem 1.75rem;
     position: sticky;
     top: 0;
@@ -467,7 +391,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .navbar-brand-pill {
@@ -508,20 +432,17 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .app-content {
     flex-grow: 1;
     padding: 1.75rem;
-    background: transparent;
 }
 
 /* App Footer */
 .app-footer {
-    background-color: rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    background-color: #ffffff;
+    border-top: 1px solid var(--ks-border-color);
     padding: 1rem 1.75rem;
     color: var(--ks-slate-500);
     font-size: 0.8125rem;
     margin-top: auto;
-    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .app-footer .footer-copy {
@@ -581,14 +502,12 @@ h1, h2, h3, h4, h5, h6, .font-display {
     }
 }
 
-/* Modern Frosted Glass Card Styling */
+/* Modern Card Styling */
 .card {
     background-color: var(--ks-card-bg);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--ks-border-color);
     border-radius: 1rem;
-    box-shadow: var(--ks-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    box-shadow: var(--ks-shadow-sm);
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease;
 }
 

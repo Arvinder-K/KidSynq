@@ -1,6 +1,6 @@
 <style>
 /* ========================================================================= */
-/* KIDSYNQ UNIFIED FLYOUT SIDEBAR SYSTEM (Primary Rail + Collapsible Drawers) */
+/* KIDSYNQ LEFT MENU - BRIGHT AMBIENT ORBS & FROSTED GLASS DESIGN            */
 /* ========================================================================= */
 @media (min-width: 992px) {
     .app-sidebar.ts-dual-rail-sidebar {
@@ -11,7 +11,7 @@
         overflow: visible !important;
         background: transparent !important;
         border-right: none !important;
-        box-shadow: 3px 0 16px rgba(47, 33, 70, 0.14) !important;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08) !important;
         z-index: 1042 !important;
     }
     .app-sidebar.ts-dual-rail-sidebar ~ .app-main {
@@ -31,19 +31,24 @@
     }
 }
 
-/* Primary Sidebar Rail (Left Column - Gradient + Birds) */
+/* Primary Sidebar Rail (Bright Copilot Ambient Bokeh Orbs Background) */
 .ts-primary-rail {
     width: 172px !important;
     min-width: 172px !important;
     height: 100vh !important;
-    background: linear-gradient(180deg, #4A336E 0%, #444E82 25%, #2B79A3 60%, #18AEC7 100%) !important;
-    color: #ffffff !important;
+    background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.62) 0%, rgba(2, 132, 199, 0.28) 38%, transparent 66%),
+        radial-gradient(circle at 92% 24%, rgba(251, 113, 133, 0.56) 0%, rgba(244, 63, 94, 0.24) 36%, transparent 64%),
+        radial-gradient(circle at 18% 82%, rgba(253, 224, 71, 0.66) 0%, rgba(245, 158, 11, 0.28) 40%, transparent 68%),
+        radial-gradient(circle at 86% 90%, rgba(94, 234, 212, 0.65) 0%, rgba(13, 148, 136, 0.26) 40%, transparent 68%),
+        linear-gradient(180deg, #ffffff 0%, #f1f7fe 50%, #e9f2fb 100%) !important;
+    color: #0f172a !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-right: 1px solid rgba(203, 213, 225, 0.75) !important;
     position: relative !important;
     z-index: 1043 !important;
 }
@@ -51,12 +56,15 @@
 /* Primary Rail Brand / Logo */
 .ts-rail-brand {
     padding: 12px 11px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     display: flex;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    color: #ffffff;
+    color: #0f172a;
     min-width: 0;
 }
 
@@ -66,15 +74,15 @@
     min-width: 30px;
     flex-shrink: 0;
     border-radius: 8px;
-    background: #ffffff;
-    color: #18AEC7;
+    background: linear-gradient(135deg, #0284c7 0%, #18AEC7 100%);
+    color: #ffffff;
     font-weight: 900;
     font-family: 'Gabarito', sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
 }
 
 .ts-rail-brand-wrap {
@@ -89,7 +97,7 @@
     font-size: 13px;
     letter-spacing: -0.02em;
     line-height: 1.15;
-    color: #ffffff;
+    color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -99,13 +107,15 @@
 .ts-rail-nav {
     padding: 6px 0;
     flex-grow: 1;
+    position: relative;
+    z-index: 2;
 }
 
 .ts-rail-link {
     display: flex;
     align-items: center;
     padding: 7px 11px;
-    color: rgba(255, 255, 255, 0.9);
+    color: #1e293b;
     text-decoration: none;
     font-size: 12.5px;
     font-weight: 600;
@@ -127,20 +137,30 @@
     width: 16px;
     flex-shrink: 0;
     text-align: center;
-    color: rgba(255, 255, 255, 0.88);
+    color: #334155;
 }
 
 .ts-rail-link:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.14);
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.62);
+}
+
+.ts-rail-link:hover i {
+    color: #0284c7;
 }
 
 .ts-rail-link.active,
 .ts-rail-link.flyout-active {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.88);
+    color: #0284c7;
     font-weight: 700;
-    border-left-color: #FFBC7D;
+    border-left-color: #0284c7;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.ts-rail-link.active i,
+.ts-rail-link.flyout-active i {
+    color: #0284c7;
 }
 
 /* Active Indicator Badge & Arrow */
@@ -148,8 +168,8 @@
     margin-left: auto;
     font-size: 10px;
     font-weight: 700;
-    background: rgba(255, 255, 255, 0.25);
-    color: #ffffff;
+    background: rgba(2, 132, 199, 0.14);
+    color: #0369a1;
     padding: 1px 6px;
     border-radius: 6px;
     line-height: 1.25;
@@ -158,7 +178,7 @@
 .ts-rail-arrow {
     font-size: 10px;
     margin-left: auto;
-    color: rgba(255, 255, 255, 0.72);
+    color: #64748b;
     transition: transform 0.2s ease, color 0.15s ease;
 }
 
@@ -168,16 +188,16 @@
 
 .ts-rail-link.flyout-active .ts-rail-arrow {
     transform: rotate(180deg);
-    color: #FFBC7D;
+    color: #0284c7;
 }
 
 .ts-rail-divider {
     height: 1px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(15, 23, 42, 0.08);
     margin: 6px 10px;
 }
 
-/* Flying Birds Watermark at bottom of Primary Rail */
+/* Ambient Birds Watermark at bottom of Rail */
 .ts-rail-footer {
     padding: 8px 10px 10px 10px;
     position: relative;
@@ -191,13 +211,14 @@
     width: 100%;
     height: 90px;
     pointer-events: none;
-    opacity: 0.28;
+    opacity: 0.22;
     z-index: 1;
 }
 
 .ts-tos-link {
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.75);
+    color: #334155;
+    font-weight: 600;
     text-decoration: underline;
     display: block;
     position: relative;
@@ -205,25 +226,32 @@
 }
 
 /* ========================================================================= */
-/* Secondary Lavender Flyout Drawers (Appear on click, close when unneeded)  */
+/* Secondary Flyout Drawers (Bright Ambient Orbs + Frosted Glass)            */
 /* ========================================================================= */
 .ts-subnav-panel {
     position: fixed !important;
     top: 0 !important;
     bottom: 0 !important;
     left: 172px !important;
-    width: 222px !important;
+    width: 226px !important;
     max-width: calc(100vw - 172px) !important;
     height: 100vh !important;
-    background: #8978A3 !important;
-    color: #ffffff !important;
+    background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.42) 0%, transparent 56%),
+        radial-gradient(circle at 90% 20%, rgba(251, 113, 133, 0.36) 0%, transparent 52%),
+        radial-gradient(circle at 20% 85%, rgba(253, 224, 71, 0.45) 0%, transparent 58%),
+        radial-gradient(circle at 88% 88%, rgba(94, 234, 212, 0.42) 0%, transparent 55%),
+        rgba(255, 255, 255, 0.92) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    color: #0f172a !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     padding: 10px 8px !important;
-    border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
-    box-shadow: 6px 0 24px rgba(47, 33, 70, 0.24) !important;
+    border-right: 1px solid rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 8px 0 30px rgba(15, 23, 42, 0.12) !important;
     z-index: 1041 !important;
     opacity: 0 !important;
     visibility: hidden !important;
@@ -248,16 +276,16 @@
 
 .ts-subnav-title {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.78);
+    color: #475569;
 }
 
 .ts-subnav-close {
-    background: rgba(255, 255, 255, 0.15);
-    border: none;
-    color: #ffffff;
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: #334155;
     width: 24px;
     height: 24px;
     border-radius: 6px;
@@ -271,7 +299,8 @@
 }
 
 .ts-subnav-close:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
 }
 
 /* Top Actions inside Flyout */
@@ -280,29 +309,30 @@
     align-items: center;
     gap: 8px;
     padding: 6px 9px;
-    color: #ffffff;
+    color: #1e293b;
     text-decoration: none;
     font-size: 12px;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: 8px;
     transition: all 0.15s ease;
     margin-bottom: 2px;
 }
 
 .ts-sub-action i {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.85);
+    color: #0284c7;
 }
 
 .ts-sub-action:hover,
 .ts-sub-action.active {
-    background: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.85);
+    color: #0284c7;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
 .ts-sub-divider {
     height: 1px;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.08);
     margin: 6px 0;
 }
 
@@ -312,33 +342,34 @@
     align-items: center;
     justify-content: space-between;
     padding: 5.5px 9px;
-    color: rgba(255, 255, 255, 0.95);
+    color: #1e293b;
     text-decoration: none;
     font-size: 12px;
-    font-weight: 500;
-    border-radius: 6px;
+    font-weight: 600;
+    border-radius: 8px;
     transition: all 0.15s ease;
     margin-bottom: 2px;
 }
 
 .ts-status-item:hover {
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.75);
+    color: #0f172a;
 }
 
 .ts-status-item.active {
     background: #ffffff;
-    color: #4A336E;
+    color: #0284c7;
     font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(186, 230, 253, 0.9);
 }
 
 .ts-status-item.active i {
-    color: #18AEC7;
+    color: #0284c7;
 }
 
 .ts-status-item.active .ts-status-count {
-    color: #4A336E;
+    color: #0284c7;
 }
 
 .ts-status-left {
@@ -351,12 +382,13 @@
 .ts-status-left i {
     font-size: 12px;
     flex-shrink: 0;
+    color: #475569;
 }
 
 .ts-status-count {
     font-size: 11px;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.9);
+    color: #475569;
     padding: 0 4px;
     flex-shrink: 0;
 }
@@ -364,8 +396,8 @@
 /* Quick Jump Section Header & Highlighted Pills */
 .ts-room-section-header {
     font-size: 11px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.7);
+    font-weight: 800;
+    color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 4px 9px 2px 9px;
@@ -375,39 +407,46 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 5px 9px;
-    color: rgba(255, 255, 255, 0.92);
+    padding: 5.5px 9px;
+    color: #1e293b;
     text-decoration: none;
     font-size: 12px;
-    font-weight: 500;
-    border-radius: 6px;
+    font-weight: 600;
+    border-radius: 8px;
     transition: all 0.15s ease;
     margin-bottom: 1px;
 }
 
 .ts-room-link:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.78);
+    color: #0284c7;
 }
 
 .ts-room-link.active {
     background: #ffffff;
-    color: #4A336E;
+    color: #0284c7;
     font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(186, 230, 253, 0.9);
 }
 
 .ts-room-link.active i {
-    color: #18AEC7;
+    color: #0284c7;
 }
 
 /* Single-Column Fallback for SuperAdmin / Guardian */
 .ts-standard-sidebar {
     width: 268px !important;
-    background: linear-gradient(180deg, #18AEC7 0%, #2A82B8 32%, #5D3B89 70%, #89288E 100%) !important;
-    color: #ffffff !important;
+    background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.55) 0%, transparent 56%),
+        radial-gradient(circle at 90% 24%, rgba(251, 113, 133, 0.48) 0%, transparent 52%),
+        radial-gradient(circle at 18% 82%, rgba(253, 224, 71, 0.58) 0%, transparent 58%),
+        radial-gradient(circle at 86% 90%, rgba(94, 234, 212, 0.56) 0%, transparent 58%),
+        linear-gradient(180deg, #ffffff 0%, #f1f7fe 50%, #e9f2fb 100%) !important;
+    color: #0f172a !important;
     overflow-y: auto !important;
     height: 100vh !important;
+    border-right: 1px solid rgba(203, 213, 225, 0.75) !important;
 }
 </style>
 
@@ -417,12 +456,12 @@
     <!-- SUPERADMIN CONSOLE SINGLE-RAIL SIDEBAR                                     -->
     <!-- ========================================================================= -->
     <div class="ts-standard-sidebar p-3">
-        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-light border-opacity-25">
-            <a href="{% url 'superadmin_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
-                <div class="brand-logo-box bg-white text-primary fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">K</div>
+        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-dark border-opacity-10">
+            <a href="{% url 'superadmin_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                <div class="brand-logo-box text-white fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0284c7 0%, #18AEC7 100%);">K</div>
                 <div>
-                    <div class="fw-bold" style="font-family: 'Gabarito', sans-serif;">KidSynq</div>
-                    <small class="text-white text-opacity-75" style="font-size: 10px;">Platform Admin</small>
+                    <div class="fw-bold text-dark" style="font-family: 'Gabarito', sans-serif;">KidSynq</div>
+                    <small class="text-muted" style="font-size: 10px;">Platform Admin</small>
                 </div>
             </a>
         </div>
@@ -442,12 +481,12 @@
     <!-- GUARDIAN / FAMILY PORTAL SINGLE-RAIL SIDEBAR                              -->
     <!-- ========================================================================= -->
     <div class="ts-standard-sidebar p-3">
-        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-light border-opacity-25">
-            <a href="{% url 'family_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
-                <div class="brand-logo-box bg-white text-danger fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">F</div>
+        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-dark border-opacity-10">
+            <a href="{% url 'family_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+                <div class="brand-logo-box text-white fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #D34371 0%, #f43f5e 100%);">F</div>
                 <div>
-                    <div class="fw-bold" style="font-family: 'Gabarito', sans-serif;">KidFamily</div>
-                    <small class="text-white text-opacity-75" style="font-size: 10px;">Family Portal</small>
+                    <div class="fw-bold text-dark" style="font-family: 'Gabarito', sans-serif;">KidFamily</div>
+                    <small class="text-muted" style="font-size: 10px;">Family Portal</small>
                 </div>
             </a>
         </div>
@@ -486,9 +525,9 @@
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
             </a>
             <a href="{% url 'daycare_chat' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_chat' %}active{% endif %}" title="KidSynq AI Chat & Operations Copilot">
-                <i class="bi bi-stars" style="color: #FFBC7D;"></i>
+                <i class="bi bi-stars" style="color: #D34371;"></i>
                 <span>AI Chat</span>
-                <span class="ts-rail-badge" style="background: #D34371; font-size: 9px;">AI</span>
+                <span class="ts-rail-badge" style="background: #D34371; color: #ffffff; font-size: 9px;">AI</span>
             </a>
 
             <!-- Staff -->
@@ -598,7 +637,7 @@
 
         <!-- Flying Birds Watermark SVG at bottom of cyan gradient -->
         <div class="ts-rail-footer">
-            <svg class="ts-birds-svg" viewBox="0 0 200 120" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
+            <svg class="ts-birds-svg" viewBox="0 0 200 120" fill="#0284c7" xmlns="http://www.w3.org/2000/svg">
                 <path d="M45,75 Q55,62 68,75 Q80,62 92,75 Q80,69 68,73 Q55,69 45,75 Z" />
                 <path d="M95,45 Q106,32 118,45 Q129,32 140,45 Q129,39 118,43 Q106,39 95,45 Z" />
                 <path d="M135,22 Q144,12 153,22 Q162,12 171,22 Q162,17 153,20 Q144,17 135,22 Z" />
