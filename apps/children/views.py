@@ -1384,6 +1384,27 @@ class FamilyDetailView(StaffRequiredMixin, View):
         parts = [p.strip() for p in (street, city, province, postal_code) if p and p.strip()]
         return ', '.join(parts)
 
+    @staticmethod
+    def _parse_child_notes(notes_str):
+        program_val = 'Daycare'
+        school_val = 'Not in school'
+        for line in (notes_str or '').splitlines():
+            clean = line.strip()
+            if clean.startswith('Program:'):
+                program_val = clean.split(':', 1)[1].strip() or 'Daycare'
+            elif clean.startswith('School:'):
+                school_val = clean.split(':', 1)[1].strip() or 'Not in school'
+        return {'program': program_val, 'school': school_val}
+
+    @staticmethod
+    def _build_child_notes(program_val, school_val):
+        parts = []
+        if program_val:
+            parts.append(f"Program: {program_val}")
+        if school_val:
+            parts.append(f"School: {school_val}")
+        return '\n'.join(parts)
+
     def _upsert_parent(self, family, daycare, data, role):
         first_name = data.get('first_name', '').strip()
         last_name = data.get('last_name', '').strip() or family.family_name.replace(' Family', '').strip()
@@ -1474,20 +1495,50 @@ class FamilyDetailView(StaffRequiredMixin, View):
         )['total'] or Decimal('0.00')
 
         active_tab = request.GET.get('tab', '').strip().lower()
-        if active_tab not in ('overview', 'mother', 'father', 'emergency', 'notes', 'reports'):
-            active_tab = 'mother' if mother_fg or not family_children.exists() else 'overview'
+        child_subtab = request.GET.get('subtab', 'profile').strip().lower()
+        valid_subtabs = (
+            'profile', 'room', 'enrolment', 'fees',
+            'subsidy', 'medical', 'checklist', 'schedule', 'reports'
+        )
+        if child_subtab not in valid_subtabs:
+            child_subtab = 'profile'
 
         account_number = str(family.id.int)[:8]
         addr_parts = self._parse_address(family.address)
         programs = list(
             Program.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('sort_order', 'name')
         )
+        classrooms = list(
+            Classroom.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('room_name')
+        )
         open_panel = request.GET.get('panel', '').strip().lower()
+
+        children_data = []
+        valid_child_tabs = []
+        for fc in family_children:
+            stu = fc.student
+            tab_key = f"child-{stu.id}".lower()
+            valid_child_tabs.append(tab_key)
+            parsed_notes = self._parse_child_notes(stu.administrative_notes)
+            children_data.append({
+                'student': stu,
+                'tab_key': tab_key,
+                'program_name': parsed_notes['program'],
+                'school_status': parsed_notes['school'],
+                'classroom': stu.classroom,
+                'subsidies': list(ChildSubsidyProfile.objects.filter(student=stu, is_active=True)),
+                'consents': list(ConsentFormAssignment.objects.filter(student=stu).select_related('consent_form')[:10]),
+                'daily_reports': list(DailyReport.objects.filter(student=stu).order_by('-report_date')[:5]),
+            })
+
+        if active_tab not in ('overview', 'mother', 'father', 'emergency', 'notes', 'reports') and active_tab not in valid_child_tabs:
+            active_tab = 'mother' if mother_fg or not children_data else 'overview'
 
         return render(request, self.template_name, {
             'family': family,
             'all_families': all_families,
             'family_children': family_children,
+            'children_data': children_data,
             'family_guardians': family_guardians,
             'mother_fg': mother_fg,
             'father_fg': father_fg,
@@ -1497,7 +1548,9 @@ class FamilyDetailView(StaffRequiredMixin, View):
             'account_number': account_number,
             'addr_parts': addr_parts,
             'active_tab': active_tab,
+            'child_subtab': child_subtab,
             'programs': programs,
+            'classrooms': classrooms,
             'open_panel': open_panel,
         })
 
@@ -1601,7 +1654,7 @@ class FamilyDetailView(StaffRequiredMixin, View):
                 messages.error(request, "Child's First Name is required.")
                 return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?panel=new_child")
 
-            notes_str = f"Program: {c_program}" if c_program else ''
+            notes_str = self._build_child_notes(c_program, 'Not in school')
             student = Student.objects.create(
                 daycare=daycare,
                 first_name=c_first,
@@ -1615,6 +1668,61 @@ class FamilyDetailView(StaffRequiredMixin, View):
             )
             FamilyChild.objects.get_or_create(family=family, student=student)
             messages.success(request, f"Added '{c_first} {c_last}' to {family.family_name}.")
-            active_tab = 'overview'
+            return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab=child-{student.id}")
+
+        elif action in ('update_child_profile', 'update_child_room', 'update_child_enrolment', 'update_child_medical'):
+            student_id = request.POST.get('student_id', '').strip()
+            student = get_object_or_404(Student, pk=student_id, daycare=daycare)
+            subtab = 'profile'
+
+            if action == 'update_child_profile':
+                student.first_name = request.POST.get('first_name', '').strip() or student.first_name
+                student.last_name = request.POST.get('last_name', '').strip() or student.last_name
+                dob_val = request.POST.get('dob', '').strip()
+                student.dob = dob_val if dob_val else None
+                student.gender = request.POST.get('gender', student.gender or 'unspecified').strip()
+                parsed = self._parse_child_notes(student.administrative_notes)
+                school_val = request.POST.get('school_status', parsed['school']).strip()
+                student.administrative_notes = self._build_child_notes(parsed['program'], school_val)
+                student.save()
+                messages.success(request, f"Saved profile details for {student.first_name}.")
+                subtab = 'profile'
+
+            elif action == 'update_child_room':
+                classroom_id = request.POST.get('classroom_id', '').strip() or None
+                student.classroom_id = classroom_id
+                messages.success(request, f"Updated room assignment for {student.first_name}.")
+                subtab = 'room'
+
+            elif action == 'update_child_enrolment':
+                parsed = self._parse_child_notes(student.administrative_notes)
+                program_val = request.POST.get('program', parsed['program']).strip()
+                student.administrative_notes = self._build_child_notes(program_val, parsed['school'])
+                student.status = request.POST.get('status', student.status).strip() or 'Active'
+                joining = request.POST.get('joining_date', '').strip()
+                admission = request.POST.get('admission_date', '').strip()
+                if joining:
+                    student.joining_date = joining
+                if admission:
+                    student.admission_date = admission
+                student.admission_number = request.POST.get('admission_number', '').strip()
+                student.save()
+                messages.success(request, f"Updated enrolment for {student.first_name}.")
+                subtab = 'enrolment'
+
+            elif action == 'update_child_medical':
+                student.allergies = request.POST.get('allergies', '').strip()
+                student.medical_conditions = request.POST.get('medical_conditions', '').strip()
+                student.dietary_restrictions = request.POST.get('dietary_restrictions', '').strip()
+                student.doctor_name = request.POST.get('doctor_name', '').strip()
+                student.doctor_phone = request.POST.get('doctor_phone', '').strip()
+                student.hospital_name = request.POST.get('hospital_name', '').strip()
+                student.save()
+                messages.success(request, f"Updated medical details for {student.first_name}.")
+                subtab = 'medical'
+
+            return redirect(
+                f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab=child-{student.id}&subtab={subtab}"
+            )
 
         return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab={active_tab}")

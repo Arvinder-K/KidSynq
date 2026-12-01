@@ -129,6 +129,36 @@
     justify-content: center;
     overflow: hidden;
 }
+.child-pill-strip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+    margin-bottom: 24px;
+}
+.child-pill-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.child-pill-btn:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.7);
+}
+.child-pill-btn.active {
+    background: #74649c;
+    color: #ffffff;
+    font-weight: 600;
+}
 </style>
 {% endblock %}
 
@@ -381,6 +411,9 @@
         <button type="button" class="fam-tab-btn {% if active_tab == 'overview' %}active{% endif %}" data-tab-target="overview">Family Overview</button>
         <button type="button" class="fam-tab-btn {% if active_tab == 'mother' %}active{% endif %}" data-tab-target="mother">Mother</button>
         <button type="button" class="fam-tab-btn {% if active_tab == 'father' %}active{% endif %}" data-tab-target="father">Father</button>
+        {% for cinfo in children_data %}
+        <button type="button" class="fam-tab-btn {% if active_tab == cinfo.tab_key %}active{% endif %}" data-tab-target="{{ cinfo.tab_key }}">{{ cinfo.student.first_name }}</button>
+        {% endfor %}
         <button type="button" class="fam-tab-btn {% if active_tab == 'emergency' %}active{% endif %}" data-tab-target="emergency">Emergency Contacts</button>
         <button type="button" class="fam-tab-btn {% if active_tab == 'notes' %}active{% endif %}" data-tab-target="notes">Notes</button>
         <button type="button" class="fam-tab-btn {% if active_tab == 'reports' %}active{% endif %}" data-tab-target="reports">Reports</button>
@@ -694,6 +727,335 @@
         </div>
 
         <!-- ============================================================== -->
+        <!-- DYNAMIC CHILD TABS (1 tab per child with 9 pill sub-tabs)      -->
+        <!-- ============================================================== -->
+        {% for cinfo in children_data %}
+        <div class="fam-tab-pane child-tab-pane {% if active_tab != cinfo.tab_key %}d-none{% endif %}" id="pane-{{ cinfo.tab_key }}">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+                <div class="child-pill-strip">
+                    <button type="button" class="child-pill-btn {% if active_tab != cinfo.tab_key or child_subtab == 'profile' %}active{% endif %}" data-child-subtab="profile">Profile</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'room' %}active{% endif %}" data-child-subtab="room">Room</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'enrolment' %}active{% endif %}" data-child-subtab="enrolment">Enrolment</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'fees' %}active{% endif %}" data-child-subtab="fees">Fees &amp; Discounts</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'subsidy' %}active{% endif %}" data-child-subtab="subsidy">Subsidy &amp; Grants</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'medical' %}active{% endif %}" data-child-subtab="medical">Medical</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'checklist' %}active{% endif %}" data-child-subtab="checklist">Checklist</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'schedule' %}active{% endif %}" data-child-subtab="schedule">Schedule</button>
+                    <button type="button" class="child-pill-btn {% if active_tab == cinfo.tab_key and child_subtab == 'reports' %}active{% endif %}" data-child-subtab="reports">Reports</button>
+                </div>
+                <a href="{% url 'daycare_child_detail' cinfo.student.id %}" class="btn btn-sm btn-light border text-nowrap">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Full Child Profile
+                </a>
+            </div>
+
+            <!-- SUBTAB 1: PROFILE -->
+            <div class="child-subpane {% if active_tab == cinfo.tab_key and child_subtab != 'profile' %}d-none{% endif %}" data-subpane="profile">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_child_profile">
+                    <input type="hidden" name="student_id" value="{{ cinfo.student.id }}">
+                    <input type="hidden" name="tab" value="{{ cinfo.tab_key }}">
+
+                    <div class="row align-items-start g-4 pb-4 border-bottom">
+                        <div class="col-12 col-md-9">
+                            <h6 class="fam-section-title">Personal</h6>
+                            <div class="row g-3" style="max-width: 520px;">
+                                <div class="col-12 col-sm-6">
+                                    <label class="fam-field-label">First Name</label>
+                                    <input type="text" name="first_name" class="form-control fam-field-control" value="{{ cinfo.student.first_name }}" required>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="fam-field-label">Last Name</label>
+                                    <input type="text" name="last_name" class="form-control fam-field-control" value="{{ cinfo.student.last_name }}" required>
+                                </div>
+                                <div class="col-12 col-sm-7">
+                                    <label class="fam-field-label">Birth Date</label>
+                                    <input type="date" name="dob" class="form-control fam-field-control" value="{{ cinfo.student.dob|date:'Y-m-d'|default:'' }}">
+                                </div>
+                                <div class="col-12 col-sm-7">
+                                    <label class="fam-field-label">Sex</label>
+                                    <select name="gender" class="form-select fam-field-control">
+                                        <option value="male" {% if cinfo.student.gender|lower == 'male' or cinfo.student.gender|lower == 'boy' %}selected{% endif %}>Male</option>
+                                        <option value="female" {% if cinfo.student.gender|lower == 'female' or cinfo.student.gender|lower == 'girl' %}selected{% endif %}>Female</option>
+                                        <option value="unspecified" {% if cinfo.student.gender|lower != 'male' and cinfo.student.gender|lower != 'boy' and cinfo.student.gender|lower != 'female' and cinfo.student.gender|lower != 'girl' %}selected{% endif %}>Other / Unspecified</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-3 d-flex justify-content-md-end justify-content-start">
+                            <div class="fam-avatar-ring" title="{{ cinfo.student.first_name }}">
+                                {% if cinfo.student.gender|lower == 'male' or cinfo.student.gender|lower == 'boy' %}
+                                <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+                                    <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                                    <circle cx="50" cy="39" r="18" fill="#b46b44"/>
+                                    <path d="M32 34 Q36 17 50 17 Q64 17 68 34 Q58 24 42 24 Z" fill="#475569"/>
+                                    <path d="M24 88 C26 66 36 58 50 58 C64 58 74 66 76 88 Z" fill="#3b82f6"/>
+                                </svg>
+                                {% else %}
+                                <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+                                    <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                                    <circle cx="72" cy="36" r="10" fill="#5c3a21"/>
+                                    <path d="M70 30 Q84 36 80 56 Q72 48 68 38 Z" fill="#6b4423"/>
+                                    <circle cx="48" cy="37" r="19" fill="#b46b44"/>
+                                    <path d="M29 36 Q32 16 52 18 Q68 20 66 40 Q58 26 42 28 Q32 30 29 36 Z" fill="#5c3a21"/>
+                                    <circle cx="67" cy="33" r="4" fill="#ec4899"/>
+                                    <path d="M24 88 C26 66 36 58 48 58 C60 58 70 66 72 88 Z" fill="#f472b6"/>
+                                    <path d="M40 58 Q48 68 56 58" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                                </svg>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <div class="row align-items-start g-3">
+                            <div class="col-12 col-md-3">
+                                <h6 class="fam-section-title mb-0">School</h6>
+                            </div>
+                            <div class="col-12 col-md-9">
+                                <div class="d-flex flex-column gap-2">
+                                    <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
+                                        <input type="radio" name="school_status" value="Not in school" style="accent-color: #6c628c;"
+                                               {% if cinfo.school_status == 'Not in school' or not cinfo.school_status %}checked{% endif %}>
+                                        Not in school
+                                    </label>
+                                    <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
+                                        <input type="radio" name="school_status" value="Attending kindergarten" style="accent-color: #6c628c;"
+                                               {% if cinfo.school_status == 'Attending kindergarten' %}checked{% endif %}>
+                                        Attending kindergarten
+                                    </label>
+                                    <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
+                                        <input type="radio" name="school_status" value="Attending grade 1 to 6" style="accent-color: #6c628c;"
+                                               {% if cinfo.school_status == 'Attending grade 1 to 6' %}checked{% endif %}>
+                                        Attending grade 1 to 6
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background: #6c628c;">
+                                <i class="bi bi-check-lg me-1"></i> Save Profile
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SUBTAB 2: ROOM -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'room' %}d-none{% endif %}" data-subpane="room">
+                <h6 class="fam-section-title">Classroom Assignment &mdash; {{ cinfo.student.first_name }}</h6>
+                <form method="post" style="max-width: 480px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_child_room">
+                    <input type="hidden" name="student_id" value="{{ cinfo.student.id }}">
+                    <input type="hidden" name="tab" value="{{ cinfo.tab_key }}">
+                    <div class="mb-3">
+                        <label class="fam-field-label">Current Primary Room</label>
+                        <select name="classroom_id" class="form-select fam-field-control">
+                            <option value="">Unassigned</option>
+                            {% for room in classrooms %}
+                            <option value="{{ room.id }}" {% if cinfo.classroom and cinfo.classroom.id == room.id %}selected{% endif %}>
+                                {{ room.room_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background: #6c628c;">
+                        <i class="bi bi-door-open me-1"></i> Save Room
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUBTAB 3: ENROLMENT -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'enrolment' %}d-none{% endif %}" data-subpane="enrolment">
+                <h6 class="fam-section-title">Program &amp; Enrolment</h6>
+                <form method="post" style="max-width: 620px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_child_enrolment">
+                    <input type="hidden" name="student_id" value="{{ cinfo.student.id }}">
+                    <input type="hidden" name="tab" value="{{ cinfo.tab_key }}">
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="fam-field-label">Program</label>
+                            <select name="program" class="form-select fam-field-control">
+                                <option value="Daycare" {% if cinfo.program_name == 'Daycare' %}selected{% endif %}>Daycare</option>
+                                <option value="Out of School" {% if cinfo.program_name == 'Out of School' %}selected{% endif %}>Out of School</option>
+                                <option value="Dayhomes" {% if cinfo.program_name == 'Dayhomes' %}selected{% endif %}>Dayhomes</option>
+                                {% for prog in programs %}
+                                    {% if prog.name != 'Daycare' and prog.name != 'Out of School' and prog.name != 'Dayhomes' %}
+                                    <option value="{{ prog.name }}" {% if cinfo.program_name == prog.name %}selected{% endif %}>{{ prog.name }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="fam-field-label">Enrolment Status</label>
+                            <select name="status" class="form-select fam-field-control">
+                                <option value="Active" {% if cinfo.student.status|lower == 'active' %}selected{% endif %}>Active</option>
+                                <option value="Waitlist" {% if cinfo.student.status|lower == 'waitlist' %}selected{% endif %}>Waitlist</option>
+                                <option value="Inactive" {% if cinfo.student.status|lower == 'inactive' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label class="fam-field-label">Joining / Start Date</label>
+                            <input type="date" name="joining_date" class="form-control fam-field-control" value="{{ cinfo.student.joining_date|date:'Y-m-d'|default:'' }}">
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label class="fam-field-label">Admission Date</label>
+                            <input type="date" name="admission_date" class="form-control fam-field-control" value="{{ cinfo.student.admission_date|date:'Y-m-d'|default:'' }}">
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label class="fam-field-label">Roster / Admission #</label>
+                            <input type="text" name="admission_number" class="form-control fam-field-control" value="{{ cinfo.student.admission_number|default:'' }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4 mt-4" style="background: #6c628c;">
+                        <i class="bi bi-check-lg me-1"></i> Save Enrolment
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUBTAB 4: FEES & DISCOUNTS -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'fees' %}d-none{% endif %}" data-subpane="fees">
+                <h6 class="fam-section-title">Fees &amp; Sibling Discounts &mdash; {{ cinfo.student.first_name }}</h6>
+                <p class="small text-muted">Current Household Balance Due: <strong>${{ balance_due|floatformat:2 }}</strong></p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'daycare_fee_structures' %}" class="btn btn-sm btn-outline-primary">Configure Fee Structures</a>
+                    <a href="{% url 'daycare_discounts' %}" class="btn btn-sm btn-outline-secondary">Sibling Discounts &amp; Credits</a>
+                    <a href="{% url 'daycare_invoices' %}" class="btn btn-sm btn-outline-dark">View Invoices</a>
+                </div>
+            </div>
+
+            <!-- SUBTAB 5: SUBSIDY & GRANTS -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'subsidy' %}d-none{% endif %}" data-subpane="subsidy">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="fam-section-title mb-0">Subsidy &amp; Grants (CWELCC)</h6>
+                    <a href="{% url 'daycare_subsidies' %}" class="btn btn-sm btn-outline-primary">Manage Center Subsidies</a>
+                </div>
+                {% if cinfo.subsidies %}
+                <div class="table-responsive border rounded">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="bg-light text-muted small">
+                            <tr><th class="ps-3">Program</th><th>Type</th><th>Rate</th><th>Parent Co-Pay</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in cinfo.subsidies %}
+                            <tr>
+                                <td class="ps-3 fw-semibold small">{{ sub.program_name }}</td>
+                                <td class="small">{{ sub.subsidy_type }}</td>
+                                <td class="small">{{ sub.subsidy_rate }}%</td>
+                                <td class="small fw-semibold">${{ sub.parent_co_pay_amount }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="small text-muted mb-0">No active subsidies or CWELCC grants assigned for {{ cinfo.student.first_name }} yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- SUBTAB 6: MEDICAL -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'medical' %}d-none{% endif %}" data-subpane="medical">
+                <h6 class="fam-section-title">Medical, Allergies &amp; Dietary</h6>
+                <form method="post" style="max-width: 720px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_child_medical">
+                    <input type="hidden" name="student_id" value="{{ cinfo.student.id }}">
+                    <input type="hidden" name="tab" value="{{ cinfo.tab_key }}">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="fam-field-label">Allergies</label>
+                            <textarea name="allergies" class="form-control fam-field-control" rows="2">{{ cinfo.student.allergies|default:'' }}</textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="fam-field-label">Medical Conditions</label>
+                            <textarea name="medical_conditions" class="form-control fam-field-control" rows="2">{{ cinfo.student.medical_conditions|default:'' }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="fam-field-label">Dietary Restrictions</label>
+                            <input type="text" name="dietary_restrictions" class="form-control fam-field-control" value="{{ cinfo.student.dietary_restrictions|default:'' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="fam-field-label">Doctor / Clinic</label>
+                            <input type="text" name="doctor_name" class="form-control fam-field-control" value="{{ cinfo.student.doctor_name|default:'' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="fam-field-label">Clinic Phone</label>
+                            <input type="text" name="doctor_phone" class="form-control fam-field-control" value="{{ cinfo.student.doctor_phone|default:'' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="fam-field-label">Emergency Hospital</label>
+                            <input type="text" name="hospital_name" class="form-control fam-field-control" value="{{ cinfo.student.hospital_name|default:'' }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4 mt-4" style="background: #6c628c;">
+                        <i class="bi bi-heart-pulse me-1"></i> Save Medical Info
+                    </button>
+                </form>
+            </div>
+
+            <!-- SUBTAB 7: CHECKLIST -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'checklist' %}d-none{% endif %}" data-subpane="checklist">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="fam-section-title mb-0">Forms &amp; Agreements Checklist</h6>
+                    <a href="{% url 'daycare_consent_forms' %}" class="btn btn-sm btn-outline-primary">Manage Consent Forms</a>
+                </div>
+                {% if cinfo.consents %}
+                <ul class="list-group list-group-flush border rounded">
+                    {% for ca in cinfo.consents %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center small">
+                        <span>{{ ca.consent_form.title|default:"Consent Form" }}</span>
+                        <span class="badge bg-light text-dark border">{{ ca.status|default:"Pending" }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="small text-muted mb-0">No pending consent checklists assigned to {{ cinfo.student.first_name }}.</p>
+                {% endif %}
+            </div>
+
+            <!-- SUBTAB 8: SCHEDULE -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'schedule' %}d-none{% endif %}" data-subpane="schedule">
+                <h6 class="fam-section-title">Attendance &amp; Daily Schedule</h6>
+                <p class="small text-muted">Program: <strong>{{ cinfo.program_name|default:"Daycare" }}</strong> &bull; Room: <strong>{% if cinfo.classroom %}{{ cinfo.classroom.room_name }}{% else %}Unassigned{% endif %}</strong></p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'daycare_attendance' %}" class="btn btn-sm btn-outline-primary">Attendance Roll Call</a>
+                    <a href="{% url 'daycare_safe_arrival' %}" class="btn btn-sm btn-outline-danger">Safe Arrival</a>
+                </div>
+            </div>
+
+            <!-- SUBTAB 9: REPORTS -->
+            <div class="child-subpane {% if active_tab != cinfo.tab_key or child_subtab != 'reports' %}d-none{% endif %}" data-subpane="reports">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="fam-section-title mb-0">Daily Reports &mdash; {{ cinfo.student.first_name }}</h6>
+                    <a href="{% url 'daycare_child_detail' cinfo.student.id %}" class="btn btn-sm btn-outline-primary">Open Full Reports &amp; Billing</a>
+                </div>
+                {% if cinfo.daily_reports %}
+                <div class="table-responsive border rounded">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="bg-light text-muted small">
+                            <tr><th class="ps-3">Date</th><th>Status</th><th>Summary Notes</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for dr in cinfo.daily_reports %}
+                            <tr>
+                                <td class="ps-3 small">{{ dr.report_date }}</td>
+                                <td class="small">{{ dr.status|default:"&mdash;" }}</td>
+                                <td class="small text-muted">{{ dr.notes|default:"&mdash;"|truncatechars:80 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="small text-muted mb-0">No daily reports recorded for {{ cinfo.student.first_name }} yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- ============================================================== -->
         <!-- TAB 4: EMERGENCY CONTACTS -->
         <!-- ============================================================== -->
         <div class="fam-tab-pane {% if active_tab != 'emergency' %}d-none{% endif %}" id="pane-emergency">
@@ -948,6 +1310,25 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     if (closeInlineBtn) closeInlineBtn.addEventListener('click', closeInlineNewChild);
     if (cancelInlineBtn) cancelInlineBtn.addEventListener('click', closeInlineNewChild);
+
+    document.querySelectorAll('.child-pill-btn[data-child-subtab]').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+            var childPane = pill.closest('.child-tab-pane');
+            var targetKey = pill.getAttribute('data-child-subtab');
+            if (!childPane) return;
+
+            childPane.querySelectorAll('.child-pill-btn[data-child-subtab]').forEach(function(btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-child-subtab') === targetKey);
+            });
+            childPane.querySelectorAll('.child-subpane[data-subpane]').forEach(function(sub) {
+                if (sub.getAttribute('data-subpane') === targetKey) {
+                    sub.classList.remove('d-none');
+                } else {
+                    sub.classList.add('d-none');
+                }
+            });
+        });
+    });
 });
 </script>
 {% endblock %}
