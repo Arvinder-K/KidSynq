@@ -31,17 +31,12 @@
     }
 }
 
-/* Primary Sidebar Rail (Bright Copilot Ambient Bokeh Orbs Background) */
+/* Primary Sidebar Rail (Bright Copilot Floating Balls Background) */
 .ts-primary-rail {
     width: 172px !important;
     min-width: 172px !important;
     height: 100vh !important;
-    background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.62) 0%, rgba(2, 132, 199, 0.28) 38%, transparent 66%),
-        radial-gradient(circle at 92% 24%, rgba(251, 113, 133, 0.56) 0%, rgba(244, 63, 94, 0.24) 36%, transparent 64%),
-        radial-gradient(circle at 18% 82%, rgba(253, 224, 71, 0.66) 0%, rgba(245, 158, 11, 0.28) 40%, transparent 68%),
-        radial-gradient(circle at 86% 90%, rgba(94, 234, 212, 0.65) 0%, rgba(13, 148, 136, 0.26) 40%, transparent 68%),
-        linear-gradient(180deg, #ffffff 0%, #f1f7fe 50%, #e9f2fb 100%) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7fe 50%, #e9f2fb 100%) !important;
     color: #0f172a !important;
     display: flex !important;
     flex-direction: column !important;
@@ -53,11 +48,69 @@
     z-index: 1043 !important;
 }
 
+/* Small Animated Floating Balls inside Left Menu */
+.ts-floating-orbs {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ts-floating-orb {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.76;
+    filter: blur(7px) saturate(145%);
+    will-change: transform;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ts-orb-blue {
+    width: 78px;
+    height: 78px;
+    background: radial-gradient(circle at 34% 28%, #38bdf8 0%, #0284c7 46%, rgba(2, 132, 199, 0.24) 78%, transparent 100%);
+    top: 5%;
+    left: -14px;
+}
+
+.ts-orb-rose {
+    width: 68px;
+    height: 68px;
+    background: radial-gradient(circle at 35% 33%, #fb7185 0%, #f43f5e 46%, rgba(244, 63, 94, 0.24) 78%, transparent 100%);
+    top: 24%;
+    right: -12px;
+}
+
+.ts-orb-purple {
+    width: 56px;
+    height: 56px;
+    background: radial-gradient(circle at 36% 32%, #c084fc 0%, #8b5cf6 46%, rgba(139, 92, 246, 0.22) 78%, transparent 100%);
+    top: 48%;
+    left: 28px;
+}
+
+.ts-orb-amber {
+    width: 84px;
+    height: 84px;
+    background: radial-gradient(circle at 42% 34%, #fde047 0%, #f59e0b 46%, rgba(245, 158, 11, 0.24) 78%, transparent 100%);
+    bottom: 16%;
+    left: -10px;
+}
+
+.ts-orb-teal {
+    width: 72px;
+    height: 72px;
+    background: radial-gradient(circle at 37% 31%, #5eead4 0%, #0d9488 46%, rgba(13, 148, 136, 0.24) 78%, transparent 100%);
+    bottom: 3%;
+    right: -10px;
+}
+
 /* Primary Rail Brand / Logo */
 .ts-rail-brand {
     padding: 12px 11px;
     border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-    background: rgba(255, 255, 255, 0.52);
+    background: rgba(255, 255, 255, 0.62);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     display: flex;
@@ -66,6 +119,8 @@
     text-decoration: none;
     color: #0f172a;
     min-width: 0;
+    position: relative;
+    z-index: 2;
 }
 
 .ts-rail-brand-icon {
@@ -197,22 +252,11 @@
     margin: 6px 10px;
 }
 
-/* Ambient Birds Watermark at bottom of Rail */
+/* Rail Footer */
 .ts-rail-footer {
-    padding: 8px 10px 10px 10px;
+    padding: 10px 10px 12px 10px;
     position: relative;
     z-index: 2;
-}
-
-.ts-birds-svg {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 90px;
-    pointer-events: none;
-    opacity: 0.22;
-    z-index: 1;
 }
 
 .ts-tos-link {
@@ -437,16 +481,12 @@
 /* Single-Column Fallback for SuperAdmin / Guardian */
 .ts-standard-sidebar {
     width: 268px !important;
-    background:
-        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.55) 0%, transparent 56%),
-        radial-gradient(circle at 90% 24%, rgba(251, 113, 133, 0.48) 0%, transparent 52%),
-        radial-gradient(circle at 18% 82%, rgba(253, 224, 71, 0.58) 0%, transparent 58%),
-        radial-gradient(circle at 86% 90%, rgba(94, 234, 212, 0.56) 0%, transparent 58%),
-        linear-gradient(180deg, #ffffff 0%, #f1f7fe 50%, #e9f2fb 100%) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7fe 50%, #e9f2fb 100%) !important;
     color: #0f172a !important;
     overflow-y: auto !important;
     height: 100vh !important;
     border-right: 1px solid rgba(203, 213, 225, 0.75) !important;
+    position: relative !important;
 }
 </style>
 
@@ -456,7 +496,13 @@
     <!-- SUPERADMIN CONSOLE SINGLE-RAIL SIDEBAR                                     -->
     <!-- ========================================================================= -->
     <div class="ts-standard-sidebar p-3">
-        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-dark border-opacity-10">
+        <div class="ts-floating-orbs" aria-hidden="true">
+            <span class="ts-floating-orb ts-orb-blue"></span>
+            <span class="ts-floating-orb ts-orb-rose"></span>
+            <span class="ts-floating-orb ts-orb-amber"></span>
+            <span class="ts-floating-orb ts-orb-teal"></span>
+        </div>
+        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-dark border-opacity-10 position-relative" style="z-index: 2;">
             <a href="{% url 'superadmin_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
                 <div class="brand-logo-box text-white fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0284c7 0%, #18AEC7 100%);">K</div>
                 <div>
@@ -465,7 +511,7 @@
                 </div>
             </a>
         </div>
-        <div class="d-grid gap-1">
+        <div class="d-grid gap-1 position-relative" style="z-index: 2;">
             <a href="{% url 'superadmin_dashboard' %}" class="ts-sub-action"><i class="bi bi-speedometer2"></i> Dashboard</a>
             <a href="{% url 'superadmin_daycares' %}" class="ts-sub-action"><i class="bi bi-buildings"></i> Daycares</a>
             <a href="{% url 'superadmin_users' %}" class="ts-sub-action"><i class="bi bi-people"></i> Users</a>
@@ -481,7 +527,13 @@
     <!-- GUARDIAN / FAMILY PORTAL SINGLE-RAIL SIDEBAR                              -->
     <!-- ========================================================================= -->
     <div class="ts-standard-sidebar p-3">
-        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-dark border-opacity-10">
+        <div class="ts-floating-orbs" aria-hidden="true">
+            <span class="ts-floating-orb ts-orb-blue"></span>
+            <span class="ts-floating-orb ts-orb-rose"></span>
+            <span class="ts-floating-orb ts-orb-amber"></span>
+            <span class="ts-floating-orb ts-orb-teal"></span>
+        </div>
+        <div class="sidebar-brand-header mb-3 pb-2 border-bottom border-dark border-opacity-10 position-relative" style="z-index: 2;">
             <a href="{% url 'family_dashboard' %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
                 <div class="brand-logo-box text-white fw-bold" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #D34371 0%, #f43f5e 100%);">F</div>
                 <div>
@@ -490,7 +542,7 @@
                 </div>
             </a>
         </div>
-        <div class="d-grid gap-1">
+        <div class="d-grid gap-1 position-relative" style="z-index: 2;">
             <a href="{% url 'family_dashboard' %}" class="ts-sub-action"><i class="bi bi-house-door"></i> Dashboard</a>
             <a href="{% url 'family_children' %}" class="ts-sub-action"><i class="bi bi-emoji-smile"></i> My Children</a>
             <a href="{% url 'family_daily_reports' %}" class="ts-sub-action"><i class="bi bi-stars"></i> Daily Reports</a>
@@ -505,8 +557,15 @@
     <!-- KIDSYNQ SIDEBAR (Compact Primary Rail + Flyout Drawers)                   -->
     <!-- ========================================================================= -->
 
-    <!-- RAIL 1: Primary Left Navigation Rail (Always Visible) -->
+    <!-- RAIL 1: Primary Left Navigation Rail (Always Visible, Small Floating Orbs) -->
     <div class="ts-primary-rail">
+        <div class="ts-floating-orbs" aria-hidden="true">
+            <span class="ts-floating-orb ts-orb-blue"></span>
+            <span class="ts-floating-orb ts-orb-rose"></span>
+            <span class="ts-floating-orb ts-orb-purple"></span>
+            <span class="ts-floating-orb ts-orb-amber"></span>
+            <span class="ts-floating-orb ts-orb-teal"></span>
+        </div>
         <!-- Brand Header -->
         <a href="{% url 'daycare_dashboard' %}" class="ts-rail-brand" title="{{ request.user.daycare.name|default:'KidSynq' }}">
             <div class="ts-rail-brand-icon">
@@ -635,15 +694,8 @@
             </button>
         </div>
 
-        <!-- Flying Birds Watermark SVG at bottom of cyan gradient -->
+        <!-- Clean Rail Footer (No Birds) -->
         <div class="ts-rail-footer">
-            <svg class="ts-birds-svg" viewBox="0 0 200 120" fill="#0284c7" xmlns="http://www.w3.org/2000/svg">
-                <path d="M45,75 Q55,62 68,75 Q80,62 92,75 Q80,69 68,73 Q55,69 45,75 Z" />
-                <path d="M95,45 Q106,32 118,45 Q129,32 140,45 Q129,39 118,43 Q106,39 95,45 Z" />
-                <path d="M135,22 Q144,12 153,22 Q162,12 171,22 Q162,17 153,20 Q144,17 135,22 Z" />
-                <path d="M20,95 Q31,82 43,95 Q54,82 66,95 Q54,89 43,93 Q31,89 20,95 Z" />
-                <path d="M85,98 Q94,88 103,98 Q112,88 122,98 Q112,93 103,96 Q94,93 85,98 Z" />
-            </svg>
             <a href="{% url 'daycare_compliance' %}" class="ts-tos-link">KidSynq Compliance &amp; Terms</a>
         </div>
     </div>
@@ -1200,5 +1252,99 @@
     });
     </script>
     {% endif %}
+
+    <!-- Small Floating Balls Physics Animation inside Left Menu -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const container = document.querySelector('.ts-floating-orbs');
+        if (!container) return;
+        const orbElements = Array.from(container.querySelectorAll('.ts-floating-orb'));
+        if (!orbElements.length) return;
+
+        function computeBounds(el, containerEl) {
+            const cRect = containerEl.getBoundingClientRect();
+            const eRect = el.getBoundingClientRect();
+            return {
+                minX: -(eRect.left - cRect.left) - eRect.width * 0.2,
+                maxX: (cRect.right - eRect.right) + eRect.width * 0.2,
+                minY: -(eRect.top - cRect.top) - eRect.height * 0.2,
+                maxY: (cRect.bottom - eRect.bottom) + eRect.height * 0.2
+            };
+        }
+
+        const orbs = orbElements.map(function (el, i) {
+            const b = computeBounds(el, container);
+            return {
+                el: el,
+                x: 0,
+                y: 0,
+                vx: (Math.random() - 0.5) * 0.035,
+                vy: (Math.random() - 0.5) * 0.03,
+                targetVx: (Math.random() - 0.5) * 0.035,
+                targetVy: (Math.random() - 0.5) * 0.03,
+                scale: 0.94 + 0.1 * Math.random(),
+                nextChange: performance.now() + 2000 + 3000 * Math.random() + 250 * i,
+                bounds: b
+            };
+        });
+
+        window.addEventListener('resize', function () {
+            orbs.forEach(function (orb) {
+                orb.el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                orb.bounds = computeBounds(orb.el, container);
+                orb.x = Math.max(orb.bounds.minX, Math.min(orb.bounds.maxX, orb.x));
+                orb.y = Math.max(orb.bounds.minY, Math.min(orb.bounds.maxY, orb.y));
+            });
+        });
+
+        let lastTime = performance.now();
+        function animateOrbs(currentTime) {
+            const dt = Math.min(currentTime - lastTime, 32);
+            lastTime = currentTime;
+
+            orbs.forEach(function (orb) {
+                if (currentTime >= orb.nextChange) {
+                    orb.targetVx = (Math.random() - 0.5) * 0.04;
+                    orb.targetVy = (Math.random() - 0.5) * 0.032;
+                    orb.nextChange = currentTime + 2200 + 3500 * Math.random();
+                }
+
+                orb.vx += (orb.targetVx - orb.vx) * 0.02;
+                orb.vy += (orb.targetVy - orb.vy) * 0.02;
+
+                orb.x += orb.vx * dt;
+                orb.y += orb.vy * dt;
+
+                if (orb.x >= orb.bounds.maxX) {
+                    orb.x = orb.bounds.maxX;
+                    orb.targetVx = -Math.abs(orb.targetVx);
+                    orb.vx = -Math.abs(orb.vx);
+                }
+                if (orb.x <= orb.bounds.minX) {
+                    orb.x = orb.bounds.minX;
+                    orb.targetVx = Math.abs(orb.targetVx);
+                    orb.vx = Math.abs(orb.vx);
+                }
+                if (orb.y >= orb.bounds.maxY) {
+                    orb.y = orb.bounds.maxY;
+                    orb.targetVy = -Math.abs(orb.targetVy);
+                    orb.vy = -Math.abs(orb.vy);
+                }
+                if (orb.y <= orb.bounds.minY) {
+                    orb.y = orb.bounds.minY;
+                    orb.targetVy = Math.abs(orb.targetVy);
+                    orb.vy = Math.abs(orb.vy);
+                }
+
+                orb.el.style.transform = 'translate3d(' + orb.x.toFixed(2) + 'px, ' + orb.y.toFixed(2) + 'px, 0) scale(' + orb.scale.toFixed(3) + ')';
+            });
+
+            requestAnimationFrame(animateOrbs);
+        }
+
+        requestAnimationFrame(animateOrbs);
+    });
+    </script>
 </aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>

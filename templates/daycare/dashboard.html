@@ -376,7 +376,11 @@
                         <span class="badge rounded-pill" style="background: #89288E; color: #ffffff; font-size: 10.5px;">● 2025</span>
                     </div>
                 </div>
-                <canvas id="enrolmentHistoryBarChart" style="max-height: 220px;"></canvas>
+                <canvas id="enrolmentHistoryBarChart"
+                        style="max-height: 220px;"
+                        data-months='{{ chart_enrolment_months|default:"[]" }}'
+                        data-current='{{ chart_enrolment_current_year|default:"[]" }}'
+                        data-prior='{{ chart_enrolment_prior_year|default:"[]" }}'></canvas>
             </div>
         </div>
 
@@ -454,9 +458,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const ctx = document.getElementById('enrolmentHistoryBarChart');
     if (!ctx) return;
 
-    const months = {{ chart_enrolment_months|safe|default:"['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']" }};
-    const currentYearData = {{ chart_enrolment_current_year|safe|default:"[25, 27, 28, 29, 30, 31, 32, 30, 33, 34, 33, 32]" }};
-    const priorYearData = {{ chart_enrolment_prior_year|safe|default:"[20, 22, 23, 24, 25, 26, 27, 25, 28, 29, 28, 27]" }};
+    const months = JSON.parse(ctx.dataset.months || '["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]');
+    const currentYearData = JSON.parse(ctx.dataset.current || '[25,27,28,29,30,31,32,30,33,34,33,32]');
+    const priorYearData = JSON.parse(ctx.dataset.prior || '[20,22,23,24,25,26,27,25,28,29,28,27]');
 
     new Chart(ctx, {
         type: 'bar',
