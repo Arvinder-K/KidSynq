@@ -387,7 +387,7 @@ urlpatterns = [
 
     # Daycare Families & Guardians Administration
     path('daycare/families/', views.FamilyListView.as_view(), name='daycare_family_list'),
-    path('daycare/families/<uuid:pk>/', views.FamilyDetailView.as_view(), name='daycare_family_detail'),
+    path('daycare/families/<uuid:pk>/', views.FamilyDetailView.as_view(), name='api_daycare_family_detail'),
     path('daycare/families/<uuid:family_id>/guardians/', views.FamilyGuardianListView.as_view(), name='daycare_family_guardian_list'),
     path('daycare/families/<uuid:family_id>/guardians/<uuid:guardian_id>/', views.FamilyGuardianDetailView.as_view(), name='daycare_family_guardian_detail'),
     path('daycare/families/<uuid:family_id>/children/', views.FamilyChildListView.as_view(), name='daycare_family_child_list'),
