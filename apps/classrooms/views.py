@@ -1,3 +1,4 @@
+from datetime import datetime
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
@@ -61,6 +62,18 @@ class ClassroomCreateEditView(StaffRequiredMixin, View):
 
         return redirect('daycare_classrooms')
 
+def _format_age(dob, ref_date):
+    if not dob:
+        return "-"
+    years = ref_date.year - dob.year - ((ref_date.month, ref_date.day) < (dob.month, dob.day))
+    months = ref_date.month - dob.month - (ref_date.day < dob.day)
+    if months < 0:
+        months += 12
+    y_label = "year" if years == 1 else "years"
+    m_label = "month" if months == 1 else "months"
+    return f"{max(0, years)} {y_label} {months} {m_label}"
+
+
 class ClassroomDetailView(StaffRequiredMixin, View):
     template_name = 'classrooms/detail.html'
 
@@ -77,13 +90,48 @@ class ClassroomDetailView(StaffRequiredMixin, View):
         students = [ce.student for ce in assigned_enrollments]
         assigned_student_ids = [s.id for s in students]
 
-        # Unassigned students in the daycare
+        # Build current primary group map across daycare
+        all_active_enrollments = ClassroomStudent.objects.filter(
+            classroom__daycare=daycare, status='Active'
+        ).select_related('classroom')
+        primary_room_map = {}
+        for ce in all_active_enrollments:
+            if ce.student_id not in primary_room_map:
+                primary_room_map[ce.student_id] = ce.classroom.room_name
+
+        # Candidate students for Assign Children table (exclude already assigned to this room)
+        today = timezone.now().date()
         unassigned_students = Student.objects.filter(
             daycare=daycare, status__iexact='Active', deleted_at__isnull=True
-        ).exclude(id__in=assigned_student_ids).order_by('last_name', 'first_name')
+        ).exclude(id__in=assigned_student_ids).order_by('first_name', 'last_name')
+
+        avatar_colors = ['#0284c7', '#ec4899', '#f59e0b', '#0d9488', '#8b5cf6', '#ef4444']
+        assign_candidates = []
+        for idx, s in enumerate(unassigned_students):
+            assign_candidates.append({
+                'student': s,
+                'status_label': s.status or 'Active',
+                'current_group': primary_room_map.get(s.id, 'Unassigned'),
+                'birthdate_str': s.dob.strftime('%Y-%m-%d') if s.dob else '-',
+                'age_display': _format_age(s.dob, today),
+                'avatar_color': avatar_colors[idx % len(avatar_colors)],
+                'initials': f"{(s.first_name or '')[:1]}{(s.last_name or '')[:1]}".upper() or 'C',
+            })
+
+        # Candidate students for Remove Children table
+        remove_candidates = []
+        for idx, s in enumerate(students):
+            remove_candidates.append({
+                'student': s,
+                'status_label': s.status or 'Active',
+                'current_group': room.room_name,
+                'birthdate_str': s.dob.strftime('%Y-%m-%d') if s.dob else '-',
+                'age_display': _format_age(s.dob, today),
+                'avatar_color': avatar_colors[idx % len(avatar_colors)],
+                'initials': f"{(s.first_name or '')[:1]}{(s.last_name or '')[:1]}".upper() or 'C',
+            })
 
         # Today's attendance
-        today = timezone.now().date()
         att_records = StudentAttendance.objects.filter(
             daycare=daycare, attendance_date=today, student_id__in=assigned_student_ids
         )
@@ -119,6 +167,8 @@ class ClassroomDetailView(StaffRequiredMixin, View):
             'student_rows': student_rows,
             'assigned_count': len(students),
             'unassigned_students': unassigned_students,
+            'assign_candidates': assign_candidates,
+            'remove_candidates': remove_candidates,
             'attendance_map': attendance_map,
             'signed_in_count': signed_in_count,
             'signed_out_count': signed_out_count,
@@ -133,16 +183,34 @@ class ClassroomDetailView(StaffRequiredMixin, View):
 
         if action == 'assign':
             student_ids = request.POST.getlist('student_ids')
+            assignment_type = request.POST.get('assignment_type', 'primary')
+            effective_mode = request.POST.get('effective_mode', 'immediate')
+            effective_date_str = request.POST.get('effective_date', '').strip()
+
+            start_date = timezone.now().date()
+            if effective_mode == 'scheduled' and effective_date_str:
+                try:
+                    start_date = datetime.strptime(effective_date_str, '%Y-%m-%d').date()
+                except ValueError:
+                    pass
+
             assigned_count = 0
             for sid in student_ids:
                 student_obj = Student.objects.filter(id=sid, daycare=daycare).first()
                 if student_obj:
+                    if assignment_type == 'primary':
+                        ClassroomStudent.objects.filter(
+                            student=student_obj, status='Active'
+                        ).exclude(classroom=room).update(status='Transferred', end_date=start_date)
+
                     cs, created = ClassroomStudent.objects.get_or_create(
                         classroom=room, student=student_obj,
-                        defaults={'status': 'Active', 'start_date': timezone.now().date()}
+                        defaults={'status': 'Active', 'start_date': start_date}
                     )
-                    if not created and cs.status != 'Active':
+                    if not created:
                         cs.status = 'Active'
+                        cs.start_date = start_date
+                        cs.end_date = None
                         cs.save()
                     assigned_count += 1
             messages.success(request, f"Successfully assigned {assigned_count} children to {room.room_name}.")

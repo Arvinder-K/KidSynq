@@ -283,6 +283,195 @@
     font-size: 16px;
     color: #94a3b8;
 }
+
+/* ========================================================================= */
+/* INLINE ASSIGN / REMOVE CHILDREN PANEL (Matches Screenshot View)           */
+/* ========================================================================= */
+.ts-assign-panel {
+    background: #ffffff;
+    border: 1px solid #d5dbe5;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    margin-top: 14px;
+    overflow: hidden;
+    display: none;
+}
+
+.ts-assign-panel.is-visible {
+    display: block;
+}
+
+.ts-assign-panel.is-expanded {
+    position: fixed;
+    inset: 16px;
+    z-index: 1055;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ts-assign-panel.is-expanded .ts-assign-panel-scroll {
+    max-height: none;
+    flex: 1;
+}
+
+.ts-assign-panel-header {
+    background: #6B5B8C;
+    color: #ffffff;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ts-assign-panel-title {
+    font-family: 'Gabarito', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+}
+
+.ts-assign-header-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
+    padding: 2px 6px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.ts-assign-header-btn:hover {
+    color: #ffffff;
+    transform: scale(1.08);
+}
+
+.ts-assign-options {
+    padding: 16px 24px 10px 24px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.ts-radio-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.ts-radio-row input[type="radio"] {
+    accent-color: #6B5B8C;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.ts-effective-date {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+}
+
+.ts-assign-panel-scroll {
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 0 18px;
+}
+
+.ts-assign-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.ts-assign-table thead th {
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 2;
+    font-weight: 700;
+    color: #1e293b;
+    padding: 10px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ts-assign-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.ts-assign-table tbody tr:hover {
+    background-color: #f4f1f8;
+}
+
+.ts-assign-table tbody tr.is-selected {
+    background-color: #6B5B8C !important;
+    color: #ffffff !important;
+}
+
+.ts-assign-table tbody tr.is-selected td,
+.ts-assign-table tbody tr.is-selected .text-muted {
+    color: #ffffff !important;
+}
+
+.ts-assign-table tbody td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    color: #334155;
+}
+
+.ts-assign-check {
+    width: 16px;
+    height: 16px;
+    accent-color: #ffffff;
+    cursor: pointer;
+}
+
+.ts-child-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #ffffff;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.ts-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #bef264 0%, #65a30d 75%);
+    display: inline-block;
+    margin-right: 6px;
+}
+
+.ts-assign-footer {
+    padding: 12px 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
 </style>
 {% endblock %}
 
@@ -322,7 +511,7 @@
     </div>
 
     <!-- Main Attendance Card -->
-    <div class="ts-attend-card">
+    <div class="ts-attend-card" id="roomAttendanceCard">
         <!-- Card Title & Toolbar Icons -->
         <div class="ts-attend-header">
             <h2 class="ts-attend-title">Attendance</h2>
@@ -503,109 +692,325 @@
 
             <!-- Action Buttons: + Assign children / + Remove children -->
             <div class="d-flex align-items-center gap-4">
-                <button type="button" class="ts-assign-link" data-bs-toggle="modal" data-bs-target="#assignChildrenModal">
+                <button type="button" class="ts-assign-link" id="openAssignPanelBtn">
                     <i class="bi bi-plus-circle-fill ts-assign-icon"></i>
                     <span>Assign children</span>
                 </button>
 
-                <button type="button" class="ts-assign-link" data-bs-toggle="modal" data-bs-target="#removeChildrenModal">
+                <button type="button" class="ts-assign-link" id="openRemovePanelBtn">
                     <i class="bi bi-plus-circle-fill ts-remove-icon"></i>
                     <span>Remove children</span>
                 </button>
             </div>
         </div>
     </div>
-</div>
 
-<!-- ========================================================================= -->
-<!-- MODAL 1: ASSIGN CHILDREN TO CLASSROOM                                     -->
-<!-- ========================================================================= -->
-<div class="modal fade" id="assignChildrenModal" tabindex="-1" aria-labelledby="assignChildrenModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <form method="post">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="assign">
-                <div class="modal-header border-bottom py-3">
-                    <h5 class="modal-title fw-bold" id="assignChildrenModalLabel" style="font-family: 'Gabarito', sans-serif;">
-                        <i class="bi bi-person-plus text-primary me-2"></i> Assign Children to {{ classroom.room_name }}
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body py-3">
-                    <p class="small text-muted mb-3">
-                        Select children from your center to assign to <strong>{{ classroom.room_name }}</strong> (Capacity: {{ classroom.capacity|default:10 }}):
-                    </p>
-                    <div class="border rounded-2 p-2 bg-light mb-2" style="max-height: 240px; overflow-y: auto;">
-                        {% for child in unassigned_students %}
-                        <div class="form-check py-1.5 border-bottom border-light">
-                            <input class="form-check-input" type="checkbox" name="student_ids" value="{{ child.id }}" id="child_{{ child.id }}">
-                            <label class="form-check-label fw-semibold small text-dark d-flex justify-content-between align-items-center" for="child_{{ child.id }}">
-                                <span>{{ child.last_name }}, {{ child.first_name }}</span>
-                                <span class="badge bg-white text-muted border small">{{ child.dob|date:"Y"|default:"Active" }}</span>
-                            </label>
-                        </div>
-                        {% empty %}
-                        <div class="text-center py-3 text-muted small">
-                            <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
-                            All active children are currently assigned to rooms.
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                <div class="modal-footer border-top py-2.5">
-                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-sm btn-primary">
-                        <i class="bi bi-check2 me-1"></i> Assign Selected Children
+    <!-- ===================================================================== -->
+    <!-- PANEL 1: ASSIGN CHILDREN (Matches Uploaded Screenshot)                -->
+    <!-- ===================================================================== -->
+    <div class="ts-assign-panel" id="assignChildrenPanel" aria-hidden="true">
+        <form method="post" class="d-flex flex-column h-100">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="assign">
+
+            <!-- Plum/Violet Header Bar -->
+            <div class="ts-assign-panel-header">
+                <h2 class="ts-assign-panel-title">Assign Children</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="ts-assign-header-btn" id="expandAssignPanelBtn" title="Toggle Fullscreen">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </button>
+                    <button type="button" class="ts-assign-header-btn" id="closeAssignPanelBtn" title="Close">
+                        <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
-            </form>
-        </div>
-    </div>
-</div>
+            </div>
 
-<!-- ========================================================================= -->
-<!-- MODAL 2: REMOVE CHILDREN FROM CLASSROOM                                   -->
-<!-- ========================================================================= -->
-<div class="modal fade" id="removeChildrenModal" tabindex="-1" aria-labelledby="removeChildrenModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <form method="post">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="remove">
-                <div class="modal-header border-bottom py-3">
-                    <h5 class="modal-title fw-bold text-danger" id="removeChildrenModalLabel" style="font-family: 'Gabarito', sans-serif;">
-                        <i class="bi bi-person-x text-danger me-2"></i> Remove Children from {{ classroom.room_name }}
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body py-3">
-                    <p class="small text-muted mb-3">
-                        Select children to remove from <strong>{{ classroom.room_name }}</strong>:
-                    </p>
-                    <div class="border rounded-2 p-2 bg-light mb-2" style="max-height: 240px; overflow-y: auto;">
-                        {% for s in students %}
-                        <div class="form-check py-1.5 border-bottom border-light">
-                            <input class="form-check-input" type="checkbox" name="student_ids" value="{{ s.id }}" id="rem_child_{{ s.id }}">
-                            <label class="form-check-label fw-semibold small text-dark" for="rem_child_{{ s.id }}">
-                                {{ s.last_name }}, {{ s.first_name }}
-                            </label>
-                        </div>
-                        {% empty %}
-                        <div class="text-center py-3 text-muted small">
-                            No children currently assigned to remove.
-                        </div>
-                        {% endfor %}
+            <!-- Assignment Mode & Effective Date Radios + Quick Filter -->
+            <div class="ts-assign-options d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="mb-3">
+                        <label class="ts-radio-row">
+                            <input type="radio" name="assignment_type" value="primary" checked>
+                            <span>Assign as primary room</span>
+                        </label>
+                        <label class="ts-radio-row">
+                            <input type="radio" name="assignment_type" value="alternate">
+                            <span>Assign as alternate room</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="ts-radio-row">
+                            <input type="radio" name="effective_mode" value="immediate" checked>
+                            <span>Effective immediately</span>
+                        </label>
+                        <label class="ts-radio-row">
+                            <input type="radio" name="effective_mode" value="scheduled" id="effectiveScheduledRadio">
+                            <span>Effective</span>
+                            <input type="date" name="effective_date" value="{{ today|date:'Y-m-d' }}"
+                                   class="ts-effective-date"
+                                   onclick="document.getElementById('effectiveScheduledRadio').checked = true;">
+                        </label>
                     </div>
                 </div>
-                <div class="modal-footer border-top py-2.5">
-                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
+
+                <div class="position-relative" style="width: 240px;">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2.5 text-muted" style="font-size: 12px;"></i>
+                    <input type="text" id="assignFilterInput" class="form-control form-control-sm ps-4"
+                           placeholder="Filter children..." style="font-size: 12.5px;">
+                </div>
+            </div>
+
+            <!-- Children Selection Table -->
+            <div class="ts-assign-panel-scroll">
+                <table class="ts-assign-table" id="assignChildrenTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 36px;"></th>
+                            <th style="width: 54px;"></th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Status <i class="bi bi-caret-down-fill text-muted ms-1" style="font-size: 10px;"></i></th>
+                            <th>Current Primary Group</th>
+                            <th>Birthdate</th>
+                            <th>Age</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in assign_candidates %}
+                        <tr class="ts-selectable-row" data-search="{{ item.student.first_name|lower }} {{ item.student.last_name|lower }} {{ item.current_group|lower }}">
+                            <td>
+                                <input class="ts-assign-check" type="checkbox" name="student_ids" value="{{ item.student.id }}">
+                            </td>
+                            <td>
+                                {% if item.student.photo %}
+                                <img src="{{ item.student.photo.url }}" alt="{{ item.student.first_name }}" class="ts-child-avatar">
+                                {% else %}
+                                <span class="ts-child-avatar" style="background: {{ item.avatar_color }};">{{ item.initials }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ item.student.first_name }}</td>
+                            <td class="fw-semibold">{{ item.student.last_name }}</td>
+                            <td>
+                                <span class="ts-status-dot"></span>
+                                <span>{{ item.status_label }}</span>
+                            </td>
+                            <td class="text-muted">{{ item.current_group }}</td>
+                            <td>{{ item.birthdate_str }}</td>
+                            <td>{{ item.age_display }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-check-circle text-success fs-3 d-block mb-2"></i>
+                                All active children in your center are already assigned to {{ classroom.room_name }}.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Submit Bar -->
+            <div class="ts-assign-footer">
+                <div class="small text-muted fw-semibold">
+                    <span id="assignSelectedCount">0</span> selected for <strong>{{ classroom.room_name }}</strong>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light border px-3" id="cancelAssignPanelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-sm text-white fw-bold px-3" style="background-color: #6B5B8C; border: none;">
+                        <i class="bi bi-check2-circle me-1"></i> Assign Selected Children
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 2: REMOVE CHILDREN (Matching Inline Table View)                 -->
+    <!-- ===================================================================== -->
+    <div class="ts-assign-panel" id="removeChildrenPanel" aria-hidden="true">
+        <form method="post" class="d-flex flex-column h-100">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove">
+
+            <div class="ts-assign-panel-header" style="background: #7c4d66;">
+                <h2 class="ts-assign-panel-title">Remove Children &mdash; {{ classroom.room_name }}</h2>
+                <button type="button" class="ts-assign-header-btn" id="closeRemovePanelBtn" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="ts-assign-options">
+                <p class="small text-muted mb-0">Select assigned children to remove from <strong>{{ classroom.room_name }}</strong>.</p>
+            </div>
+
+            <div class="ts-assign-panel-scroll">
+                <table class="ts-assign-table" id="removeChildrenTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 36px;"></th>
+                            <th style="width: 54px;"></th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Status</th>
+                            <th>Current Room</th>
+                            <th>Birthdate</th>
+                            <th>Age</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in remove_candidates %}
+                        <tr class="ts-selectable-row">
+                            <td>
+                                <input class="ts-assign-check" type="checkbox" name="student_ids" value="{{ item.student.id }}">
+                            </td>
+                            <td>
+                                {% if item.student.photo %}
+                                <img src="{{ item.student.photo.url }}" alt="{{ item.student.first_name }}" class="ts-child-avatar">
+                                {% else %}
+                                <span class="ts-child-avatar" style="background: {{ item.avatar_color }};">{{ item.initials }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ item.student.first_name }}</td>
+                            <td class="fw-semibold">{{ item.student.last_name }}</td>
+                            <td><span class="ts-status-dot"></span><span>{{ item.status_label }}</span></td>
+                            <td class="text-muted">{{ item.current_group }}</td>
+                            <td>{{ item.birthdate_str }}</td>
+                            <td>{{ item.age_display }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">No children currently assigned to {{ classroom.room_name }}.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ts-assign-footer">
+                <div class="small text-muted fw-semibold">
+                    <span id="removeSelectedCount">0</span> selected to remove
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light border px-3" id="cancelRemovePanelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-danger fw-bold px-3">
                         <i class="bi bi-trash me-1"></i> Remove Selected Children
                     </button>
                 </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const attendanceCard = document.getElementById('roomAttendanceCard');
+    const assignPanel = document.getElementById('assignChildrenPanel');
+    const removePanel = document.getElementById('removeChildrenPanel');
+
+    const openAssignBtn = document.getElementById('openAssignPanelBtn');
+    const closeAssignBtn = document.getElementById('closeAssignPanelBtn');
+    const cancelAssignBtn = document.getElementById('cancelAssignPanelBtn');
+    const expandAssignBtn = document.getElementById('expandAssignPanelBtn');
+
+    const openRemoveBtn = document.getElementById('openRemovePanelBtn');
+    const closeRemoveBtn = document.getElementById('closeRemovePanelBtn');
+    const cancelRemoveBtn = document.getElementById('cancelRemovePanelBtn');
+
+    function showAttendance() {
+        if (assignPanel) {
+            assignPanel.classList.remove('is-visible', 'is-expanded');
+            assignPanel.setAttribute('aria-hidden', 'true');
+        }
+        if (removePanel) {
+            removePanel.classList.remove('is-visible', 'is-expanded');
+            removePanel.setAttribute('aria-hidden', 'true');
+        }
+        if (attendanceCard) attendanceCard.style.display = '';
+    }
+
+    function showAssignPanel() {
+        if (attendanceCard) attendanceCard.style.display = 'none';
+        if (removePanel) removePanel.classList.remove('is-visible');
+        if (assignPanel) {
+            assignPanel.classList.add('is-visible');
+            assignPanel.setAttribute('aria-hidden', 'false');
+        }
+    }
+
+    function showRemovePanel() {
+        if (attendanceCard) attendanceCard.style.display = 'none';
+        if (assignPanel) assignPanel.classList.remove('is-visible');
+        if (removePanel) {
+            removePanel.classList.add('is-visible');
+            removePanel.setAttribute('aria-hidden', 'false');
+        }
+    }
+
+    if (openAssignBtn) openAssignBtn.addEventListener('click', showAssignPanel);
+    if (closeAssignBtn) closeAssignBtn.addEventListener('click', showAttendance);
+    if (cancelAssignBtn) cancelAssignBtn.addEventListener('click', showAttendance);
+    if (expandAssignBtn && assignPanel) {
+        expandAssignBtn.addEventListener('click', function () {
+            assignPanel.classList.toggle('is-expanded');
+        });
+    }
+
+    if (openRemoveBtn) openRemoveBtn.addEventListener('click', showRemovePanel);
+    if (closeRemoveBtn) closeRemoveBtn.addEventListener('click', showAttendance);
+    if (cancelRemoveBtn) cancelRemoveBtn.addEventListener('click', showAttendance);
+
+    // Row click toggles checkbox + plum selection highlight
+    function wireSelectionTable(tableId, counterId) {
+        const table = document.getElementById(tableId);
+        const counter = document.getElementById(counterId);
+        if (!table) return;
+
+        function updateCount() {
+            if (!counter) return;
+            const checked = table.querySelectorAll('tbody input.ts-assign-check:checked').length;
+            counter.textContent = checked;
+        }
+
+        table.querySelectorAll('tbody tr.ts-selectable-row').forEach(function (row) {
+            const cb = row.querySelector('input.ts-assign-check');
+            if (!cb) return;
+
+            function syncRow() {
+                if (cb.checked) {
+                    row.classList.add('is-selected');
+                } else {
+                    row.classList.remove('is-selected');
+                }
+                updateCount();
+            }
+
+            cb.addEventListener('change', syncRow);
+            row.addEventListener('click', function (e) {
+                if (e.target === cb || e.target.tagName === 'INPUT') return;
+                cb.checked = !cb.checked;
+                syncRow();
+            });
+        });
+    }
+
+    wireSelectionTable('assignChildrenTable', 'assignSelectedCount');
+    wireSelectionTable('removeChildrenTable', 'removeSelectedCount');
+
+    // Live filter on Assign Children table
+    const filterInput = document.getElementById('assignFilterInput');
+    if (filterInput) {
+        filterInput.addEventListener('input', function () {
+            const term = this.value.trim().toLowerCase();
+            document.querySelectorAll('#assignChildrenTable tbody tr.ts-selectable-row').forEach(function (row) {
+                const hay = row.getAttribute('data-search') || '';
+                row.style.display = hay.indexOf(term) !== -1 ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
 {% endblock %}
