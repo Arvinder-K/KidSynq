@@ -200,10 +200,10 @@
                 <label class="fam-field-label d-block">Sex</label>
                 <div class="d-flex align-items-center gap-4 pt-1">
                     <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
-                        <input type="radio" name="gender" value="male" class="form-check-input mt-0" checked> Boy
+                        <input type="radio" name="gender" value="male" class="mt-0" style="accent-color: #6c628c;" checked> Boy
                     </label>
                     <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
-                        <input type="radio" name="gender" value="female" class="form-check-input mt-0"> Girl
+                        <input type="radio" name="gender" value="female" class="mt-0" style="accent-color: #6c628c;"> Girl
                     </label>
                 </div>
             </div>
@@ -216,12 +216,13 @@
             <div class="mb-4" style="max-width: 245px;">
                 <label class="fam-field-label">Program</label>
                 <select name="program" class="form-select fam-field-control">
-                    {% for prog in programs %}
-                    <option value="{{ prog.name }}">{{ prog.name }}</option>
-                    {% empty %}
-                    <option value="Daycare">Daycare</option>
+                    <option value="Daycare" selected>Daycare</option>
                     <option value="Out of School">Out of School</option>
                     <option value="Dayhomes">Dayhomes</option>
+                    {% for prog in programs %}
+                        {% if prog.name != 'Daycare' and prog.name != 'Out of School' and prog.name != 'Dayhomes' %}
+                        <option value="{{ prog.name }}">{{ prog.name }}</option>
+                        {% endif %}
                     {% endfor %}
                 </select>
             </div>
