@@ -2,179 +2,760 @@
 
 {% block title %}{{ family.family_name }} &mdash; Family Profile{% endblock %}
 
+{% block extra_css %}
+<style>
+.fam-switcher-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 24px;
+    font-weight: 500;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.fam-switcher-btn:hover {
+    color: #0f172a;
+}
+.fam-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 0 12px 0;
+}
+.fam-menu-btn {
+    background: transparent;
+    border: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #1e293b;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.fam-menu-btn:hover, .fam-menu-btn:focus {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+.fam-meta-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.fam-meta-label {
+    font-weight: 700;
+    color: #334155;
+}
+.fam-meta-val {
+    color: #64748b;
+    font-weight: 500;
+    margin-left: 6px;
+}
+.fam-tabs-bar {
+    background: #c7ccd4;
+    padding: 10px 10px 0 10px;
+    border-radius: 2px 2px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.fam-tab-btn {
+    background: #eceff3;
+    border: 1px solid #b8bec8;
+    border-bottom: none;
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.fam-tab-btn:hover {
+    background: #f8fafc;
+    color: #334155;
+}
+.fam-tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+    border-color: #cbd5e1;
+    position: relative;
+    z-index: 2;
+}
+.fam-section-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 18px;
+}
+.fam-field-label {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.fam-field-control {
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    font-size: 13.5px;
+    color: #334155;
+    padding: 6px 10px;
+}
+.fam-field-control:focus {
+    border-color: #6c628c;
+    box-shadow: 0 0 0 2px rgba(108, 98, 140, 0.14);
+}
+.fam-avatar-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="mb-4">
-    <a href="{% url 'daycare_families' %}" class="small text-muted text-decoration-none">
-        <i class="bi bi-arrow-left me-1"></i> Back to Families Directory
-    </a>
-    <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <h2 class="h4 fw-bold text-slate-800 mb-0">{{ family.family_name }}</h2>
-                {% if family.status|lower == 'active' %}
-                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Active</span>
-                {% else %}
-                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">{{ family.status }}</span>
-                {% endif %}
-            </div>
-            <p class="text-muted small mb-0">Primary Contact: {{ family.primary_contact|default:"&mdash;" }}</p>
+<!-- Top Family Switcher Header -->
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+    <div class="dropdown">
+        <button class="fam-switcher-btn dropdown-toggle" type="button" id="famSwitcherBtn"
+                data-bs-toggle="dropdown" aria-expanded="false">
+            <span>{{ family.family_name }}</span>
+        </button>
+        <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="famSwitcherBtn" style="max-height: 320px; overflow-y: auto; min-width: 220px;">
+            <li><a class="dropdown-item small fw-semibold" href="{% url 'daycare_families' %}"><i class="bi bi-houses me-2"></i>All Families Directory</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            {% for f in all_families %}
+            <li>
+                <a class="dropdown-item small {% if f.id == family.id %}active fw-semibold{% endif %}"
+                   href="{% url 'daycare_family_detail' f.id %}">
+                    {{ f.family_name }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'daycare_families' %}" class="btn btn-sm btn-light border">
+            <i class="bi bi-arrow-left me-1"></i> Families
+        </a>
+        <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-primary fw-semibold">
+            <i class="bi bi-person-plus-fill me-1"></i> New Child
+        </a>
+    </div>
+</div>
+
+<!-- Horizontal Action & Status Bar (FAMILY | FINANCIALS | TOOLS | BALANCE | ACCOUNT # | STATUS) -->
+<div class="fam-action-bar border-bottom mb-3">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <!-- FAMILY Menu -->
+        <div class="dropdown">
+            <button class="fam-menu-btn dropdown-toggle" type="button" id="familyMenuBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                FAMILY
+            </button>
+            <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="familyMenuBtn" style="min-width: 215px; font-size: 13px;">
+                <li>
+                    <a class="dropdown-item fw-semibold text-primary py-2" href="{% url 'daycare_child_new' %}?family_id={{ family.id }}">
+                        <i class="bi bi-person-plus-fill me-2"></i> New Child
+                    </a>
+                </li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="mother">
+                        <i class="bi bi-person-heart text-muted me-2"></i> Edit Mother
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="father">
+                        <i class="bi bi-person text-muted me-2"></i> Edit Father
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="dropdown-item py-1.5" data-switch-tab="overview">
+                        <i class="bi bi-house-gear text-muted me-2"></i> Family Overview
+                    </button>
+                </li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                    <form method="post" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_status">
+                        <input type="hidden" name="tab" value="{{ active_tab }}">
+                        <button type="submit" class="dropdown-item py-1.5">
+                            {% if family.status|lower == 'active' %}
+                            <i class="bi bi-slash-circle text-danger me-2"></i> Mark Family Inactive
+                            {% else %}
+                            <i class="bi bi-check-circle text-success me-2"></i> Mark Family Active
+                            {% endif %}
+                        </button>
+                    </form>
+                </li>
+            </ul>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}"
-               class="btn btn-primary fw-semibold d-inline-flex align-items-center gap-2">
-                <i class="bi bi-person-plus-fill"></i> Add Child to Family
-            </a>
+
+        <!-- FINANCIALS Menu -->
+        <div class="dropdown">
+            <button class="fam-menu-btn dropdown-toggle" type="button" id="financialsMenuBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                FINANCIALS
+            </button>
+            <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="financialsMenuBtn" style="min-width: 205px; font-size: 13px;">
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_invoices' %}"><i class="bi bi-receipt text-primary me-2"></i> Invoices &amp; Statements</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_payments' %}"><i class="bi bi-credit-card text-success me-2"></i> Record Payment</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_fee_structures' %}"><i class="bi bi-tags text-muted me-2"></i> Fee Structures</a></li>
+            </ul>
+        </div>
+
+        <!-- TOOLS Menu -->
+        <div class="dropdown">
+            <button class="fam-menu-btn dropdown-toggle" type="button" id="toolsMenuBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                TOOLS
+            </button>
+            <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="toolsMenuBtn" style="min-width: 215px; font-size: 13px;">
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_communication' %}"><i class="bi bi-envelope text-primary me-2"></i> Email Parents</a></li>
+                <li><a class="dropdown-item py-1.5" href="{% url 'daycare_families' %}?action=request_updates"><i class="bi bi-person-vcard text-info me-2"></i> Request Profile Updates</a></li>
+                <li><button type="button" class="dropdown-item py-1.5" onclick="window.print();"><i class="bi bi-printer text-muted me-2"></i> Print Family Profile</button></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Summary: BALANCE | ACCOUNT # | STATUS -->
+    <div class="fam-meta-strip">
+        <div>
+            <span class="fam-meta-label">BALANCE</span>
+            <span class="fam-meta-val">${{ balance_due|floatformat:2 }}</span>
+        </div>
+        <div>
+            <span class="fam-meta-label">ACCOUNT #</span>
+            <span class="fam-meta-val">{{ account_number }}</span>
+        </div>
+        <div>
+            <span class="fam-meta-label">STATUS</span>
+            {% if family.status|lower == 'active' %}
+            <span class="fw-bold text-success ms-1">ACTIVE</span>
+            {% else %}
+            <span class="fw-bold text-danger ms-1">{{ family.status|upper }}</span>
+            {% endif %}
         </div>
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Household Contact Details -->
-    <div class="col-12 col-lg-5">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white border-bottom py-3">
-                <h6 class="fw-bold text-slate-800 mb-0">
-                    <i class="bi bi-house-heart text-primary me-2"></i>Household &amp; Contacts
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="mb-3">
-                    <div class="small text-muted">Primary Contact</div>
-                    <div class="fw-semibold text-slate-900">{{ family.primary_contact|default:"&mdash;" }}</div>
-                </div>
-                <div class="row g-3 mb-3">
-                    <div class="col-6">
-                        <div class="small text-muted">Primary Phone</div>
-                        <div class="fw-medium">{{ family.primary_phone|default:"&mdash;" }}</div>
-                    </div>
-                    <div class="col-6">
-                        <div class="small text-muted">Secondary Phone</div>
-                        <div class="fw-medium">{{ family.secondary_phone|default:"&mdash;" }}</div>
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <div class="small text-muted">Primary Email</div>
-                    <div class="fw-medium">{{ family.primary_email|default:"&mdash;" }}</div>
-                </div>
-                <div class="mb-3">
-                    <div class="small text-muted">Address</div>
-                    <div class="fw-medium">{{ family.address|default:"&mdash;" }}</div>
-                </div>
-                {% if family.notes %}
-                <div class="p-2 bg-light rounded small text-slate-700">
-                    <strong>Notes:</strong> {{ family.notes }}
-                </div>
-                {% endif %}
+{% if not family_children %}
+<!-- Helpful Hint When No Children Linked Yet -->
+<div class="mb-3 p-2 px-3 rounded-2 d-flex align-items-center justify-content-between flex-wrap gap-2"
+     style="background-color: #fefce8; border: 1px solid #a1a1aa; color: #18181b; font-size: 13px;">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill text-warning-emphasis"></i>
+        <span>On the family profile, select <strong>New Child</strong> from the <strong>FAMILY</strong> menu above to add a child to <strong>{{ family.family_name }}</strong>.</span>
+    </div>
+    <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-dark fw-semibold py-1 px-3">
+        <i class="bi bi-person-plus-fill me-1"></i> New Child
+    </a>
+</div>
+{% endif %}
 
-                {% if family_guardians %}
-                <hr class="my-3">
-                <div class="small text-uppercase text-muted fw-bold mb-2">Linked Guardians</div>
-                <ul class="list-group list-group-flush">
-                    {% for fg in family_guardians %}
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="fw-semibold text-slate-800">{{ fg.guardian.first_name }} {{ fg.guardian.last_name }}</div>
-                            <div class="small text-muted">{{ fg.relationship|default:"Guardian" }}{% if fg.guardian.phone %} &bull; {{ fg.guardian.phone }}{% endif %}</div>
-                        </div>
-                        {% if fg.is_primary %}
-                        <span class="badge bg-primary bg-opacity-10 text-primary">Primary</span>
-                        {% endif %}
-                    </li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-            </div>
-        </div>
+<!-- Main Profile Card with Gray Tab Strip -->
+<div class="card border shadow-sm rounded-1 overflow-hidden mb-5">
+    <!-- Tab Navigation Bar -->
+    <div class="fam-tabs-bar" id="familyProfileTabs">
+        <button type="button" class="fam-tab-btn {% if active_tab == 'overview' %}active{% endif %}" data-tab-target="overview">Family Overview</button>
+        <button type="button" class="fam-tab-btn {% if active_tab == 'mother' %}active{% endif %}" data-tab-target="mother">Mother</button>
+        <button type="button" class="fam-tab-btn {% if active_tab == 'father' %}active{% endif %}" data-tab-target="father">Father</button>
+        <button type="button" class="fam-tab-btn {% if active_tab == 'emergency' %}active{% endif %}" data-tab-target="emergency">Emergency Contacts</button>
+        <button type="button" class="fam-tab-btn {% if active_tab == 'notes' %}active{% endif %}" data-tab-target="notes">Notes</button>
+        <button type="button" class="fam-tab-btn {% if active_tab == 'reports' %}active{% endif %}" data-tab-target="reports">Reports</button>
     </div>
 
-    <!-- Family Children & Invoices -->
-    <div class="col-12 col-lg-7">
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <h6 class="fw-bold text-slate-800 mb-0">
-                    <i class="bi bi-people text-primary me-2"></i>Children in This Family
-                </h6>
-                <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-plus-lg me-1"></i> Add Child
-                </a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light text-muted small text-uppercase">
-                        <tr>
-                            <th class="ps-3">Child Name</th>
-                            <th>Age Group / Room</th>
-                            <th>Status</th>
-                            <th class="text-end pe-3">Profile</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for fc in family_children %}
-                        <tr>
-                            <td class="ps-3 fw-semibold text-slate-900">
-                                {{ fc.student.first_name }} {{ fc.student.last_name }}
-                            </td>
-                            <td class="small text-muted">
-                                {{ fc.student.age_group|default:"&mdash;" }}
-                            </td>
-                            <td>
-                                <span class="badge bg-success bg-opacity-10 text-success">{{ fc.student.status|default:"Active" }}</span>
-                            </td>
-                            <td class="text-end pe-3">
-                                <a href="{% url 'daycare_child_detail' fc.student.id %}" class="btn btn-sm btn-light border">Open</a>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-center py-4 text-muted">
-                                <div class="mb-2">No children have been added to {{ family.family_name }} yet.</div>
-                                <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-person-plus-fill me-1"></i> Add First Child to Family
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <div class="card-body bg-white p-4 p-md-5">
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: FAMILY OVERVIEW -->
+        <!-- ============================================================== -->
+        <div class="fam-tab-pane {% if active_tab != 'overview' %}d-none{% endif %}" id="pane-overview">
+            <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                    <h6 class="fam-section-title">Household Details</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_overview">
+                        <input type="hidden" name="tab" value="overview">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-8">
+                                <label class="fam-field-label">Family Name</label>
+                                <input type="text" name="family_name" class="form-control fam-field-control" value="{{ family.family_name }}" required>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="fam-field-label">Status</label>
+                                <select name="status" class="form-select fam-field-control">
+                                    <option value="ACTIVE" {% if family.status|lower == 'active' %}selected{% endif %}>Active</option>
+                                    <option value="INACTIVE" {% if family.status|lower != 'active' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="fam-field-label">Primary Contact</label>
+                                <input type="text" name="primary_contact" class="form-control fam-field-control" value="{{ family.primary_contact|default:'' }}">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="fam-field-label">Primary Email</label>
+                                <input type="email" name="primary_email" class="form-control fam-field-control" value="{{ family.primary_email|default:'' }}">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="fam-field-label">Primary Phone</label>
+                                <input type="text" name="primary_phone" class="form-control fam-field-control" value="{{ family.primary_phone|default:'' }}">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="fam-field-label">Secondary Phone</label>
+                                <input type="text" name="secondary_phone" class="form-control fam-field-control" value="{{ family.secondary_phone|default:'' }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="fam-field-label">Street / Mailing Address</label>
+                                <input type="text" name="address" class="form-control fam-field-control" value="{{ family.address|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-sm btn-primary px-3 fw-semibold">
+                                <i class="bi bi-check-lg me-1"></i> Save Overview
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fam-section-title mb-0">Children in Family ({{ family_children|length }})</h6>
+                        <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-outline-primary fw-semibold">
+                            <i class="bi bi-person-plus me-1"></i> New Child
+                        </a>
+                    </div>
+                    <div class="table-responsive border rounded">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light text-muted small text-uppercase">
+                                <tr>
+                                    <th class="ps-3">Child</th>
+                                    <th>Age Group</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-3">Profile</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fc in family_children %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">{{ fc.student.first_name }} {{ fc.student.last_name }}</td>
+                                    <td class="small text-muted">{{ fc.student.age_group|default:"&mdash;" }}</td>
+                                    <td><span class="badge bg-success bg-opacity-10 text-success">{{ fc.student.status|default:"Active" }}</span></td>
+                                    <td class="text-end pe-3">
+                                        <a href="{% url 'daycare_child_detail' fc.student.id %}" class="btn btn-sm btn-light border">Open</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted small">
+                                        No children assigned yet. Use <strong>FAMILY &rarr; New Child</strong> to enroll a child.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                <h6 class="fw-bold text-slate-800 mb-0">
-                    <i class="bi bi-receipt text-success me-2"></i>Recent Family Invoices
-                </h6>
-                <a href="{% url 'daycare_invoices' %}" class="small text-decoration-none">All Invoices &rarr;</a>
+        <!-- ============================================================== -->
+        <!-- TAB 2: MOTHER (Matches Reference Screenshot Layout) -->
+        <!-- ============================================================== -->
+        <div class="fam-tab-pane {% if active_tab != 'mother' %}d-none{% endif %}" id="pane-mother">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_parent">
+                <input type="hidden" name="parent_role" value="Mother">
+                <input type="hidden" name="tab" value="mother">
+
+                <div class="row align-items-start g-4 pb-4 border-bottom">
+                    <div class="col-12 col-md-9">
+                        <h6 class="fam-section-title">Personal</h6>
+                        <div class="row g-3" style="max-width: 620px;">
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control fam-field-control"
+                                       value="{{ mother_fg.guardian.first_name|default:'' }}">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control fam-field-control"
+                                       value="{{ mother_fg.guardian.last_name|default:'' }}">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">Relationship</label>
+                                <input type="text" class="form-control fam-field-control bg-light" value="Mother" readonly>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">Birthdate</label>
+                                <input type="date" name="birthdate" class="form-control fam-field-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3 d-flex justify-content-md-end justify-content-start">
+                        <div class="fam-avatar-ring" title="Mother Profile Avatar">
+                            <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+                                <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                                <circle cx="72" cy="36" r="10" fill="#5c3a21"/>
+                                <path d="M70 30 Q84 36 80 56 Q72 48 68 38 Z" fill="#6b4423"/>
+                                <circle cx="48" cy="37" r="19" fill="#b46b44"/>
+                                <path d="M29 36 Q32 16 52 18 Q68 20 66 40 Q58 26 42 28 Q32 30 29 36 Z" fill="#5c3a21"/>
+                                <circle cx="67" cy="33" r="4" fill="#ec4899"/>
+                                <path d="M24 88 C26 66 36 58 48 58 C60 58 70 66 72 88 Z" fill="#f472b6"/>
+                                <path d="M40 58 Q48 68 56 58" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <h6 class="fam-section-title">Contact</h6>
+                    <div class="row g-3" style="max-width: 780px;">
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <label class="fam-field-label">Home Phone</label>
+                            <input type="text" name="home_phone" class="form-control fam-field-control"
+                                   value="{{ family.secondary_phone|default:'' }}">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <label class="fam-field-label">Cell Phone</label>
+                            <input type="text" name="cell_phone" class="form-control fam-field-control"
+                                   value="{{ mother_fg.guardian.phone|default:family.primary_phone|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="fam-field-label">Email Address</label>
+                            <input type="email" name="email" class="form-control fam-field-control"
+                                   value="{{ mother_fg.guardian.email|default:family.primary_email|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="fam-field-label">Street Address</label>
+                            <input type="text" name="street_address" class="form-control fam-field-control"
+                                   value="{{ addr_parts.street }}">
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label class="fam-field-label">City</label>
+                            <input type="text" name="city" class="form-control fam-field-control"
+                                   value="{{ addr_parts.city|default:'Toronto' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="fam-field-label">Province</label>
+                            <select name="province" class="form-select fam-field-control">
+                                <option value="ON" {% if addr_parts.province == 'ON' or not addr_parts.province %}selected{% endif %}>ON</option>
+                                <option value="AB" {% if addr_parts.province == 'AB' %}selected{% endif %}>AB</option>
+                                <option value="BC" {% if addr_parts.province == 'BC' %}selected{% endif %}>BC</option>
+                                <option value="MB" {% if addr_parts.province == 'MB' %}selected{% endif %}>MB</option>
+                                <option value="NB" {% if addr_parts.province == 'NB' %}selected{% endif %}>NB</option>
+                                <option value="NL" {% if addr_parts.province == 'NL' %}selected{% endif %}>NL</option>
+                                <option value="NS" {% if addr_parts.province == 'NS' %}selected{% endif %}>NS</option>
+                                <option value="PE" {% if addr_parts.province == 'PE' %}selected{% endif %}>PE</option>
+                                <option value="QC" {% if addr_parts.province == 'QC' %}selected{% endif %}>QC</option>
+                                <option value="SK" {% if addr_parts.province == 'SK' %}selected{% endif %}>SK</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="fam-field-label">Postal Code</label>
+                            <input type="text" name="postal_code" class="form-control fam-field-control"
+                                   value="{{ addr_parts.postal_code }}">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold">
+                            <i class="bi bi-check-lg me-1"></i> Save Mother Details
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: FATHER -->
+        <!-- ============================================================== -->
+        <div class="fam-tab-pane {% if active_tab != 'father' %}d-none{% endif %}" id="pane-father">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_parent">
+                <input type="hidden" name="parent_role" value="Father">
+                <input type="hidden" name="tab" value="father">
+
+                <div class="row align-items-start g-4 pb-4 border-bottom">
+                    <div class="col-12 col-md-9">
+                        <h6 class="fam-section-title">Personal</h6>
+                        <div class="row g-3" style="max-width: 620px;">
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control fam-field-control"
+                                       value="{{ father_fg.guardian.first_name|default:'' }}">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control fam-field-control"
+                                       value="{{ father_fg.guardian.last_name|default:'' }}">
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">Relationship</label>
+                                <input type="text" class="form-control fam-field-control bg-light" value="Father" readonly>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <label class="fam-field-label">Birthdate</label>
+                                <input type="date" name="birthdate" class="form-control fam-field-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3 d-flex justify-content-md-end justify-content-start">
+                        <div class="fam-avatar-ring" title="Father Profile Avatar">
+                            <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+                                <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                                <circle cx="50" cy="38" r="18" fill="#b46b44"/>
+                                <path d="M32 34 Q36 17 50 17 Q64 17 68 34 Q58 24 42 24 Z" fill="#475569"/>
+                                <path d="M24 88 C26 66 36 58 50 58 C64 58 74 66 76 88 Z" fill="#3b82f6"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <h6 class="fam-section-title">Contact</h6>
+                    <div class="row g-3" style="max-width: 780px;">
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <label class="fam-field-label">Home Phone</label>
+                            <input type="text" name="home_phone" class="form-control fam-field-control"
+                                   value="{{ family.secondary_phone|default:'' }}">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <label class="fam-field-label">Cell Phone</label>
+                            <input type="text" name="cell_phone" class="form-control fam-field-control"
+                                   value="{{ father_fg.guardian.phone|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="fam-field-label">Email Address</label>
+                            <input type="email" name="email" class="form-control fam-field-control"
+                                   value="{{ father_fg.guardian.email|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="fam-field-label">Street Address</label>
+                            <input type="text" name="street_address" class="form-control fam-field-control"
+                                   value="{{ addr_parts.street }}">
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label class="fam-field-label">City</label>
+                            <input type="text" name="city" class="form-control fam-field-control"
+                                   value="{{ addr_parts.city|default:'Toronto' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="fam-field-label">Province</label>
+                            <select name="province" class="form-select fam-field-control">
+                                <option value="ON" {% if addr_parts.province == 'ON' or not addr_parts.province %}selected{% endif %}>ON</option>
+                                <option value="AB" {% if addr_parts.province == 'AB' %}selected{% endif %}>AB</option>
+                                <option value="BC" {% if addr_parts.province == 'BC' %}selected{% endif %}>BC</option>
+                                <option value="MB" {% if addr_parts.province == 'MB' %}selected{% endif %}>MB</option>
+                                <option value="NB" {% if addr_parts.province == 'NB' %}selected{% endif %}>NB</option>
+                                <option value="NL" {% if addr_parts.province == 'NL' %}selected{% endif %}>NL</option>
+                                <option value="NS" {% if addr_parts.province == 'NS' %}selected{% endif %}>NS</option>
+                                <option value="PE" {% if addr_parts.province == 'PE' %}selected{% endif %}>PE</option>
+                                <option value="QC" {% if addr_parts.province == 'QC' %}selected{% endif %}>QC</option>
+                                <option value="SK" {% if addr_parts.province == 'SK' %}selected{% endif %}>SK</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="fam-field-label">Postal Code</label>
+                            <input type="text" name="postal_code" class="form-control fam-field-control"
+                                   value="{{ addr_parts.postal_code }}">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold">
+                            <i class="bi bi-check-lg me-1"></i> Save Father Details
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: EMERGENCY CONTACTS -->
+        <!-- ============================================================== -->
+        <div class="fam-tab-pane {% if active_tab != 'emergency' %}d-none{% endif %}" id="pane-emergency">
+            <div class="row g-4">
+                <div class="col-12 col-lg-7">
+                    <h6 class="fam-section-title">Authorized Emergency Contacts</h6>
+                    <div class="table-responsive border rounded">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light text-muted small text-uppercase">
+                                <tr>
+                                    <th class="ps-3">Name</th>
+                                    <th>Relationship</th>
+                                    <th>Phone</th>
+                                    <th class="pe-3">Email</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fg in emergency_contacts %}
+                                <tr>
+                                    <td class="ps-3 fw-semibold">{{ fg.guardian.first_name }} {{ fg.guardian.last_name }}</td>
+                                    <td class="small">{{ fg.relationship }}</td>
+                                    <td class="small">{{ fg.guardian.phone|default:"&mdash;" }}</td>
+                                    <td class="small text-muted pe-3">{{ fg.guardian.email|default:"&mdash;" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 small text-muted">No additional emergency contacts listed yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <h6 class="fam-section-title">Add Emergency Contact</h6>
+                    <form method="post" class="p-3 border rounded bg-light">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_emergency_contact">
+                        <input type="hidden" name="tab" value="emergency">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="fam-field-label">First Name</label>
+                                <input type="text" name="ec_first_name" class="form-control fam-field-control bg-white" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="fam-field-label">Last Name</label>
+                                <input type="text" name="ec_last_name" class="form-control fam-field-control bg-white" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="fam-field-label">Relationship</label>
+                                <input type="text" name="ec_relationship" class="form-control fam-field-control bg-white" value="Emergency Contact">
+                            </div>
+                            <div class="col-6">
+                                <label class="fam-field-label">Phone</label>
+                                <input type="text" name="ec_phone" class="form-control fam-field-control bg-white">
+                            </div>
+                            <div class="col-6">
+                                <label class="fam-field-label">Email</label>
+                                <input type="email" name="ec_email" class="form-control fam-field-control bg-white">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary mt-3 fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i> Add Contact
+                        </button>
+                    </form>
+                </div>
             </div>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TAB 5: NOTES -->
+        <!-- ============================================================== -->
+        <div class="fam-tab-pane {% if active_tab != 'notes' %}d-none{% endif %}" id="pane-notes">
+            <h6 class="fam-section-title">Family Household &amp; Pickup Notes</h6>
+            <form method="post" style="max-width: 720px;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_notes">
+                <input type="hidden" name="tab" value="notes">
+                <div class="mb-3">
+                    <textarea name="notes" class="form-control fam-field-control" rows="6"
+                              placeholder="Record custody agreements, authorized pickup instructions, or family-wide preferences...">{{ family.notes|default:'' }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold">
+                    <i class="bi bi-check-lg me-1"></i> Save Notes
+                </button>
+            </form>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TAB 6: REPORTS & INVOICES -->
+        <!-- ============================================================== -->
+        <div class="fam-tab-pane {% if active_tab != 'reports' %}d-none{% endif %}" id="pane-reports">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h6 class="fam-section-title mb-0">Billing Statements &amp; Reports</h6>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'daycare_invoices' %}" class="btn btn-sm btn-outline-primary">All Center Invoices</a>
+                    <a href="{% url 'daycare_daily_reports' %}" class="btn btn-sm btn-outline-secondary">Daily Reports</a>
+                </div>
+            </div>
+            <div class="table-responsive border rounded">
+                <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
                             <th class="ps-3">Invoice #</th>
                             <th>Issue Date</th>
                             <th>Total</th>
+                            <th>Balance Due</th>
                             <th class="pe-3">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for inv in invoices %}
                         <tr>
-                            <td class="ps-3 fw-mono small">{{ inv.invoice_number|default:inv.id }}</td>
+                            <td class="ps-3 font-monospace small">{{ inv.invoice_number|default:inv.id }}</td>
                             <td class="small text-muted">{{ inv.issue_date }}</td>
                             <td class="small fw-semibold">${{ inv.total_amount }}</td>
-                            <td class="pe-3">
-                                <span class="badge bg-light text-dark border">{{ inv.status }}</span>
-                            </td>
+                            <td class="small fw-semibold">${{ inv.balance_due|default:"0.00" }}</td>
+                            <td class="pe-3"><span class="badge bg-light text-dark border">{{ inv.status }}</span></td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="4" class="text-center py-3 small text-muted">No invoices recorded for this family yet.</td>
+                            <td colspan="5" class="text-center py-4 small text-muted">No invoices recorded for {{ family.family_name }} yet.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
+
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tabButtons = document.querySelectorAll('.fam-tab-btn[data-tab-target]');
+    var tabPanes = document.querySelectorAll('.fam-tab-pane');
+
+    function activateTab(tabKey) {
+        tabButtons.forEach(function(btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-tab-target') === tabKey);
+        });
+        tabPanes.forEach(function(pane) {
+            if (pane.id === 'pane-' + tabKey) {
+                pane.classList.remove('d-none');
+            } else {
+                pane.classList.add('d-none');
+            }
+        });
+    }
+
+    tabButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            activateTab(btn.getAttribute('data-tab-target'));
+        });
+    });
+
+    document.querySelectorAll('[data-switch-tab]').forEach(function(el) {
+        el.addEventListener('click', function() {
+            activateTab(el.getAttribute('data-switch-tab'));
+        });
+    });
+});
+</script>
 {% endblock %}

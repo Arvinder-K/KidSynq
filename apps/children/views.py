@@ -1369,20 +1369,197 @@ class FamilyCreateView(StaffRequiredMixin, View):
 class FamilyDetailView(StaffRequiredMixin, View):
     template_name = 'daycare/families/detail.html'
 
+    @staticmethod
+    def _parse_address(address_str):
+        parts = [p.strip() for p in (address_str or '').split(',')]
+        return {
+            'street': parts[0] if len(parts) > 0 else '',
+            'city': parts[1] if len(parts) > 1 else '',
+            'province': parts[2] if len(parts) > 2 else '',
+            'postal_code': parts[3] if len(parts) > 3 else '',
+        }
+
+    @staticmethod
+    def _build_address(street, city, province, postal_code):
+        parts = [p.strip() for p in (street, city, province, postal_code) if p and p.strip()]
+        return ', '.join(parts)
+
+    def _upsert_parent(self, family, daycare, data, role):
+        first_name = data.get('first_name', '').strip()
+        last_name = data.get('last_name', '').strip() or family.family_name.replace(' Family', '').strip()
+        home_phone = data.get('home_phone', '').strip()
+        cell_phone = data.get('cell_phone', '').strip()
+        email = data.get('email', '').strip() or None
+        street = data.get('street_address', '').strip()
+        city = data.get('city', '').strip()
+        province = data.get('province', '').strip()
+        postal_code = data.get('postal_code', '').strip()
+
+        existing_fg = FamilyGuardian.objects.filter(
+            family=family, relationship__iexact=role
+        ).select_related('guardian').first()
+
+        phone_val = cell_phone or home_phone
+        if existing_fg and existing_fg.guardian:
+            g = existing_fg.guardian
+            if first_name:
+                g.first_name = first_name
+            if last_name:
+                g.last_name = last_name
+            if phone_val:
+                g.phone = phone_val
+            if email and not Guardian.objects.filter(email=email).exclude(pk=g.pk).exists():
+                g.email = email
+            g.save()
+        else:
+            if email and Guardian.objects.filter(email=email).exists():
+                g = Guardian.objects.filter(email=email).first()
+            else:
+                g = Guardian.objects.create(
+                    daycare=daycare,
+                    first_name=first_name or role,
+                    last_name=last_name or family.family_name,
+                    phone=phone_val,
+                    email=email,
+                    status='Active',
+                )
+            FamilyGuardian.objects.create(
+                family=family,
+                guardian=g,
+                relationship=role,
+                is_primary=(not FamilyGuardian.objects.filter(family=family, is_primary=True).exists()),
+                status='Active',
+            )
+
+        # Keep household summary fields synchronized
+        full_contact = f"{first_name} {last_name}".strip()
+        if full_contact and (not family.primary_contact or family.primary_contact == family.family_name):
+            family.primary_contact = full_contact
+        if cell_phone:
+            family.primary_phone = cell_phone
+        if home_phone:
+            family.secondary_phone = home_phone
+        if email and not family.primary_email:
+            family.primary_email = email
+        built_addr = self._build_address(street, city, province, postal_code)
+        if built_addr:
+            family.address = built_addr
+        family.save()
+
     def get(self, request, pk):
         daycare = get_user_daycare(request.user)
         family = get_object_or_404(Family, pk=pk, daycare=daycare)
+        all_families = Family.objects.filter(daycare=daycare).order_by('family_name')
         family_children = FamilyChild.objects.filter(
             family=family, student__deleted_at__isnull=True
         ).select_related('student').order_by('student__first_name')
-        family_guardians = FamilyGuardian.objects.filter(
+        family_guardians = list(
+            FamilyGuardian.objects.filter(family=family)
+            .select_related('guardian')
+            .order_by('-is_primary', 'created_at')
+        )
+
+        mother_fg = next((fg for fg in family_guardians if (fg.relationship or '').lower() == 'mother'), None)
+        father_fg = next((fg for fg in family_guardians if (fg.relationship or '').lower() == 'father'), None)
+        emergency_contacts = [
+            fg for fg in family_guardians
+            if (fg.relationship or '').lower() not in ('mother', 'father')
+        ]
+
+        invoices = Invoice.objects.filter(family=family).order_by('-issue_date')[:15]
+        balance_due = Invoice.objects.filter(
             family=family
-        ).select_related('guardian').order_by('-is_primary', 'created_at')
-        invoices = Invoice.objects.filter(family=family).order_by('-issue_date')[:10]
+        ).exclude(status__in=['PAID', 'VOID', 'CANCELLED']).aggregate(
+            total=Sum('balance_due')
+        )['total'] or Decimal('0.00')
+
+        active_tab = request.GET.get('tab', '').strip().lower()
+        if active_tab not in ('overview', 'mother', 'father', 'emergency', 'notes', 'reports'):
+            active_tab = 'mother' if mother_fg or not family_children.exists() else 'overview'
+
+        account_number = str(family.id.int)[:8]
+        addr_parts = self._parse_address(family.address)
 
         return render(request, self.template_name, {
             'family': family,
+            'all_families': all_families,
             'family_children': family_children,
             'family_guardians': family_guardians,
+            'mother_fg': mother_fg,
+            'father_fg': father_fg,
+            'emergency_contacts': emergency_contacts,
             'invoices': invoices,
+            'balance_due': balance_due,
+            'account_number': account_number,
+            'addr_parts': addr_parts,
+            'active_tab': active_tab,
         })
+
+    def post(self, request, pk):
+        daycare = get_user_daycare(request.user)
+        family = get_object_or_404(Family, pk=pk, daycare=daycare)
+        action = request.POST.get('action', '').strip()
+        active_tab = request.POST.get('tab', 'overview').strip().lower()
+
+        if action == 'toggle_status':
+            is_active = (family.status or '').lower() == 'active'
+            family.status = 'INACTIVE' if is_active else 'ACTIVE'
+            family.save(update_fields=['status', 'updated_at'])
+            messages.success(request, f"{family.family_name} marked as {family.status}.")
+
+        elif action == 'save_overview':
+            family.family_name = request.POST.get('family_name', '').strip() or family.family_name
+            family.status = request.POST.get('status', family.status).strip() or 'ACTIVE'
+            family.primary_contact = request.POST.get('primary_contact', '').strip()
+            family.primary_phone = request.POST.get('primary_phone', '').strip()
+            family.secondary_phone = request.POST.get('secondary_phone', '').strip()
+            family.primary_email = request.POST.get('primary_email', '').strip()
+            family.address = request.POST.get('address', '').strip()
+            family.save()
+            messages.success(request, f"Updated household details for '{family.family_name}'.")
+            active_tab = 'overview'
+
+        elif action == 'save_parent':
+            role = request.POST.get('parent_role', 'Mother').strip()
+            if role not in ('Mother', 'Father'):
+                role = 'Mother'
+            self._upsert_parent(family, daycare, request.POST, role)
+            messages.success(request, f"Saved {role} details for '{family.family_name}'.")
+            active_tab = role.lower()
+
+        elif action == 'add_emergency_contact':
+            first_name = request.POST.get('ec_first_name', '').strip()
+            last_name = request.POST.get('ec_last_name', '').strip() or 'Contact'
+            relationship = request.POST.get('ec_relationship', 'Emergency Contact').strip()
+            phone = request.POST.get('ec_phone', '').strip()
+            email = request.POST.get('ec_email', '').strip() or None
+            if not first_name:
+                messages.error(request, "Emergency contact first name is required.")
+            else:
+                if email and Guardian.objects.filter(email=email).exists():
+                    email = None
+                g = Guardian.objects.create(
+                    daycare=daycare,
+                    first_name=first_name,
+                    last_name=last_name,
+                    phone=phone,
+                    email=email,
+                    status='Active',
+                )
+                FamilyGuardian.objects.create(
+                    family=family,
+                    guardian=g,
+                    relationship=relationship,
+                    is_primary=False,
+                    status='Active',
+                )
+                messages.success(request, f"Added '{first_name} {last_name}' ({relationship}) to Emergency Contacts.")
+            active_tab = 'emergency'
+
+        elif action == 'save_notes':
+            family.notes = request.POST.get('notes', '').strip()
+            family.save(update_fields=['notes', 'updated_at'])
+            messages.success(request, "Family notes saved successfully.")
+            active_tab = 'notes'
+
+        return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab={active_tab}")
