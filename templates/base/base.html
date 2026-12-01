@@ -74,6 +74,9 @@
     <script src="{% static 'js/kidsynq.js' %}"></script>
 
     {% block extra_js %}{% endblock %}
+    {% if user.is_authenticated %}
+    {% include "includes/new_family_modal.html" %}
+    {% endif %}
 </body>
 </html>
 

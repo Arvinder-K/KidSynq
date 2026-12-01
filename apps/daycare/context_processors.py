@@ -36,10 +36,12 @@ def timesavr_nav(request):
             Branch.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('name')
         )
 
-        # Families & active counts
+        # Families & active/inactive counts
         families_qs = Family.objects.filter(daycare=daycare).order_by('family_name')
         nav_families_count = families_qs.count()
-        nav_families = list(families_qs[:12])
+        nav_active_families_count = families_qs.filter(status__iexact='ACTIVE').count()
+        nav_inactive_families_count = families_qs.exclude(status__iexact='ACTIVE').count()
+        nav_families = list(families_qs[:50])
 
         # Students & Child status counts
         active_students_qs = Student.objects.filter(
@@ -100,6 +102,8 @@ def timesavr_nav(request):
             'nav_students': nav_students,
             'nav_families': nav_families,
             'nav_families_count': nav_families_count,
+            'nav_active_families_count': nav_active_families_count,
+            'nav_inactive_families_count': nav_inactive_families_count,
             'nav_active_count': active_count,
             'nav_waiting_count': waiting_count,
             'nav_unconfirmed_count': unconfirmed_count,
@@ -120,6 +124,8 @@ def timesavr_nav(request):
             'nav_students': [],
             'nav_families': [],
             'nav_families_count': 0,
+            'nav_active_families_count': 0,
+            'nav_inactive_families_count': 0,
             'nav_active_count': 23,
             'nav_waiting_count': 13,
             'nav_unconfirmed_count': 24,

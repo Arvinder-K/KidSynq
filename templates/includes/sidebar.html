@@ -784,19 +784,44 @@
             <span class="ts-subnav-title">Families Menu</span>
             <button type="button" class="ts-subnav-close" aria-label="Close Families Menu" title="Close"><i class="bi bi-x-lg"></i></button>
         </div>
-        <a href="{% url 'daycare_family_new' %}" class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_family_new' %}active{% endif %}">
-            <i class="bi bi-house-add"></i> <span>New Family</span>
+        <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_family_new' %}active{% endif %}">
+            <i class="bi bi-plus-circle-fill"></i> <span>New Family</span>
         </a>
+        <a href="{% url 'daycare_families' %}?status=active" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_families' and request.GET.status != 'inactive' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-check-circle-fill"></i> Active Families List</span>
+            <span class="ts-status-count">{{ nav_active_families_count|default:0 }}</span>
+        </a>
+        <a href="{% url 'daycare_families' %}?status=inactive" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_families' and request.GET.status == 'inactive' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-x-circle-fill"></i> Inactive Families List</span>
+            <span class="ts-status-count">{{ nav_inactive_families_count|default:0 }}</span>
+        </a>
+        <div class="ts-sub-divider"></div>
+        <a href="{% url 'daycare_communication' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_communication' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-envelope-fill"></i> Email Parents</span>
+        </a>
+        <a href="{% url 'daycare_families' %}?action=request_updates" class="ts-status-item {% if request.GET.action == 'request_updates' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-person-vcard-fill"></i> Request Profile Updates</span>
+        </a>
+        <div class="ts-sub-divider"></div>
+        <div class="ts-family-dir-list" style="max-height: 310px; overflow-y: auto; padding-right: 2px;">
+            {% for fam in nav_families %}
+            <a href="{% url 'daycare_family_detail' fam.id %}"
+               class="ts-room-link {% if request.resolver_match.url_name == 'daycare_family_detail' and request.resolver_match.kwargs.pk|stringformat:'s' == fam.id|stringformat:'s' %}active{% endif %}">
+                <span class="text-truncate">{{ fam.family_name }}</span>
+            </a>
+            {% empty %}
+            <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal class="ts-room-link">
+                <span>+ Create First Family</span>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="ts-sub-divider"></div>
+        <div class="ts-room-section-header">Children &amp; Admissions</div>
         <a href="{% url 'daycare_child_new' %}" class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_child_new' %}active{% endif %}">
             <i class="bi bi-person-plus"></i> <span>Add Child to Family</span>
         </a>
-        <div class="ts-sub-divider"></div>
-        <a href="{% url 'daycare_families' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_families' %}active{% endif %}">
-            <span class="ts-status-left"><i class="bi bi-houses"></i> All Families</span>
-            <span class="ts-status-count">{{ nav_families_count|default:0 }}</span>
-        </a>
-        <a href="{% url 'daycare_children' %}?status=active" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_children' %}active{% endif %}">
-            <span class="ts-status-left"><i class="bi bi-check-circle"></i> Active Children</span>
+        <a href="{% url 'daycare_children' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_children' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-people"></i> Children Roster</span>
             <span class="ts-status-count">{{ nav_active_count|default:23 }}</span>
         </a>
         <a href="{% url 'daycare_admissions' %}" class="ts-status-item {% if 'admission' in request.resolver_match.url_name %}active{% endif %}">
@@ -813,31 +838,6 @@
         <a href="{% url 'daycare_consent_forms' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_consent_forms' %}active{% endif %}">
             <span class="ts-status-left"><i class="bi bi-pen"></i> Consent Forms</span>
         </a>
-        <a href="{% url 'daycare_communication' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_communication' %}active{% endif %}">
-            <span class="ts-status-left"><i class="bi bi-megaphone"></i> Announcements</span>
-        </a>
-        <div class="ts-sub-divider"></div>
-        <div class="ts-room-section-header">Families</div>
-        <a href="{% url 'daycare_families' %}" class="ts-room-link {% if request.resolver_match.url_name == 'daycare_families' %}active{% endif %}">
-            <span>All Families</span>
-        </a>
-        {% for fam in nav_families %}
-        <a href="{% url 'daycare_family_detail' fam.id %}"
-           class="ts-room-link {% if request.resolver_match.url_name == 'daycare_family_detail' and request.resolver_match.kwargs.pk|stringformat:'s' == fam.id|stringformat:'s' %}active{% endif %}">
-            <span class="text-truncate">{{ fam.family_name }}</span>
-        </a>
-        {% endfor %}
-        <div class="ts-sub-divider"></div>
-        <div class="ts-room-section-header">Enrolled Children</div>
-        <a href="{% url 'daycare_children' %}" class="ts-room-link {% if request.resolver_match.url_name == 'daycare_children' %}active{% endif %}">
-            <span>All Children</span>
-        </a>
-        {% for child in nav_students %}
-        <a href="{% url 'daycare_child_detail' child.id %}"
-           class="ts-room-link {% if request.resolver_match.url_name == 'daycare_child_detail' and request.resolver_match.kwargs.pk|stringformat:'s' == child.id|stringformat:'s' %}active{% endif %}">
-            <span class="text-truncate">{{ child.last_name }}, {{ child.first_name }}</span>
-        </a>
-        {% endfor %}
     </div>
 
     <!-- ========================================================================= -->

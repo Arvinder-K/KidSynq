@@ -1309,8 +1309,9 @@ class FamilyCreateView(StaffRequiredMixin, View):
         primary_email = request.POST.get('primary_email', '').strip()
         address = request.POST.get('address', '').strip()
         notes = request.POST.get('notes', '').strip()
-        status = request.POST.get('status', 'Active').strip() or 'Active'
+        status = request.POST.get('status', 'ACTIVE').strip() or 'ACTIVE'
         submit_mode = request.POST.get('submit_mode', 'save_and_add_child')
+        next_url = request.POST.get('next', '').strip()
 
         if not family_name and guardian_last:
             family_name = f"{guardian_last} Family"
@@ -1349,6 +1350,13 @@ class FamilyCreateView(StaffRequiredMixin, View):
                 is_primary=True,
                 status='Active',
             )
+
+        if next_url and next_url.startswith('/'):
+            if 'children/new' in next_url:
+                messages.success(request, f"Family '{family.family_name}' created! Now add a child to this family.")
+                return redirect(f"{reverse('daycare_child_new')}?family_id={family.id}")
+            messages.success(request, f"Family '{family.family_name}' created successfully.")
+            return redirect(next_url)
 
         if submit_mode == 'save_and_add_child':
             messages.success(request, f"Family '{family.family_name}' created! Now add a child to this family.")

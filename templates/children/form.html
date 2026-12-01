@@ -16,7 +16,7 @@
             <h2 class="h4 fw-bold text-slate-800 mb-1">New Child Admission &amp; Enrollment</h2>
             <p class="text-muted small mb-0">Assign a child to an existing family household, configure classroom placement, and attach initial tuition billing.</p>
         </div>
-        <a href="{% url 'daycare_family_new' %}" class="btn btn-outline-primary btn-sm fw-semibold d-inline-flex align-items-center gap-1">
+        <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal data-next="{% url 'daycare_child_new' %}" class="btn btn-outline-primary btn-sm fw-semibold d-inline-flex align-items-center gap-1">
             <i class="bi bi-house-add-fill"></i> Create New Family First
         </a>
     </div>
@@ -31,7 +31,7 @@
             Each child is a member of a family, so to add a new child, you must first create a family, then add a child to that family.
         </span>
     </div>
-    <a href="{% url 'daycare_family_new' %}" class="btn btn-sm btn-dark fw-semibold px-3 flex-shrink-0">
+    <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal data-next="{% url 'daycare_child_new' %}" class="btn btn-sm btn-dark fw-semibold px-3 flex-shrink-0">
         <i class="bi bi-plus-lg me-1"></i> Create New Family
     </a>
 </div>
@@ -53,7 +53,7 @@
                     <div class="small text-muted">Choose an existing family household, or create one first.</div>
                 </div>
             </div>
-            <a href="{% url 'daycare_family_new' %}" class="btn btn-sm btn-outline-primary fw-semibold">
+            <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal data-next="{% url 'daycare_child_new' %}" class="btn btn-sm btn-outline-primary fw-semibold">
                 <i class="bi bi-plus-circle me-1"></i> New Family
             </a>
         </div>
@@ -82,7 +82,7 @@
                 {% endif %}
             </div>
             <div class="col-12 col-md-4 d-flex align-items-end">
-                <a href="{% url 'daycare_family_new' %}" class="btn btn-light border w-100 fw-semibold">
+                <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal data-next="{% url 'daycare_child_new' %}" class="btn btn-light border w-100 fw-semibold">
                     <i class="bi bi-house-add me-1"></i> Create New Family
                 </a>
             </div>
