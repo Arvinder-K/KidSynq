@@ -1,38 +1,40 @@
 <style>
 /* ========================================================================= */
-/* TIMESAVR DUAL-RAIL SIDEBAR SYSTEM (Matches Video Demo & 3-Minute Intro)   */
+/* TIMESAVR DUAL-RAIL SIDEBAR SYSTEM (Primary Rail + Collapsible Daycare Drawer) */
 /* ========================================================================= */
 @media (min-width: 992px) {
-    :root {
-        --ks-sidebar-width: 330px !important;
-    }
-    .app-sidebar {
-        width: 330px !important;
+    .app-sidebar.ts-dual-rail-sidebar {
+        width: 172px !important;
         display: flex !important;
         flex-direction: row !important;
         padding: 0 !important;
-        overflow: hidden !important;
+        overflow: visible !important;
         background: transparent !important;
         border-right: none !important;
-        box-shadow: 3px 0 16px rgba(47, 33, 70, 0.15) !important;
+        box-shadow: 3px 0 16px rgba(47, 33, 70, 0.14) !important;
+        z-index: 1042 !important;
     }
-    .app-main {
-        margin-left: 330px !important;
+    .app-sidebar.ts-dual-rail-sidebar ~ .app-main {
+        margin-left: 172px !important;
     }
 }
 
 @media (max-width: 991.98px) {
-    .app-sidebar {
-        width: 320px !important;
+    .app-sidebar.ts-dual-rail-sidebar {
+        width: 172px !important;
         display: flex !important;
         flex-direction: row !important;
+        overflow: visible !important;
+        background: transparent !important;
+        border-right: none !important;
+        z-index: 1042 !important;
     }
 }
 
 /* Primary Sidebar Rail (Left Column - Gradient + Birds) */
 .ts-primary-rail {
-    width: 142px !important;
-    min-width: 142px !important;
+    width: 172px !important;
+    min-width: 172px !important;
     height: 100vh !important;
     background: linear-gradient(180deg, #4A336E 0%, #444E82 25%, #2B79A3 60%, #18AEC7 100%) !important;
     color: #ffffff !important;
@@ -41,24 +43,28 @@
     justify-content: space-between !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
     position: relative !important;
+    z-index: 1043 !important;
 }
 
 /* Primary Rail Brand / Logo */
 .ts-rail-brand {
-    padding: 12px 10px;
+    padding: 12px 11px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     display: flex;
     align-items: center;
     gap: 8px;
     text-decoration: none;
     color: #ffffff;
+    min-width: 0;
 }
 
 .ts-rail-brand-icon {
     width: 30px;
     height: 30px;
+    min-width: 30px;
+    flex-shrink: 0;
     border-radius: 8px;
     background: #ffffff;
     color: #18AEC7;
@@ -71,13 +77,22 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
+.ts-rail-brand-wrap {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
 .ts-rail-brand-text {
     font-family: 'Gabarito', sans-serif;
     font-weight: 800;
     font-size: 13px;
     letter-spacing: -0.02em;
-    line-height: 1.1;
+    line-height: 1.15;
     color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* Primary Rail Menu Links */
@@ -89,31 +104,40 @@
 .ts-rail-link {
     display: flex;
     align-items: center;
-    padding: 7px 10px;
+    padding: 7px 11px;
     color: rgba(255, 255, 255, 0.9);
     text-decoration: none;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     transition: all 0.15s ease;
     border-left: 3px solid transparent;
-    gap: 7px;
+    gap: 8px;
     position: relative;
+    cursor: pointer;
+    width: 100%;
+    background: transparent;
+    border-top: none;
+    border-right: none;
+    border-bottom: none;
+    text-align: left;
 }
 
 .ts-rail-link i {
-    font-size: 13px;
+    font-size: 13.5px;
     width: 16px;
+    flex-shrink: 0;
     text-align: center;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.88);
 }
 
 .ts-rail-link:hover {
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
 }
 
-.ts-rail-link.active {
-    background: rgba(255, 255, 255, 0.18);
+.ts-rail-link.active,
+.ts-rail-link.flyout-active {
+    background: rgba(255, 255, 255, 0.2);
     color: #ffffff;
     font-weight: 700;
     border-left-color: #FFBC7D;
@@ -126,15 +150,21 @@
     font-weight: 700;
     background: rgba(255, 255, 255, 0.25);
     color: #ffffff;
-    padding: 1px 5px;
+    padding: 1px 6px;
     border-radius: 6px;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .ts-rail-arrow {
-    font-size: 9px;
-    margin-left: 4px;
-    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    margin-left: 2px;
+    color: rgba(255, 255, 255, 0.8);
+    transition: transform 0.2s ease;
+}
+
+.ts-rail-link.flyout-active .ts-rail-arrow {
+    transform: rotate(180deg);
+    color: #FFBC7D;
 }
 
 .ts-rail-divider {
@@ -171,11 +201,15 @@
 }
 
 /* ========================================================================= */
-/* Secondary Sub-Navigation Panel (Right Column - Lavender / Purple Panel)   */
+/* Secondary Sub-Navigation Flyout Drawer (Hidden until Daycare clicked)    */
 /* ========================================================================= */
 .ts-subnav-panel {
-    width: 188px !important;
-    min-width: 188px !important;
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 172px !important;
+    width: 210px !important;
+    max-width: calc(100vw - 172px) !important;
     height: 100vh !important;
     background: #8978A3 !important;
     color: #ffffff !important;
@@ -185,7 +219,47 @@
     overflow-x: hidden !important;
     padding: 10px 8px !important;
     border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
-    box-shadow: inset 1px 0 3px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 6px 0 24px rgba(47, 33, 70, 0.24) !important;
+    z-index: 1041 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: translateX(-18px) !important;
+    pointer-events: none !important;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease, visibility 0.2s ease !important;
+}
+
+.ts-subnav-panel.is-open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateX(0) !important;
+    pointer-events: auto !important;
+}
+
+.ts-subnav-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 6px 6px;
+}
+
+.ts-subnav-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: #ffffff;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    margin-left: auto;
+}
+
+.ts-subnav-close:hover {
+    background: rgba(255, 255, 255, 0.28);
 }
 
 /* Top Actions (+ New Room, Daycare Ratios) */
@@ -256,7 +330,7 @@
     padding: 0 4px;
 }
 
-/* Rooms List Section (Circled in Red in User Screenshot) */
+/* Rooms List Section */
 .ts-room-section-header {
     font-size: 11px;
     font-weight: 700;
@@ -306,7 +380,7 @@
 }
 </style>
 
-<aside class="app-sidebar" id="appSidebar">
+<aside class="app-sidebar {% if not request.user.is_superuser and request.user.role != 'SuperAdmin' and request.user.role != 'Admin' and request.user.role != 'Guardian' %}ts-dual-rail-sidebar{% endif %}" id="appSidebar">
     {% if request.user.is_superuser or request.user.role == 'SuperAdmin' or request.user.role == 'Admin' %}
     <!-- ========================================================================= -->
     <!-- SUPERADMIN CONSOLE SINGLE-RAIL SIDEBAR                                     -->
@@ -358,18 +432,18 @@
 
     {% else %}
     <!-- ========================================================================= -->
-    <!-- AUTHENTIC TIMESAVR DUAL-RAIL SIDEBAR (From Video & Screenshot)           -->
+    <!-- AUTHENTIC TIMESAVR SIDEBAR (Compact Primary Rail + On-Demand Daycare Flyout) -->
     <!-- ========================================================================= -->
-    
-    <!-- RAIL 1: Primary Left Navigation Rail (Gradient + Birds Illustration) -->
+
+    <!-- RAIL 1: Primary Left Navigation Rail (Always Visible) -->
     <div class="ts-primary-rail">
         <!-- Brand Header -->
         <a href="{% url 'daycare_dashboard' %}" class="ts-rail-brand" title="{{ request.user.daycare.name|default:'Daycare' }}">
             <div class="ts-rail-brand-icon">
                 {{ request.user.daycare.name|make_list|first|upper|default:"K" }}
             </div>
-            <div class="min-w-0">
-                <div class="ts-rail-brand-text text-truncate">
+            <div class="ts-rail-brand-wrap">
+                <div class="ts-rail-brand-text">
                     {% if request.user.daycare %}{{ request.user.daycare.name }}{% else %}TimeSavr{% endif %}
                 </div>
             </div>
@@ -380,20 +454,25 @@
             <a href="{% url 'daycare_dashboard' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_dashboard' %}active{% endif %}">
                 <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
             </a>
-            <a href="{% url 'daycare_employees' %}" class="ts-rail-link {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+            <a href="{% url 'daycare_employees' %}" class="ts-rail-link {% if 'employee' in request.resolver_match.url_name or 'scheduling' in request.resolver_match.url_name or 'timesheet' in request.resolver_match.url_name or 'leave' in request.resolver_match.url_name or 'credential' in request.resolver_match.url_name or 'staff_attendance' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-people"></i> <span>Staff</span>
             </a>
             <a href="{% url 'daycare_children' %}" class="ts-rail-link {% if 'child' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-person-heart"></i> <span>Families</span>
             </a>
-            
-            <!-- Daycare Primary Link (Active / Open Flyout) -->
-            <a href="{% url 'daycare_classrooms' %}" class="ts-rail-link active" title="Daycare Operations & Classrooms">
+
+            <!-- Daycare Trigger Button (Opens / Closes Lavender Sub-Panel Flyout) -->
+            <button type="button"
+                    id="tsDaycareToggleBtn"
+                    class="ts-rail-link {% if 'classroom' in request.resolver_match.url_name or 'ratio' in request.resolver_match.url_name or 'waitlist' in request.resolver_match.url_name or 'admission' in request.resolver_match.url_name %}active{% endif %}"
+                    aria-expanded="false"
+                    aria-controls="tsDaycareSubnav"
+                    title="Open Daycare Menu">
                 <i class="bi bi-check2-square"></i>
                 <span>Daycare</span>
                 <span class="ts-rail-badge">17</span>
                 <i class="bi bi-caret-right-fill ts-rail-arrow"></i>
-            </a>
+            </button>
 
             <a href="{% url 'daycare_classrooms' %}?program=out-of-school" class="ts-rail-link">
                 <i class="bi bi-check-square"></i> <span>Out of School</span>
@@ -401,7 +480,7 @@
             <a href="{% url 'daycare_classrooms' %}?type=dayhome" class="ts-rail-link">
                 <i class="bi bi-house-door"></i> <span>Dayhomes</span>
             </a>
-            <a href="{% url 'daycare_attendance' %}" class="ts-rail-link {% if 'attendance' in request.resolver_match.url_name %}active{% endif %}">
+            <a href="{% url 'daycare_attendance' %}" class="ts-rail-link {% if request.resolver_match.url_name == 'daycare_attendance' or 'attendance_command' in request.resolver_match.url_name or 'reports_hub' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-bar-chart-line"></i> <span>Reports</span>
             </a>
             <a href="{% url 'daycare_settings' %}" class="ts-rail-link {% if 'settings' in request.resolver_match.url_name %}active{% endif %}">
@@ -410,10 +489,10 @@
 
             <div class="ts-rail-divider"></div>
 
-            <a href="{% url 'daycare_compliance' %}" class="ts-rail-link">
+            <a href="{% url 'daycare_compliance' %}" class="ts-rail-link {% if 'compliance' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-display"></i> <span>Agency</span>
             </a>
-            <a href="{% url 'daycare_invoices' %}" class="ts-rail-link {% if 'invoice' in request.resolver_match.url_name or 'billing' in request.resolver_match.url_name %}active{% endif %}">
+            <a href="{% url 'daycare_invoices' %}" class="ts-rail-link {% if 'invoice' in request.resolver_match.url_name or 'billing' in request.resolver_match.url_name or 'payment' in request.resolver_match.url_name or 'subsidies' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-currency-dollar"></i> <span>Finance</span>
             </a>
             <a href="{% url 'daycare_daily_reports' %}" class="ts-rail-link {% if 'daily_reports' in request.resolver_match.url_name %}active{% endif %}">
@@ -427,7 +506,6 @@
         <!-- Flying Birds Watermark SVG at bottom of cyan gradient -->
         <div class="ts-rail-footer">
             <svg class="ts-birds-svg" viewBox="0 0 200 120" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                <!-- Geese flying V-formation silhouettes -->
                 <path d="M45,75 Q55,62 68,75 Q80,62 92,75 Q80,69 68,73 Q55,69 45,75 Z" />
                 <path d="M95,45 Q106,32 118,45 Q129,32 140,45 Q129,39 118,43 Q106,39 95,45 Z" />
                 <path d="M135,22 Q144,12 153,22 Q162,12 171,22 Q162,17 153,20 Q144,17 135,22 Z" />
@@ -438,8 +516,15 @@
         </div>
     </div>
 
-    <!-- RAIL 2: Secondary Lavender Sub-Panel (Circled in Red in User Screenshot) -->
-    <div class="ts-subnav-panel">
+    <!-- RAIL 2: Secondary Lavender Sub-Panel (Appears when Daycare clicked, closes when not required) -->
+    <div class="ts-subnav-panel" id="tsDaycareSubnav" aria-hidden="true">
+        <div class="ts-subnav-top">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.72);">Daycare Menu</span>
+            <button type="button" class="ts-subnav-close" id="tsSubnavCloseBtn" aria-label="Close Daycare Menu" title="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
         <!-- Top Actions -->
         <a href="{% url 'daycare_classroom_new' %}" class="ts-sub-action">
             <i class="bi bi-plus-circle"></i> <span>New Room</span>
@@ -475,31 +560,24 @@
 
         <div class="ts-sub-divider"></div>
 
-        <!-- ROOMS SECTION (EXACT ITEMS CIRCLED IN RED IN USER SCREENSHOT) -->
+        <!-- ROOMS SECTION -->
         <div class="ts-room-section-header">Rooms</div>
 
-        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link active">
+        <a href="{% url 'daycare_classrooms' %}"
+           class="ts-room-link {% if request.resolver_match.url_name == 'daycare_classrooms' %}active{% endif %}">
             <span>All Daycare</span>
         </a>
 
-        <!-- Target Rooms from Video & Screenshot (Observers, Explorers, Thinkers, Creators) -->
         {% for room in nav_classrooms %}
-        <a href="{% url 'daycare_classroom_detail' room.id %}" class="ts-room-link">
+        <a href="{% url 'daycare_classroom_detail' room.id %}"
+           class="ts-room-link {% if request.resolver_match.url_name == 'daycare_classroom_detail' and request.resolver_match.kwargs.pk|stringformat:'s' == room.id|stringformat:'s' %}active{% endif %}">
             <span>{{ room.room_name }}</span>
         </a>
         {% empty %}
-        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
-            <span>Observers</span>
-        </a>
-        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
-            <span>Explorers</span>
-        </a>
-        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
-            <span>Thinkers</span>
-        </a>
-        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link">
-            <span>Creators</span>
-        </a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link"><span>Observers</span></a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link"><span>Explorers</span></a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link"><span>Thinkers</span></a>
+        <a href="{% url 'daycare_classrooms' %}" class="ts-room-link"><span>Creators</span></a>
         {% endfor %}
 
         <div class="ts-sub-divider"></div>
@@ -509,6 +587,79 @@
             <i class="bi bi-list-task"></i> <span>Full Room List</span>
         </a>
     </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggleBtn = document.getElementById('tsDaycareToggleBtn');
+        const subnavPanel = document.getElementById('tsDaycareSubnav');
+        const closeBtn = document.getElementById('tsSubnavCloseBtn');
+        if (!toggleBtn || !subnavPanel) return;
+
+        function openDaycareFlyout() {
+            subnavPanel.classList.add('is-open');
+            subnavPanel.setAttribute('aria-hidden', 'false');
+            toggleBtn.classList.add('flyout-active');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeDaycareFlyout() {
+            subnavPanel.classList.remove('is-open');
+            subnavPanel.setAttribute('aria-hidden', 'true');
+            toggleBtn.classList.remove('flyout-active');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        // Toggle on clicking Daycare in left menu
+        toggleBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (subnavPanel.classList.contains('is-open')) {
+                closeDaycareFlyout();
+            } else {
+                openDaycareFlyout();
+            }
+        });
+
+        // Close button inside flyout
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeDaycareFlyout();
+            });
+        }
+
+        // Close when clicking any link inside the flyout
+        subnavPanel.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                closeDaycareFlyout();
+            });
+        });
+
+        // Close when clicking anywhere outside the flyout or trigger button
+        document.addEventListener('click', function (e) {
+            if (!subnavPanel.classList.contains('is-open')) return;
+            if (!subnavPanel.contains(e.target) && !toggleBtn.contains(e.target)) {
+                closeDaycareFlyout();
+            }
+        });
+
+        // Close when pressing Escape
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && subnavPanel.classList.contains('is-open')) {
+                closeDaycareFlyout();
+            }
+        });
+
+        // Close flyout when mobile backdrop is clicked
+        const backdrop = document.getElementById('sidebarBackdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', function () {
+                closeDaycareFlyout();
+            });
+        }
+    });
+    </script>
     {% endif %}
 </aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
