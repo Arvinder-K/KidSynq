@@ -16,7 +16,10 @@ urlpatterns = [
     path('communication/', views_ui.CommunicationDashboardView.as_view(), name='daycare_communication'),
     path('consent-forms/', views_ui.ConsentFormsView.as_view(), name='daycare_consent_forms'),
 
-    # Children
+    # Families & Children (Family-First Workflow)
+    path('families/', views_ui.FamilyListView.as_view(), name='daycare_families'),
+    path('families/new/', views_ui.FamilyCreateView.as_view(), name='daycare_family_new'),
+    path('families/<uuid:pk>/', views_ui.FamilyDetailView.as_view(), name='daycare_family_detail'),
     path('children/', views_ui.ChildListView.as_view(), name='daycare_children'),
     path('children/new/', views_ui.ChildCreateView.as_view(), name='daycare_child_new'),
     path('children/<uuid:pk>/', views_ui.ChildDetailView.as_view(), name='daycare_child_detail'),

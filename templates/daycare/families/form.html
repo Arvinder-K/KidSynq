@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Family{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'daycare_families' %}" class="small text-muted text-decoration-none">
+        <i class="bi bi-arrow-left me-1"></i> Back to Families Directory
+    </a>
+    <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-primary rounded-pill px-3 py-1">Step 1 of 2: Create Family</span>
+                <span class="badge bg-light text-muted border rounded-pill px-3 py-1">Step 2: Add Child to Family</span>
+            </div>
+            <h2 class="h4 fw-bold text-slate-800 mb-1">New Family Registration</h2>
+            <p class="text-muted small mb-0">Register a household and primary guardian contact before adding children.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Family-First Requirement Callout -->
+<div class="mb-4 p-3 rounded-2 d-flex align-items-center gap-3"
+     style="max-width: 960px; background-color: #fefce8; border: 1px solid #a1a1aa; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12); color: #18181b;">
+    <i class="bi bi-exclamation-circle-fill fs-5 text-warning-emphasis flex-shrink-0"></i>
+    <div class="fw-medium" style="font-size: 14px;">
+        Each child is a member of a family, so to add a new child, you must first create a family, then add a child to that family.
+    </div>
+</div>
+
+<form method="post" id="createFamilyForm" class="card border-0 shadow-sm rounded-4 mb-5" style="max-width: 960px;">
+    {% csrf_token %}
+    <div class="card-body p-4 p-md-5">
+
+        <!-- 1. HOUSEHOLD DETAILS -->
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                <i class="bi bi-house-heart-fill fs-5"></i>
+            </div>
+            <h5 class="fw-bold text-slate-800 mb-0">Family Household Information</h5>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-8">
+                <label class="form-label small fw-semibold">Family Name <span class="text-danger">*</span></label>
+                <input type="text" name="family_name" id="familyNameInput" class="form-control"
+                       placeholder="e.g. Miller Family" required>
+                <div class="form-text small text-muted">Used to group siblings, billing statements, and emergency contacts.</div>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Family Status</label>
+                <select name="status" class="form-select">
+                    <option value="ACTIVE" selected>Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Residential Address</label>
+                <input type="text" name="address" class="form-control" placeholder="e.g. 742 Evergreen Terrace, Toronto, ON M4B 1B3">
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Household / Pickup Notes</label>
+                <textarea name="notes" class="form-control" rows="2" placeholder="Optional custody, pickup authorization, or billing notes..."></textarea>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- 2. PRIMARY GUARDIAN CONTACT -->
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                <i class="bi bi-people-fill fs-5"></i>
+            </div>
+            <h5 class="fw-bold text-slate-800 mb-0">Primary Parent &amp; Guardian Contact</h5>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Guardian First Name <span class="text-danger">*</span></label>
+                <input type="text" name="guardian_first_name" id="guardianFirstInput" class="form-control" placeholder="e.g. David" required>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Guardian Last Name <span class="text-danger">*</span></label>
+                <input type="text" name="guardian_last_name" id="guardianLastInput" class="form-control" placeholder="e.g. Miller" required>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Relationship</label>
+                <select name="guardian_relationship" class="form-select">
+                    <option value="Mother">Mother</option>
+                    <option value="Father">Father</option>
+                    <option value="Parent" selected>Parent / Guardian</option>
+                    <option value="Legal Guardian">Legal Guardian</option>
+                    <option value="Grandparent">Grandparent</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Primary Phone <span class="text-danger">*</span></label>
+                <input type="text" name="primary_phone" class="form-control" placeholder="e.g. (416) 555-0142" required>
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Secondary Phone</label>
+                <input type="text" name="secondary_phone" class="form-control" placeholder="Optional backup phone">
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold">Primary Email</label>
+                <input type="email" name="primary_email" class="form-control" placeholder="e.g. david.miller@example.com">
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
+            <a href="{% url 'daycare_families' %}" class="btn btn-light border px-4">Cancel</a>
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" name="submit_mode" value="save_only"
+                        class="btn btn-outline-secondary px-4 fw-semibold d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-check-lg"></i> Save Family Only
+                </button>
+                <button type="submit" name="submit_mode" value="save_and_add_child"
+                        class="btn btn-primary px-4 fw-semibold d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-person-plus-fill"></i> Save Family &amp; Add Child
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var familyNameInput = document.getElementById('familyNameInput');
+    var guardianLastInput = document.getElementById('guardianLastInput');
+    var manualFamilyEdit = false;
+
+    if (familyNameInput) {
+        familyNameInput.addEventListener('input', function() {
+            manualFamilyEdit = familyNameInput.value.trim().length > 0;
+        });
+    }
+    if (guardianLastInput && familyNameInput) {
+        guardianLastInput.addEventListener('input', function() {
+            if (!manualFamilyEdit) {
+                var last = guardianLastInput.value.trim();
+                familyNameInput.value = last ? (last + ' Family') : '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

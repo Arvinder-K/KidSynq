@@ -4,15 +4,36 @@
 
 {% block content %}
 <div class="mb-4">
-    <a href="{% url 'daycare_children' %}" class="small text-muted text-decoration-none">
-        <i class="bi bi-arrow-left me-1"></i> Back to Roster
+    <a href="{% url 'daycare_families' %}" class="small text-muted text-decoration-none">
+        <i class="bi bi-arrow-left me-1"></i> Back to Families Directory
     </a>
     <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
         <div>
-            <h2 class="h4 fw-bold text-slate-800 mb-1">New Child Admission & Enrollment</h2>
-            <p class="text-muted small mb-0">Enroll a student into the daycare center, assign room, register family contacts, attach initial invoice and collect payment.</p>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-light text-muted border rounded-pill px-3 py-1">Step 1: Family</span>
+                <span class="badge bg-primary rounded-pill px-3 py-1">Step 2 of 2: Add Child to Family</span>
+            </div>
+            <h2 class="h4 fw-bold text-slate-800 mb-1">New Child Admission &amp; Enrollment</h2>
+            <p class="text-muted small mb-0">Assign a child to an existing family household, configure classroom placement, and attach initial tuition billing.</p>
         </div>
+        <a href="{% url 'daycare_family_new' %}" class="btn btn-outline-primary btn-sm fw-semibold d-inline-flex align-items-center gap-1">
+            <i class="bi bi-house-add-fill"></i> Create New Family First
+        </a>
     </div>
+</div>
+
+<!-- Family-First Requirement Callout -->
+<div class="mb-4 p-3 rounded-2 d-flex align-items-center justify-content-between flex-wrap gap-3"
+     style="max-width: 960px; background-color: #fefce8; border: 1px solid #a1a1aa; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12); color: #18181b;">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-circle-fill fs-5 text-warning-emphasis flex-shrink-0"></i>
+        <span class="fw-medium" style="font-size: 14px;">
+            Each child is a member of a family, so to add a new child, you must first create a family, then add a child to that family.
+        </span>
+    </div>
+    <a href="{% url 'daycare_family_new' %}" class="btn btn-sm btn-dark fw-semibold px-3 flex-shrink-0">
+        <i class="bi bi-plus-lg me-1"></i> Create New Family
+    </a>
 </div>
 
 <form method="post" id="enrollChildForm" class="card border-0 shadow-sm rounded-4 mb-5" style="max-width: 960px;">
@@ -20,13 +41,84 @@
     <div class="card-body p-4 p-md-5">
 
         <!-- ============================================== -->
-        <!-- 1. CHILD INFORMATION -->
+        <!-- 1. SELECT FAMILY (REQUIRED FIRST STEP) -->
+        <!-- ============================================== -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-warning bg-opacity-25 text-warning-emphasis d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                    <i class="bi bi-house-heart-fill fs-5"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold text-slate-800 mb-0">Step 1: Select Family</h5>
+                    <div class="small text-muted">Choose an existing family household, or create one first.</div>
+                </div>
+            </div>
+            <a href="{% url 'daycare_family_new' %}" class="btn btn-sm btn-outline-primary fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i> New Family
+            </a>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-md-8">
+                <label class="form-label small fw-semibold">Family Household <span class="text-danger">*</span></label>
+                <select name="family_id" id="familySelect" class="form-select" required onchange="onFamilySelectChange()">
+                    <option value="">-- Select a Family --</option>
+                    {% for fam in families %}
+                    <option value="{{ fam.id }}"
+                            data-name="{{ fam.family_name }}"
+                            data-contact="{{ fam.primary_contact|default:'' }}"
+                            data-phone="{{ fam.primary_phone|default:'' }}"
+                            data-email="{{ fam.primary_email|default:'' }}"
+                            data-address="{{ fam.address|default:'' }}"
+                            {% if selected_family_id == fam.id|stringformat:'s' %}selected{% endif %}>
+                        {{ fam.family_name }}{% if fam.primary_contact %} ({{ fam.primary_contact }}){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if not families %}
+                <div class="form-text text-danger small fw-semibold mt-1">
+                    No families exist yet. <a href="{% url 'daycare_family_new' %}" class="fw-bold">Create a family first</a> before adding a child.
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-12 col-md-4 d-flex align-items-end">
+                <a href="{% url 'daycare_family_new' %}" class="btn btn-light border w-100 fw-semibold">
+                    <i class="bi bi-house-add me-1"></i> Create New Family
+                </a>
+            </div>
+        </div>
+
+        <div id="selectedFamilySummary" class="p-3 rounded-3 bg-light border mb-4" style="{% if not selected_family %}display: none;{% endif %}">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mb-1">Selected Household</span>
+                    <div class="fw-bold text-slate-900" id="summaryFamilyName">{{ selected_family.family_name|default:"" }}</div>
+                    <div class="small text-muted" id="summaryFamilyDetails">
+                        {% if selected_family %}
+                            Contact: {{ selected_family.primary_contact|default:"&mdash;" }}
+                            {% if selected_family.primary_phone %} &bull; {{ selected_family.primary_phone }}{% endif %}
+                            {% if selected_family.primary_email %} &bull; {{ selected_family.primary_email }}{% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% if selected_family %}
+                <a href="{% url 'daycare_family_detail' selected_family.id %}" class="small text-decoration-none fw-semibold">
+                    View Family Profile &rarr;
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- ============================================== -->
+        <!-- 2. CHILD INFORMATION -->
         <!-- ============================================== -->
         <div class="d-flex align-items-center gap-2 mb-3">
             <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
                 <i class="bi bi-person-fill fs-5"></i>
             </div>
-            <h5 class="fw-bold text-slate-800 mb-0">Child Information</h5>
+            <h5 class="fw-bold text-slate-800 mb-0">Step 2: Child Information</h5>
         </div>
 
         <div class="row g-3 mb-4">
@@ -95,13 +187,18 @@
         <hr class="my-4">
 
         <!-- ============================================== -->
-        <!-- 3. PARENT & GUARDIAN INFORMATION -->
+        <!-- 4. PARENT & GUARDIAN INFORMATION (OPTIONAL WHEN FAMILY SELECTED) -->
         <!-- ============================================== -->
-        <div class="d-flex align-items-center gap-2 mb-3">
-            <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
-                <i class="bi bi-people-fill fs-5"></i>
+        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                    <i class="bi bi-people-fill fs-5"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold text-slate-800 mb-0">Additional / Secondary Guardian Contact (Optional)</h5>
+                    <div class="small text-muted">Primary household contact comes from the selected family above. Add another guardian if needed.</div>
+                </div>
             </div>
-            <h5 class="fw-bold text-slate-800 mb-0">Parent & Guardian Information</h5>
         </div>
 
         <div class="row g-3 mb-4">
@@ -357,14 +454,54 @@
 </form>
 
 <script>
+function onFamilySelectChange() {
+    const select = document.getElementById('familySelect');
+    const summaryBox = document.getElementById('selectedFamilySummary');
+    const summaryName = document.getElementById('summaryFamilyName');
+    const summaryDetails = document.getElementById('summaryFamilyDetails');
+    if (!select) return;
+
+    const opt = select.options[select.selectedIndex];
+    if (opt && opt.value) {
+        const name = opt.getAttribute('data-name') || opt.textContent.trim();
+        const contact = opt.getAttribute('data-contact') || '';
+        const phone = opt.getAttribute('data-phone') || '';
+        const email = opt.getAttribute('data-email') || '';
+
+        if (summaryBox && summaryName && summaryDetails) {
+            summaryName.textContent = name;
+            const parts = [];
+            if (contact) parts.push('Contact: ' + contact);
+            if (phone) parts.push(phone);
+            if (email) parts.push(email);
+            summaryDetails.textContent = parts.length ? parts.join(' • ') : 'Household selected';
+            summaryBox.style.display = 'block';
+        }
+    } else if (summaryBox) {
+        summaryBox.style.display = 'none';
+    }
+    updatePayerNamePreview();
+}
+
 function updatePayerNamePreview() {
-    const gFirst = document.getElementById('guardianFirstName').value.trim();
-    const gLast = document.getElementById('guardianLastName').value.trim();
-    const cLast = document.getElementById('childLastName').value.trim();
+    const gFirstEl = document.getElementById('guardianFirstName');
+    const gLastEl = document.getElementById('guardianLastName');
+    const cLastEl = document.getElementById('childLastName');
+    const familySelect = document.getElementById('familySelect');
     const payerInput = document.getElementById('payerNameInput');
-    
+    if (!payerInput) return;
+
+    const gFirst = gFirstEl ? gFirstEl.value.trim() : '';
+    const gLast = gLastEl ? gLastEl.value.trim() : '';
+    const cLast = cLastEl ? cLastEl.value.trim() : '';
+
     if (gFirst || gLast) {
         payerInput.value = (gFirst + ' ' + gLast).trim();
+    } else if (familySelect && familySelect.value) {
+        const opt = familySelect.options[familySelect.selectedIndex];
+        const contact = opt ? opt.getAttribute('data-contact') : '';
+        const famName = opt ? opt.getAttribute('data-name') : '';
+        payerInput.value = contact || famName || '';
     } else if (cLast) {
         payerInput.value = cLast + ' Family';
     }

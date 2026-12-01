@@ -69,12 +69,21 @@ class ChildCreateView(StaffRequiredMixin, View):
 
     def get(self, request):
         daycare = get_user_daycare(request.user)
+        families = Family.objects.filter(daycare=daycare).order_by('family_name')
+        selected_family_id = request.GET.get('family_id', '').strip()
+        selected_family = None
+        if selected_family_id:
+            selected_family = families.filter(id=selected_family_id).first()
+
         classrooms = Classroom.objects.filter(
             daycare=daycare, deleted_at__isnull=True).order_by('room_name')
         programs = Program.objects.filter(daycare=daycare).order_by('name')
         fee_structures = FeeStructure.objects.filter(
             daycare=daycare, is_active=True).order_by('name')
         return render(request, self.template_name, {
+            'families': families,
+            'selected_family': selected_family,
+            'selected_family_id': str(selected_family.id) if selected_family else '',
             'classrooms': classrooms,
             'programs': programs,
             'fee_structures': fee_structures,
@@ -82,6 +91,7 @@ class ChildCreateView(StaffRequiredMixin, View):
 
     def post(self, request):
         daycare = get_user_daycare(request.user)
+        family_id = request.POST.get('family_id', '').strip()
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
         preferred_name = request.POST.get('preferred_name', '').strip()
@@ -97,11 +107,70 @@ class ChildCreateView(StaffRequiredMixin, View):
         doctor_phone = request.POST.get('doctor_phone', '').strip()
         hospital_name = request.POST.get('hospital_name', '').strip()
 
+        guardian_first_name = request.POST.get(
+            'guardian_first_name', '').strip()
+        guardian_last_name = request.POST.get('guardian_last_name', '').strip()
+        guardian_relation = request.POST.get(
+            'guardian_relationship', 'Parent').strip()
+        guardian_phone = request.POST.get('guardian_phone', '').strip()
+        guardian_email = request.POST.get('guardian_email', '').strip()
+        guardian_address = request.POST.get('guardian_address', '').strip()
+        new_family_name = request.POST.get('family_name', '').strip()
+
+        # Resolve or validate Family first (Each child is a member of a family)
+        family = None
+        if family_id:
+            family = Family.objects.filter(id=family_id, daycare=daycare).first()
+            if not family:
+                messages.error(request, "Selected family was not found. Please create or select a valid family first.")
+                return redirect('daycare_family_new')
+        elif not (new_family_name or guardian_first_name or guardian_last_name or guardian_email or guardian_phone):
+            messages.error(
+                request,
+                "Each child is a member of a family, so you must first create or select a family, then add a child to that family."
+            )
+            return redirect('daycare_family_new')
+
         if not first_name or not last_name:
             messages.error(request, "First name and last name are required.")
+            if family:
+                return redirect(f"{reverse('daycare_child_new')}?family_id={family.id}")
             return redirect('daycare_child_new')
 
-        # 1. Create Student
+        # 1. Resolve/Create Family Record First
+        if not family:
+            computed_family_name = new_family_name or f"{guardian_last_name or last_name} Family"
+            primary_contact_name = f"{guardian_first_name} {guardian_last_name}".strip()
+            family, _ = Family.objects.get_or_create(
+                daycare=daycare,
+                family_name=computed_family_name,
+                defaults={
+                    'primary_contact': primary_contact_name or computed_family_name,
+                    'primary_phone': guardian_phone,
+                    'primary_email': guardian_email,
+                    'address': guardian_address,
+                    'status': 'Active'
+                }
+            )
+            if guardian_first_name or guardian_phone or guardian_email:
+                g_obj, _ = Guardian.objects.get_or_create(
+                    daycare=daycare,
+                    first_name=guardian_first_name or first_name,
+                    last_name=guardian_last_name or last_name,
+                    defaults={
+                        'phone': guardian_phone,
+                        'email': guardian_email or None,
+                        'status': 'Active'
+                    }
+                )
+                FamilyGuardian.objects.get_or_create(
+                    family=family,
+                    guardian=g_obj,
+                    defaults={'relationship': guardian_relation,
+                              'is_primary': True, 'status': 'Active'}
+                )
+
+        # 2. Create Student & Link to Family
         student = Student.objects.create(
             daycare=daycare,
             first_name=first_name,
@@ -118,55 +187,15 @@ class ChildCreateView(StaffRequiredMixin, View):
             hospital_name=hospital_name,
             status='Active'
         )
+        FamilyChild.objects.get_or_create(family=family, student=student)
 
-        # 2. Classroom Enrollment
+        # 3. Classroom Enrollment
         if classroom_id:
             ClassroomStudent.objects.create(
                 student=student,
                 classroom_id=classroom_id,
                 status='Active',
                 start_date=enrollment_date
-            )
-
-        # 3. Parent / Guardian Info
-        guardian_first_name = request.POST.get(
-            'guardian_first_name', '').strip()
-        guardian_last_name = request.POST.get('guardian_last_name', '').strip()
-        guardian_relation = request.POST.get(
-            'guardian_relationship', 'Parent').strip()
-        guardian_phone = request.POST.get('guardian_phone', '').strip()
-        guardian_email = request.POST.get('guardian_email', '').strip()
-        guardian_address = request.POST.get('guardian_address', '').strip()
-
-        family_name = f"{guardian_last_name or last_name} Family"
-        family, _ = Family.objects.get_or_create(
-            daycare=daycare,
-            family_name=family_name,
-            defaults={
-                'primary_phone': guardian_phone,
-                'primary_email': guardian_email,
-                'address': guardian_address,
-                'status': 'Active'
-            }
-        )
-        FamilyChild.objects.get_or_create(family=family, student=student)
-
-        if guardian_first_name or guardian_phone or guardian_email:
-            g_obj, _ = Guardian.objects.get_or_create(
-                daycare=daycare,
-                first_name=guardian_first_name or first_name,
-                last_name=guardian_last_name or last_name,
-                defaults={
-                    'phone': guardian_phone,
-                    'email': guardian_email or None,
-                    'status': 'Active'
-                }
-            )
-            FamilyGuardian.objects.get_or_create(
-                family=family,
-                guardian=g_obj,
-                defaults={'relationship': guardian_relation,
-                          'is_primary': True, 'status': 'Active'}
             )
 
         # 4. Attach Initial Invoice & Payment Option
@@ -210,7 +239,10 @@ class ChildCreateView(StaffRequiredMixin, View):
                 timezone.now().date() + timezone.timedelta(days=14))
             pay_method = 'ETRANSFER'
             txn_ref = f"TXN-{uuid.uuid4().hex[:8].upper()}"
-            payer_name = f"{guardian_first_name} {guardian_last_name}".strip() or f"{family.family_name}"
+            payer_name = (
+                f"{guardian_first_name} {guardian_last_name}".strip()
+                or (family.primary_contact or family.family_name)
+            )
             pay_date = timezone.now().date()
 
             if payment_action == 'pay_now':
@@ -1225,3 +1257,124 @@ class WaitlistListView(StaffRequiredMixin, View):
         waitlist = WaitlistEntry.objects.filter(
             daycare=daycare).order_by('priority', '-created_at')
         return render(request, self.template_name, {'waitlist': waitlist})
+
+
+class FamilyListView(StaffRequiredMixin, View):
+    template_name = 'daycare/families/list.html'
+
+    def get(self, request):
+        daycare = get_user_daycare(request.user)
+        query = request.GET.get('q', '').strip()
+        status_filter = request.GET.get('status', 'active').strip()
+
+        families_qs = Family.objects.filter(daycare=daycare).prefetch_related(
+            'family_children__student', 'family_guardians__guardian'
+        ).order_by('family_name')
+
+        if query:
+            families_qs = families_qs.filter(
+                Q(family_name__icontains=query) |
+                Q(primary_contact__icontains=query) |
+                Q(primary_email__icontains=query) |
+                Q(primary_phone__icontains=query)
+            )
+        if status_filter and status_filter != 'all':
+            families_qs = families_qs.filter(status__iexact=status_filter)
+
+        return render(request, self.template_name, {
+            'families': families_qs,
+            'q': query,
+            'status': status_filter,
+        })
+
+
+class FamilyCreateView(StaffRequiredMixin, View):
+    template_name = 'daycare/families/form.html'
+
+    def get(self, request):
+        daycare = get_user_daycare(request.user)
+        return render(request, self.template_name, {
+            'daycare': daycare,
+            'next_action': request.GET.get('next', ''),
+        })
+
+    def post(self, request):
+        daycare = get_user_daycare(request.user)
+        family_name = request.POST.get('family_name', '').strip()
+        guardian_first = request.POST.get('guardian_first_name', '').strip()
+        guardian_last = request.POST.get('guardian_last_name', '').strip()
+        relationship = request.POST.get('guardian_relationship', 'Parent').strip()
+        primary_phone = request.POST.get('primary_phone', '').strip()
+        secondary_phone = request.POST.get('secondary_phone', '').strip()
+        primary_email = request.POST.get('primary_email', '').strip()
+        address = request.POST.get('address', '').strip()
+        notes = request.POST.get('notes', '').strip()
+        status = request.POST.get('status', 'Active').strip() or 'Active'
+        submit_mode = request.POST.get('submit_mode', 'save_and_add_child')
+
+        if not family_name and guardian_last:
+            family_name = f"{guardian_last} Family"
+
+        if not family_name:
+            messages.error(request, "Family Name (or Guardian Last Name) is required.")
+            return redirect('daycare_family_new')
+
+        primary_contact = f"{guardian_first} {guardian_last}".strip() or family_name
+
+        family = Family.objects.create(
+            daycare=daycare,
+            family_name=family_name,
+            primary_contact=primary_contact,
+            primary_phone=primary_phone,
+            secondary_phone=secondary_phone,
+            primary_email=primary_email,
+            address=address,
+            notes=notes,
+            status=status,
+        )
+
+        if guardian_first or guardian_last or primary_email or primary_phone:
+            g_obj = Guardian.objects.create(
+                daycare=daycare,
+                first_name=guardian_first or family_name.split()[0],
+                last_name=guardian_last or 'Family',
+                phone=primary_phone,
+                email=primary_email or None,
+                status='Active',
+            )
+            FamilyGuardian.objects.create(
+                family=family,
+                guardian=g_obj,
+                relationship=relationship,
+                is_primary=True,
+                status='Active',
+            )
+
+        if submit_mode == 'save_and_add_child':
+            messages.success(request, f"Family '{family.family_name}' created! Now add a child to this family.")
+            return redirect(f"{reverse('daycare_child_new')}?family_id={family.id}")
+
+        messages.success(request, f"Family '{family.family_name}' created successfully.")
+        return redirect('daycare_family_detail', pk=family.id)
+
+
+class FamilyDetailView(StaffRequiredMixin, View):
+    template_name = 'daycare/families/detail.html'
+
+    def get(self, request, pk):
+        daycare = get_user_daycare(request.user)
+        family = get_object_or_404(Family, pk=pk, daycare=daycare)
+        family_children = FamilyChild.objects.filter(
+            family=family, student__deleted_at__isnull=True
+        ).select_related('student').order_by('student__first_name')
+        family_guardians = FamilyGuardian.objects.filter(
+            family=family
+        ).select_related('guardian').order_by('-is_primary', 'created_at')
+        invoices = Invoice.objects.filter(family=family).order_by('-issue_date')[:10]
+
+        return render(request, self.template_name, {
+            'family': family,
+            'family_children': family_children,
+            'family_guardians': family_guardians,
+            'invoices': invoices,
+        })

@@ -20,7 +20,7 @@ def timesavr_nav(request):
         from django.utils import timezone
         from core.models import (
             Classroom, Student, Employee, LeaveRequest,
-            StaffAttendance, Invoice, Program, Branch
+            StaffAttendance, Invoice, Program, Branch, Family
         )
 
         today = timezone.now().date()
@@ -35,6 +35,11 @@ def timesavr_nav(request):
         branches = list(
             Branch.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('name')
         )
+
+        # Families & active counts
+        families_qs = Family.objects.filter(daycare=daycare).order_by('family_name')
+        nav_families_count = families_qs.count()
+        nav_families = list(families_qs[:12])
 
         # Students & Child status counts
         active_students_qs = Student.objects.filter(
@@ -93,6 +98,8 @@ def timesavr_nav(request):
             'nav_programs': programs,
             'nav_branches': branches,
             'nav_students': nav_students,
+            'nav_families': nav_families,
+            'nav_families_count': nav_families_count,
             'nav_active_count': active_count,
             'nav_waiting_count': waiting_count,
             'nav_unconfirmed_count': unconfirmed_count,
@@ -111,6 +118,8 @@ def timesavr_nav(request):
             'nav_programs': [],
             'nav_branches': [],
             'nav_students': [],
+            'nav_families': [],
+            'nav_families_count': 0,
             'nav_active_count': 23,
             'nav_waiting_count': 13,
             'nav_unconfirmed_count': 24,

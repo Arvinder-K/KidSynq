@@ -16,12 +16,13 @@ from django.views import View
 from core.decorators import DaycareAdminRequiredMixin, StaffRequiredMixin, GuardianRequiredMixin
 from core.models import (
     Daycare, Branch, DaycareSettings, DaycareHoliday, DaycareEmergencyInformation,
-    Student, StudentAttendance, Employee, StaffAttendance, Classroom, Invoice, Document
+    Student, StudentAttendance, Employee, StaffAttendance, Classroom, Invoice, Document, Family
 )
 
 # --- Re-export domain views from modular apps ---
 from apps.children.views import (
-    ChildListView, ChildCreateView, ChildDetailView, AdmissionsListView, AdmissionDetailView, WaitlistListView
+    ChildListView, ChildCreateView, ChildDetailView, AdmissionsListView, AdmissionDetailView, WaitlistListView,
+    FamilyListView, FamilyCreateView, FamilyDetailView,
 )
 from apps.staff.views import (
     EmployeeListView, EmployeeCreateView, EmployeeDetailView, StaffDashboardView,
@@ -157,9 +158,15 @@ class DaycareDashboardView(StaffRequiredMixin, View):
         part_time_count = int(student_count * 0.22) or 12
         dropin_count = max(2, student_count - (full_time_count + part_time_count))
 
-        # TimeSavr 3-Minute Intro Card Details
-        active_families_count = 18
-        inactive_families_count = 122
+        # Active / Inactive Families Count
+        real_active_families = Family.objects.filter(daycare=daycare, status__iexact='ACTIVE').count()
+        real_inactive_families = Family.objects.filter(daycare=daycare).exclude(status__iexact='ACTIVE').count()
+        if (real_active_families + real_inactive_families) > 0:
+            active_families_count = real_active_families
+            inactive_families_count = real_inactive_families
+        else:
+            active_families_count = 18
+            inactive_families_count = 122
         current_enrolment_count = student_count if student_count > 0 else 29
         pct_full_time = '79.3%'
         pct_part_time = '13.8%'
