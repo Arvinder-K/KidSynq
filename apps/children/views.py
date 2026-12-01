@@ -1479,6 +1479,10 @@ class FamilyDetailView(StaffRequiredMixin, View):
 
         account_number = str(family.id.int)[:8]
         addr_parts = self._parse_address(family.address)
+        programs = list(
+            Program.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('sort_order', 'name')
+        )
+        open_panel = request.GET.get('panel', '').strip().lower()
 
         return render(request, self.template_name, {
             'family': family,
@@ -1493,6 +1497,8 @@ class FamilyDetailView(StaffRequiredMixin, View):
             'account_number': account_number,
             'addr_parts': addr_parts,
             'active_tab': active_tab,
+            'programs': programs,
+            'open_panel': open_panel,
         })
 
     def post(self, request, pk):
@@ -1583,5 +1589,32 @@ class FamilyDetailView(StaffRequiredMixin, View):
                 family.delete()
                 messages.success(request, f"Family '{deleted_name}' deleted.")
                 return redirect('daycare_families')
+
+        elif action == 'add_child':
+            c_first = request.POST.get('first_name', '').strip()
+            c_last = request.POST.get('last_name', '').strip() or family.family_name.replace(' Family', '').strip()
+            c_gender = request.POST.get('gender', 'male').strip()
+            c_dob = request.POST.get('dob', '').strip() or None
+            c_program = request.POST.get('program', '').strip()
+
+            if not c_first:
+                messages.error(request, "Child's First Name is required.")
+                return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?panel=new_child")
+
+            notes_str = f"Program: {c_program}" if c_program else ''
+            student = Student.objects.create(
+                daycare=daycare,
+                first_name=c_first,
+                last_name=c_last,
+                dob=c_dob,
+                gender=c_gender,
+                joining_date=timezone.now().date(),
+                admission_date=timezone.now().date(),
+                administrative_notes=notes_str,
+                status='Active',
+            )
+            FamilyChild.objects.get_or_create(family=family, student=student)
+            messages.success(request, f"Added '{c_first} {c_last}' to {family.family_name}.")
+            active_tab = 'overview'
 
         return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab={active_tab}")

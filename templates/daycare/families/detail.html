@@ -157,12 +157,90 @@
         <a href="{% url 'daycare_families' %}" class="btn btn-sm btn-light border">
             <i class="bi bi-arrow-left me-1"></i> Families
         </a>
-        <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-primary fw-semibold">
+        <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" data-open-inline-new-child class="btn btn-sm btn-primary fw-semibold">
             <i class="bi bi-person-plus-fill me-1"></i> New Child
         </a>
     </div>
 </div>
 
+<!-- Inline "New Child" Panel (Opens when selecting New Child from FAMILY menu) -->
+<div id="familyInlineNewChildPanel" class="card border shadow-sm rounded-1 overflow-hidden mb-5 {% if open_panel != 'new_child' %}d-none{% endif %}">
+    <div class="d-flex justify-content-between align-items-center px-4 py-2 text-white" style="background: #6c628c;">
+        <h5 class="mb-0 fw-medium" style="font-size: 16px;">New Child</h5>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="text-white text-decoration-none opacity-75" title="Open Full Enrollment Form">
+                <i class="bi bi-box-arrow-up-right fs-6"></i>
+            </a>
+            <button type="button" id="closeInlineNewChildBtn" class="btn btn-link text-white p-0 text-decoration-none" aria-label="Close" title="Close">
+                <i class="bi bi-x-lg fs-6"></i>
+            </button>
+        </div>
+    </div>
+    <div class="card-body bg-white p-4 p-md-5">
+        <form method="post" id="inlineNewChildForm" style="max-width: 560px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_child">
+            <input type="hidden" name="tab" value="overview">
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                    <label class="fam-field-label">First Name</label>
+                    <input type="text" name="first_name" id="inlineChildFirstName" class="form-control fam-field-control"
+                           placeholder="e.g. Stephanie" required>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="fam-field-label">Last Name</label>
+                    <input type="text" name="last_name" id="inlineChildLastName" class="form-control fam-field-control"
+                           style="border: 1.5px solid #0f172a;"
+                           value="{{ family.family_name|cut:' Family' }}" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="fam-field-label d-block">Sex</label>
+                <div class="d-flex align-items-center gap-4 pt-1">
+                    <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
+                        <input type="radio" name="gender" value="male" class="form-check-input mt-0" checked> Boy
+                    </label>
+                    <label class="d-inline-flex align-items-center gap-2 small text-slate-700" style="cursor: pointer;">
+                        <input type="radio" name="gender" value="female" class="form-check-input mt-0"> Girl
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-3" style="max-width: 245px;">
+                <label class="fam-field-label">Birthdate</label>
+                <input type="date" name="dob" class="form-control fam-field-control">
+            </div>
+
+            <div class="mb-4" style="max-width: 245px;">
+                <label class="fam-field-label">Program</label>
+                <select name="program" class="form-select fam-field-control">
+                    {% for prog in programs %}
+                    <option value="{{ prog.name }}">{{ prog.name }}</option>
+                    {% empty %}
+                    <option value="Daycare">Daycare</option>
+                    <option value="Out of School">Out of School</option>
+                    <option value="Dayhomes">Dayhomes</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 pt-2">
+                <button type="submit" class="btn btn-sm text-white fw-bold text-uppercase px-3 d-inline-flex align-items-center gap-2"
+                        style="background: #6c628c; border: none; border-radius: 2px; font-size: 12px; padding: 8px 16px;">
+                    <i class="bi bi-floppy-fill"></i> SAVE
+                </button>
+                <button type="button" id="cancelInlineNewChildBtn" class="btn btn-sm text-white fw-bold text-uppercase px-3 d-inline-flex align-items-center gap-2"
+                        style="background: #7c729b; border: none; border-radius: 2px; font-size: 12px; padding: 8px 16px;">
+                    <i class="bi bi-x-lg"></i> CANCEL
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="familyNormalWorkspace" class="{% if open_panel == 'new_child' %}d-none{% endif %}">
 <!-- Horizontal Action & Status Bar (FAMILY | FINANCIALS | TOOLS | BALANCE | ACCOUNT # | STATUS) -->
 <div class="fam-action-bar border-bottom mb-3">
     <div class="d-flex align-items-center gap-3 flex-wrap">
@@ -179,7 +257,7 @@
                     </button>
                 </li>
                 <li>
-                    <a class="dropdown-item fw-semibold py-1.5" href="{% url 'daycare_child_new' %}?family_id={{ family.id }}">
+                    <a class="dropdown-item fw-semibold py-1.5" href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" data-open-inline-new-child>
                         New Child
                     </a>
                 </li>
@@ -289,7 +367,7 @@
         <i class="bi bi-info-circle-fill text-warning-emphasis"></i>
         <span>On the family profile, select <strong>New Child</strong> from the <strong>FAMILY</strong> menu above to add a child to <strong>{{ family.family_name }}</strong>.</span>
     </div>
-    <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" class="btn btn-sm btn-dark fw-semibold py-1 px-3">
+    <a href="{% url 'daycare_child_new' %}?family_id={{ family.id }}" data-open-inline-new-child class="btn btn-sm btn-dark fw-semibold py-1 px-3">
         <i class="bi bi-person-plus-fill me-1"></i> New Child
     </a>
 </div>
@@ -746,6 +824,7 @@
 
     </div>
 </div>
+</div><!-- /#familyNormalWorkspace -->
 
 <!-- Rename Family Modal -->
 <div class="modal fade" id="ksRenameFamilyModal" tabindex="-1" aria-hidden="true">
@@ -842,6 +921,32 @@ document.addEventListener('DOMContentLoaded', function() {
             activateTab(el.getAttribute('data-switch-tab'));
         });
     });
+
+    var normalWorkspace = document.getElementById('familyNormalWorkspace');
+    var inlineNewChildPanel = document.getElementById('familyInlineNewChildPanel');
+    var inlineFirstInput = document.getElementById('inlineChildFirstName');
+    var closeInlineBtn = document.getElementById('closeInlineNewChildBtn');
+    var cancelInlineBtn = document.getElementById('cancelInlineNewChildBtn');
+
+    function openInlineNewChild() {
+        if (normalWorkspace) normalWorkspace.classList.add('d-none');
+        if (inlineNewChildPanel) inlineNewChildPanel.classList.remove('d-none');
+        if (inlineFirstInput) inlineFirstInput.focus();
+    }
+
+    function closeInlineNewChild() {
+        if (inlineNewChildPanel) inlineNewChildPanel.classList.add('d-none');
+        if (normalWorkspace) normalWorkspace.classList.remove('d-none');
+    }
+
+    document.querySelectorAll('[data-open-inline-new-child]').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            e.preventDefault();
+            openInlineNewChild();
+        });
+    });
+    if (closeInlineBtn) closeInlineBtn.addEventListener('click', closeInlineNewChild);
+    if (cancelInlineBtn) cancelInlineBtn.addEventListener('click', closeInlineNewChild);
 });
 </script>
 {% endblock %}
