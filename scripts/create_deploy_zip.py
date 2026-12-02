@@ -10,6 +10,14 @@ INCLUDE_FILES = [
     'reset_fresh_database.py', 'reset_fresh_database', 'seed_all_data.py', 'seed_all_data'
 ]
 
+# Touch tmp/restart.txt so Phusion Passenger reloads Python modules after zip extraction
+restart_txt_path = os.path.join(BASE_DIR, 'tmp', 'restart.txt')
+os.makedirs(os.path.dirname(restart_txt_path), exist_ok=True)
+from datetime import datetime, timezone
+with open(restart_txt_path, 'w', encoding='utf-8') as rf:
+    rf.write(f"restarted {datetime.now(timezone.utc).isoformat()}\n")
+INCLUDE_FILES.append(os.path.join('tmp', 'restart.txt'))
+
 print(f"Creating {ZIP_NAME} from {BASE_DIR}...")
 
 with zipfile.ZipFile(ZIP_NAME, 'w', zipfile.ZIP_DEFLATED) as zipf:
