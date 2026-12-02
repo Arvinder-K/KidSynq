@@ -23,8 +23,83 @@ class ClassroomListView(StaffRequiredMixin, View):
 
     def get(self, request):
         daycare = get_user_daycare(request.user)
-        classrooms = Classroom.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('room_name')
-        return render(request, self.template_name, {'classrooms': classrooms})
+        room_type = request.GET.get('type', '').strip().lower()
+        today = timezone.now().date()
+
+        qs = Classroom.objects.filter(
+            daycare=daycare, deleted_at__isnull=True
+        ).select_related('program').order_by('room_name')
+
+        list_title = 'Daycare Room List'
+        card_heading = 'Daycare Rooms'
+        if room_type == 'dayhome':
+            qs = qs.filter(program__name__icontains='dayhome')
+            list_title = 'Dayhome Room List'
+            card_heading = 'Dayhome Rooms'
+        elif room_type in ('out_of_school', 'osc'):
+            qs = qs.filter(program__name__icontains='out of school')
+            list_title = 'Out of School Room List'
+            card_heading = 'Out of School Rooms'
+        elif room_type == 'all':
+            list_title = 'All Rooms List'
+            card_heading = 'All Rooms'
+
+        classrooms = list(qs)
+        room_ids = [r.id for r in classrooms]
+
+        enrolment_map = {}
+        for ce in ClassroomStudent.objects.filter(
+            classroom_id__in=room_ids, status='Active', student__deleted_at__isnull=True
+        ):
+            enrolment_map[ce.classroom_id] = enrolment_map.get(ce.classroom_id, 0) + 1
+
+        signed_in_map = {}
+        for att in StudentAttendance.objects.filter(
+            daycare=daycare, attendance_date=today, classroom_id__in=room_ids,
+            attendance_status__in=['present', 'checked_in', 'PRESENT', 'CHECKED_IN', 'IN']
+        ):
+            signed_in_map[att.classroom_id] = signed_in_map.get(att.classroom_id, 0) + 1
+
+        room_rows = []
+        for idx, room in enumerate(classrooms, start=1):
+            room_rows.append({
+                'index': idx,
+                'room': room,
+                'is_active': (room.status or 'Active').lower() == 'active',
+                'enrolment_count': enrolment_map.get(room.id, 0),
+                'signed_in_count': signed_in_map.get(room.id, 0),
+            })
+
+        programs = Program.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('sort_order', 'name')
+        return render(request, self.template_name, {
+            'classrooms': classrooms,
+            'room_rows': room_rows,
+            'programs': programs,
+            'room_type': room_type or 'daycare',
+            'list_title': list_title,
+            'card_heading': card_heading,
+        })
+
+    def post(self, request):
+        daycare = get_user_daycare(request.user)
+        action = request.POST.get('action', '').strip()
+        room_id = request.POST.get('room_id', '').strip()
+        room = get_object_or_404(Classroom, pk=room_id, daycare=daycare, deleted_at__isnull=True)
+
+        if action == 'toggle_active':
+            is_active = (room.status or 'Active').lower() == 'active'
+            room.status = 'Inactive' if is_active else 'Active'
+            room.save(update_fields=['status', 'updated_at'])
+            messages.success(request, f"Room '{room.room_name}' marked {room.status}.")
+        elif action == 'delete_room':
+            room.deleted_at = timezone.now()
+            room.save(update_fields=['deleted_at', 'updated_at'])
+            messages.success(request, f"Room '{room.room_name}' removed.")
+
+        room_type = request.GET.get('type', '').strip()
+        if room_type:
+            return redirect(f"{request.path}?type={room_type}")
+        return redirect('daycare_classrooms')
 
 class ClassroomCreateEditView(StaffRequiredMixin, View):
     template_name = 'classrooms/form.html'

@@ -104,7 +104,7 @@
         <form method="post" action="{% if classroom %}{% url 'daycare_classroom_edit' classroom.id %}{% else %}{% url 'daycare_classroom_new' %}{% endif %}">
             {% csrf_token %}
             {% if inline_mode %}
-            <input type="hidden" name="next" value="{% url 'daycare_dashboard' %}">
+            <input type="hidden" name="next" value="{% url 'daycare_classrooms' %}">
             {% endif %}
 
             <!-- Active Toggle -->
