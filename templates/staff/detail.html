@@ -136,6 +136,10 @@
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" id="ksTopSaveChangesBtn" class="btn btn-sm btn-link text-decoration-none fw-semibold d-inline-flex align-items-center gap-1" style="color: #5b9bd5;">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Save Changes</span>
+        </button>
         <a href="{% url 'daycare_employees' %}" class="btn btn-sm btn-light border">
             <i class="bi bi-arrow-left me-1"></i> Staff Roster
         </a>
@@ -156,11 +160,12 @@
 
 <!-- Main Sky-Teal Header Card -->
 <div class="card border shadow-sm rounded-1 overflow-hidden mb-5">
-    <!-- Top Tabs Strip (Profile | Time | Notes | Reports | ACTIVE) -->
+    <!-- Top Tabs Strip (Profile | Time | Workload | Notes | Reports | ACTIVE) -->
     <div class="staff-tabs-bar" id="staffMainTabs">
         <div class="d-flex align-items-end gap-1 flex-wrap">
             <button type="button" class="staff-tab-btn {% if active_tab == 'profile' %}active{% endif %}" data-staff-tab="profile">Profile</button>
             <button type="button" class="staff-tab-btn {% if active_tab == 'time' %}active{% endif %}" data-staff-tab="time">Time</button>
+            <button type="button" class="staff-tab-btn {% if active_tab == 'workload' %}active{% endif %}" data-staff-tab="workload">Workload</button>
             <button type="button" class="staff-tab-btn {% if active_tab == 'notes' %}active{% endif %}" data-staff-tab="notes">Notes</button>
             <button type="button" class="staff-tab-btn {% if active_tab == 'reports' %}active{% endif %}" data-staff-tab="reports">Reports</button>
         </div>
@@ -475,39 +480,265 @@
         </div>
 
         <!-- ============================================================== -->
-        <!-- TOP TAB 2: TIME (SCHEDULES & ATTENDANCE)                       -->
+        <!-- TOP TAB 2: TIME (TIME SHEET + 6 PILL SUBTABS)                  -->
         <!-- ============================================================== -->
         <div class="staff-tab-pane {% if active_tab != 'time' %}d-none{% endif %}" id="staff-pane-time">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <h6 class="staff-sec-heading mb-0">Shifts &amp; Time Clock Records</h6>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'daycare_scheduling' %}" class="btn btn-sm btn-outline-primary">Shift Scheduling</a>
-                    <a href="{% url 'daycare_staff_attendance' %}" class="btn btn-sm btn-outline-secondary">Time Clock</a>
-                    <a href="{% url 'daycare_timesheets' %}" class="btn btn-sm btn-outline-dark">Timesheets</a>
+            <!-- 6 Pill Sub-Tabs Strip -->
+            <div class="staff-pill-strip" id="staffTimeSubtabs">
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'timesheet' %}active{% endif %}" data-time-subtab="timesheet">Time Sheet</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'timeoff_requests' %}active{% endif %}" data-time-subtab="timeoff_requests">Time Off Requests</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'timeoff_options' %}active{% endif %}" data-time-subtab="timeoff_options">Time Off Options</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'time_bank' %}active{% endif %}" data-time-subtab="time_bank">Time Bank</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'schedule' %}active{% endif %}" data-time-subtab="schedule">Schedule</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'overtime' %}active{% endif %}" data-time-subtab="overtime">Overtime</button>
+            </div>
+
+            <!-- TIME SUBTAB 1: TIME SHEET (Matches Screenshot Layout) -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'timesheet' %}d-none{% endif %}" id="staff-timesubpane-timesheet">
+                <div class="row g-4 border-top pt-3" style="border-color: #67b0d6 !important;">
+                    <!-- Left: Activity / In / Out / Total Form -->
+                    <div class="col-12 col-lg-9">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-medium text-slate-800" style="font-size: 13.5px;">{{ selected_date|date:"l, F j, Y" }}</span>
+                                <input type="date" id="tsDatePickerInput" class="form-control form-control-sm"
+                                       style="width: 145px; font-size: 12px;" value="{{ selected_date|date:'Y-m-d' }}"
+                                       onchange="window.location.href='?tab=time&timesubtab=timesheet&date='+this.value;">
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-dark text-decoration-none dropdown-toggle fw-medium" type="button" data-bs-toggle="dropdown" style="font-size: 13px;">
+                                    Options
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                                    <li><a class="dropdown-item" href="{% url 'daycare_timesheets' %}"><i class="bi bi-clipboard-check me-2"></i>All Staff Timesheets</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'daycare_staff_attendance' %}"><i class="bi bi-clock-history me-2"></i>Staff Time Clock</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" id="staffTimeSheetForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_timesheet_entry">
+                            <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
+
+                            <div class="table-responsive border rounded">
+                                <table class="table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th style="min-width: 240px;">Activity</th>
+                                            <th class="text-center" style="width: 120px;">In</th>
+                                            <th class="text-center" style="width: 120px;">Out</th>
+                                            <th class="text-center" style="width: 90px;">Total</th>
+                                            <th style="width: 75px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for entry in timesheet_entries %}
+                                        <tr>
+                                            <td class="fw-medium">{{ entry.activity_label }}</td>
+                                            <td class="text-center small">{{ entry.in_str|default:"&mdash;" }}</td>
+                                            <td class="text-center small">{{ entry.out_str|default:"&mdash;" }}</td>
+                                            <td class="text-center fw-semibold">{{ entry.hours }}</td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="submit" formaction="{% url 'daycare_employee_detail' pk=employee.id %}"
+                                                        name="action" value="delete_timesheet_entry"
+                                                        onclick="document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
+                                                        class="btn btn-link text-muted p-0 border-0" title="Remove Entry">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+
+                                        <!-- Editable Quick Entry Row -->
+                                        <tr>
+                                            <td>
+                                                <select name="activity" id="tsActivitySelect" class="form-select form-select-sm staff-field-control">
+                                                    <option value="">-- Select Activity --</option>
+                                                    {% for room in classrooms %}
+                                                    <option value="classroom:{{ room.id }}">{{ room.room_name }}</option>
+                                                    {% endfor %}
+                                                    <option value="admin:Book Keeping">Book Keeping</option>
+                                                    <option value="admin:Prep & Planning">Prep &amp; Planning</option>
+                                                    <option value="admin:Staff Meeting">Staff Meeting</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input type="time" name="check_in" id="tsCheckInInput" class="form-control form-control-sm text-center staff-field-control" value="07:30">
+                                            </td>
+                                            <td>
+                                                <input type="time" name="check_out" id="tsCheckOutInput" class="form-control form-control-sm text-center staff-field-control">
+                                            </td>
+                                            <td class="text-center">
+                                                <span id="tsLiveRowTotal" class="fw-semibold text-slate-800">0.00</span>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="button" id="tsToggleNoteBtn" class="btn btn-link text-info p-0 me-2" title="Add Note">
+                                                    <i class="bi bi-chat"></i>
+                                                </button>
+                                                <button type="submit" class="btn btn-sm text-white fw-semibold px-2 py-0.5" style="background: #67b0d6; font-size: 11px;">
+                                                    Save
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr id="tsNoteInputRow" class="d-none">
+                                            <td colspan="5">
+                                                <input type="text" name="entry_notes" class="form-control form-control-sm staff-field-control" placeholder="Optional time sheet entry notes...">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" class="text-end fw-semibold small text-muted">Daily Total Hours:</td>
+                                            <td class="text-center fw-bold text-slate-900">{{ total_hours_day|default:"0.00" }}</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <input type="hidden" name="attendance_id" id="deleteAttIdInput" value="">
+                        </form>
+
+                        <div class="mt-3">
+                            <button type="button" data-time-subtab="timeoff_requests" class="btn btn-link p-0 text-decoration-none d-inline-flex align-items-center gap-2" style="color: #5b9bd5; font-size: 13px;">
+                                <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 18px; height: 18px; background: #8fbcd4; font-size: 12px;">+</span>
+                                <span>Insert Time Off</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Childcare & Administrative Quick Activity Picker -->
+                    <div class="col-12 col-lg-3 border-start">
+                        <div class="mb-4">
+                            <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Childcare</h6>
+                            <div class="list-group list-group-flush">
+                                {% for room in classrooms %}
+                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick"
+                                        data-activity-val="classroom:{{ room.id }}">
+                                    {{ room.room_name }}
+                                </button>
+                                {% empty %}
+                                <div class="small text-muted px-2">No rooms created</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Administrative</h6>
+                            <div class="list-group list-group-flush">
+                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick" data-activity-val="admin:Book Keeping">Book Keeping</button>
+                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick" data-activity-val="admin:Prep & Planning">Prep &amp; Planning</button>
+                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick" data-activity-val="admin:Staff Meeting">Staff Meeting</button>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'daycare_classrooms' %}" class="text-decoration-none d-inline-flex align-items-center gap-2" style="color: #5b9bd5; font-size: 12.5px;">
+                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 18px; height: 18px; background: #8fbcd4; font-size: 12px;">+</span>
+                            <span>Add or Remove Activity</span>
+                        </a>
+                    </div>
                 </div>
+            </div>
+
+            <!-- TIME SUBTAB 2: TIME OFF REQUESTS -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'timeoff_requests' %}d-none{% endif %}" id="staff-timesubpane-timeoff_requests">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="staff-sec-heading mb-0">Time Off Requests</h6>
+                    <a href="{% url 'daycare_leave' %}" class="btn btn-sm btn-outline-primary">Manage Center Leave Requests</a>
+                </div>
+                <div class="table-responsive border rounded">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr><th>Leave Type</th><th>Start</th><th>End</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for lr in leave_requests %}
+                            <tr>
+                                <td class="fw-medium">{{ lr.leave_type.name|default:"Leave" }}</td>
+                                <td>{{ lr.start_date|date:"M d, Y" }}</td>
+                                <td>{{ lr.end_date|date:"M d, Y" }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ lr.status|title }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No time off requests recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TIME SUBTAB 3: TIME OFF OPTIONS -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'timeoff_options' %}d-none{% endif %}" id="staff-timesubpane-timeoff_options">
+                <h6 class="staff-sec-heading mb-3">Time Off Options &amp; Policies</h6>
+                <p class="small text-muted">Configure paid time off, sick leave, and vacation allowances in the Leave Management Center.</p>
+                <a href="{% url 'daycare_leave' %}" class="btn btn-sm btn-outline-primary">Configure Leave Policies &rarr;</a>
+            </div>
+
+            <!-- TIME SUBTAB 4: TIME BANK -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'time_bank' %}d-none{% endif %}" id="staff-timesubpane-time_bank">
+                <h6 class="staff-sec-heading mb-3">Time Bank &amp; Logged Hours</h6>
+                <p class="small text-muted mb-3">Total logged attendance entries: <strong>{{ attendance|length }}</strong></p>
+                <a href="{% url 'daycare_timesheets' %}" class="btn btn-sm btn-outline-primary">Open Staff Timesheets &rarr;</a>
+            </div>
+
+            <!-- TIME SUBTAB 5: SCHEDULE -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'schedule' %}d-none{% endif %}" id="staff-timesubpane-schedule">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="staff-sec-heading mb-0">Assigned Shifts</h6>
+                    <a href="{% url 'daycare_scheduling' %}" class="btn btn-sm btn-outline-primary">Manage Shifts &rarr;</a>
+                </div>
+                <div class="table-responsive border rounded">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr><th>Date</th><th>Shift Hours</th><th>Classroom</th><th class="text-end">Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in schedules %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.date|date:"M d, Y" }}</td>
+                                <td>{{ s.shift_start|time:"H:i"|default:s.shift_start }} &ndash; {{ s.shift_end|time:"H:i"|default:s.shift_end }}</td>
+                                <td>{{ s.classroom.room_name|default:"All Rooms" }}</td>
+                                <td class="text-end"><span class="badge bg-success-subtle text-success">{{ s.status|default:"Scheduled"|title }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No upcoming shifts scheduled.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TIME SUBTAB 6: OVERTIME -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'overtime' %}d-none{% endif %}" id="staff-timesubpane-overtime">
+                <h6 class="staff-sec-heading mb-3">Overtime Summary</h6>
+                <p class="small text-muted mb-3">Track and approve overtime hours across weekly schedules.</p>
+                <a href="{% url 'daycare_overtime' %}" class="btn btn-sm btn-outline-primary">Open Overtime Center &rarr;</a>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TOP TAB: WORKLOAD                                              -->
+        <!-- ============================================================== -->
+        <div class="staff-tab-pane {% if active_tab != 'workload' %}d-none{% endif %}" id="staff-pane-workload">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h6 class="staff-sec-heading mb-0">Classroom Workload &amp; Assignments</h6>
+                <a href="{% url 'daycare_ratio_monitoring' %}" class="btn btn-sm btn-outline-info">Live Ratio Monitor &rarr;</a>
             </div>
             <div class="table-responsive border rounded">
                 <table class="table table-hover align-middle mb-0 small">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-3">Date</th>
-                            <th>Shift Hours</th>
-                            <th>Classroom</th>
-                            <th class="text-end pe-3">Status</th>
-                        </tr>
+                    <thead>
+                        <tr><th>Room Name</th><th>Role Type</th><th>Active Enrolment</th><th>Capacity</th></tr>
                     </thead>
                     <tbody>
-                        {% for s in schedules %}
+                        {% for wr in workload_rooms %}
                         <tr>
-                            <td class="ps-3 fw-semibold">{{ s.date|date:"M d, Y" }}</td>
-                            <td>{{ s.shift_start|time:"H:i"|default:s.shift_start }} &ndash; {{ s.shift_end|time:"H:i"|default:s.shift_end }}</td>
-                            <td>{{ s.classroom.room_name|default:"All Rooms" }}</td>
-                            <td class="text-end pe-3"><span class="badge bg-success-subtle text-success">{{ s.status|default:"Scheduled"|title }}</span></td>
+                            <td class="fw-medium"><a href="{% url 'daycare_classroom_detail' wr.classroom.id %}" class="text-decoration-none">{{ wr.classroom.room_name }}</a></td>
+                            <td>{{ wr.assignment.assignment_type|default:"Primary" }}</td>
+                            <td>{{ wr.enrolled }}</td>
+                            <td>{{ wr.classroom.capacity|default:0 }}</td>
                         </tr>
                         {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-center py-4 text-muted">No upcoming shifts scheduled.</td>
-                        </tr>
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No classroom workload assigned yet.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -802,6 +1033,87 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     });
+
+    // Time tab 6-pill sub-tabs
+    var timeSubButtons = document.querySelectorAll('.staff-pill-btn[data-time-subtab]');
+    var timeSubPanes = document.querySelectorAll('.staff-time-subpane');
+    function activateTimeSubtab(key) {
+        timeSubButtons.forEach(function(b) {
+            b.classList.toggle('active', b.getAttribute('data-time-subtab') === key);
+        });
+        timeSubPanes.forEach(function(p) {
+            if (p.id === 'staff-timesubpane-' + key) {
+                p.classList.remove('d-none');
+            } else {
+                p.classList.add('d-none');
+            }
+        });
+    }
+    document.querySelectorAll('[data-time-subtab]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            activateTimeSubtab(btn.getAttribute('data-time-subtab'));
+        });
+    });
+
+    // Right-side Childcare / Administrative activity picker
+    var actSelect = document.getElementById('tsActivitySelect');
+    document.querySelectorAll('.ts-activity-pick').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.ts-activity-pick').forEach(function(x) {
+                x.style.background = '';
+                x.style.color = '';
+            });
+            btn.style.background = '#67b0d6';
+            btn.style.color = '#ffffff';
+            if (actSelect) {
+                actSelect.value = btn.getAttribute('data-activity-val') || '';
+            }
+        });
+    });
+
+    // Live In / Out hours calculation
+    var inInput = document.getElementById('tsCheckInInput');
+    var outInput = document.getElementById('tsCheckOutInput');
+    var liveTotal = document.getElementById('tsLiveRowTotal');
+    function recalcHours() {
+        if (!inInput || !outInput || !liveTotal) return;
+        if (!inInput.value || !outInput.value) {
+            liveTotal.textContent = '0.00';
+            return;
+        }
+        var p1 = inInput.value.split(':');
+        var p2 = outInput.value.split(':');
+        var m1 = parseInt(p1[0], 10) * 60 + parseInt(p1[1], 10);
+        var m2 = parseInt(p2[0], 10) * 60 + parseInt(p2[1], 10);
+        var diff = Math.max(0, (m2 - m1) / 60.0);
+        liveTotal.textContent = diff.toFixed(2);
+    }
+    if (inInput) inInput.addEventListener('change', recalcHours);
+    if (outInput) outInput.addEventListener('change', recalcHours);
+
+    var noteBtn = document.getElementById('tsToggleNoteBtn');
+    var noteRow = document.getElementById('tsNoteInputRow');
+    if (noteBtn && noteRow) {
+        noteBtn.addEventListener('click', function() {
+            noteRow.classList.toggle('d-none');
+        });
+    }
+
+    var topSaveBtn = document.getElementById('ksTopSaveChangesBtn');
+    if (topSaveBtn) {
+        topSaveBtn.addEventListener('click', function() {
+            var activeTopPane = document.querySelector('.staff-tab-pane:not(.d-none)');
+            if (!activeTopPane) return;
+            var visibleSub = activeTopPane.querySelector('.staff-subpane:not(.d-none) form, .staff-time-subpane:not(.d-none) form, form');
+            if (visibleSub) {
+                if (typeof visibleSub.requestSubmit === 'function') {
+                    visibleSub.requestSubmit();
+                } else {
+                    visibleSub.submit();
+                }
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

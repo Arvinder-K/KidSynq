@@ -13,7 +13,7 @@ from core.utils.photo_helper import save_profile_photo
 from core.models import (
     Daycare, Employee, EmployeeType, ECECredential,
     StaffSchedule, StaffAttendance, LeaveRequest, Classroom,
-    CredentialType, User, ClassroomTeacherAssignment
+    ClassroomStudent, CredentialType, User, ClassroomTeacherAssignment
 )
 
 def get_user_daycare(user):
@@ -134,7 +134,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
 
         all_employees = Employee.objects.filter(daycare=daycare).order_by('first_name', 'last_name')
         active_tab = request.GET.get('tab', 'profile').strip().lower()
-        if active_tab not in ('profile', 'time', 'notes', 'reports'):
+        if active_tab not in ('profile', 'time', 'workload', 'notes', 'reports'):
             active_tab = 'profile'
         active_subtab = request.GET.get('subtab', 'personal').strip().lower()
         valid_subtabs = (
@@ -143,6 +143,52 @@ class EmployeeDetailView(StaffRequiredMixin, View):
         )
         if active_subtab not in valid_subtabs:
             active_subtab = 'personal'
+
+        active_timesubtab = request.GET.get('timesubtab', 'timesheet').strip().lower()
+        valid_timesubtabs = (
+            'timesheet', 'timeoff_requests', 'timeoff_options',
+            'time_bank', 'schedule', 'overtime'
+        )
+        if active_timesubtab not in valid_timesubtabs:
+            active_timesubtab = 'timesheet'
+
+        date_str = request.GET.get('date', '').strip()
+        try:
+            selected_date = datetime.strptime(date_str, '%Y-%m-%d').date() if date_str else today
+        except ValueError:
+            selected_date = today
+
+        timesheet_rows = list(
+            StaffAttendance.objects.filter(employee=emp, date=selected_date)
+            .select_related('classroom')
+            .order_by('check_in_time', 'created_at')
+        )
+        timesheet_entries = []
+        total_hours_day = 0.0
+        for row in timesheet_rows:
+            activity_label = row.classroom.room_name if row.classroom else ''
+            if not activity_label and row.notes and row.notes.startswith('Activity:'):
+                activity_label = row.notes.split(':', 1)[1].strip()
+            dur = float(row.total_duration_hours or 0.0)
+            total_hours_day += dur
+            timesheet_entries.append({
+                'obj': row,
+                'activity_label': activity_label or 'General Shift',
+                'in_str': row.check_in_time.strftime('%I:%M %p').lstrip('0') if row.check_in_time else '',
+                'out_str': row.check_out_time.strftime('%I:%M %p').lstrip('0') if row.check_out_time else '',
+                'hours': f"{dur:.2f}",
+            })
+
+        leave_requests = list(
+            LeaveRequest.objects.filter(employee=emp).select_related('leave_type').order_by('-start_date')[:10]
+        )
+        workload_rooms = []
+        for a in assignments:
+            if a.classroom:
+                cnt = ClassroomStudent.objects.filter(
+                    classroom=a.classroom, status='Active', student__deleted_at__isnull=True
+                ).count()
+                workload_rooms.append({'assignment': a, 'classroom': a.classroom, 'enrolled': cnt})
 
         return render(request, self.template_name, {
             'employee': emp,
@@ -160,6 +206,12 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             'today': today,
             'active_tab': active_tab,
             'active_subtab': active_subtab,
+            'active_timesubtab': active_timesubtab,
+            'selected_date': selected_date,
+            'timesheet_entries': timesheet_entries,
+            'total_hours_day': f"{total_hours_day:.2f}",
+            'leave_requests': leave_requests,
+            'workload_rooms': workload_rooms,
         })
 
     def post(self, request, pk):
@@ -354,6 +406,72 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             emp.user.is_active = True
             emp.user.save()
             messages.success(request, f"Password for {emp.first_name} {emp.last_name} reset to '{new_password}'.")
+
+        elif action == 'save_timesheet_entry':
+            date_val = request.POST.get('timesheet_date', '').strip()
+            try:
+                ts_date = datetime.strptime(date_val, '%Y-%m-%d').date() if date_val else timezone.now().date()
+            except ValueError:
+                ts_date = timezone.now().date()
+
+            activity_val = request.POST.get('activity', '').strip()
+            in_str = request.POST.get('check_in', '').strip()
+            out_str = request.POST.get('check_out', '').strip()
+            entry_notes = request.POST.get('entry_notes', '').strip()
+
+            classroom_obj = None
+            notes_parts = []
+            if activity_val.startswith('classroom:'):
+                cid = activity_val.split(':', 1)[1].strip()
+                classroom_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
+            elif activity_val.startswith('admin:'):
+                notes_parts.append(f"Activity: {activity_val.split(':', 1)[1].strip()}")
+            elif activity_val:
+                notes_parts.append(f"Activity: {activity_val}")
+
+            if entry_notes:
+                notes_parts.append(entry_notes)
+
+            def _parse_time_val(val):
+                for fmt in ('%H:%M', '%I:%M %p', '%I:%M%p'):
+                    try:
+                        return datetime.strptime(val.upper(), fmt).time()
+                    except ValueError:
+                        continue
+                return None
+
+            in_time = _parse_time_val(in_str) if in_str else None
+            out_time = _parse_time_val(out_str) if out_str else None
+
+            if not in_time and not classroom_obj and not activity_val:
+                messages.error(request, "Select an Activity or enter a Check-In time.")
+            else:
+                att_status = 'CLOCKED_OUT' if out_time else 'CLOCKED_IN'
+                StaffAttendance.objects.create(
+                    daycare=daycare,
+                    employee=emp,
+                    classroom=classroom_obj,
+                    date=ts_date,
+                    check_in_time=in_time,
+                    check_out_time=out_time,
+                    status=att_status,
+                    notes=' | '.join(notes_parts),
+                    logged_by=request.user,
+                )
+                messages.success(request, f"Time sheet entry saved for {emp.first_name} on {ts_date.strftime('%b %d, %Y')}.")
+            return redirect(
+                f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet&date={ts_date.isoformat()}"
+            )
+
+        elif action == 'delete_timesheet_entry':
+            att_id = request.POST.get('attendance_id', '').strip()
+            date_val = request.POST.get('timesheet_date', '').strip()
+            StaffAttendance.objects.filter(pk=att_id, employee=emp).delete()
+            messages.success(request, "Time sheet entry removed.")
+            suffix = f"&date={date_val}" if date_val else ""
+            return redirect(
+                f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet{suffix}"
+            )
 
         tab_redirect = request.POST.get('tab', 'profile').strip().lower()
         subtab_redirect = request.POST.get('subtab', 'personal').strip().lower()
