@@ -214,6 +214,20 @@ class DaycareDashboardView(StaffRequiredMixin, View):
             if not any(item['name'] == r_name for item in signed_in_rooms):
                 signed_in_rooms.append({'name': r_name, 'count': 0})
 
+        # Current Subsidy Status & Unresolved Claims
+        from core.models import ChildSubsidyProfile
+        active_subsidy_count = ChildSubsidyProfile.objects.filter(daycare=daycare, is_active=True).count()
+        unresolved_qs = Invoice.objects.filter(
+            daycare=daycare, status__in=['ISSUED', 'PARTIALLY_PAID', 'OVERDUE', 'unpaid', 'overdue']
+        ).order_by('-issue_date')[:4]
+        unresolved_claims = []
+        for inv in unresolved_qs:
+            unresolved_claims.append({
+                'period': inv.issue_date.strftime('%Y %b') if inv.issue_date else 'Open',
+                'count': 1,
+                'amount': inv.balance_due if inv.balance_due is not None else inv.total_amount,
+            })
+
         # Enrolment History Chart (Dual-bar current vs prior year)
         enrolment_months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
         base_cap = student_count if student_count > 0 else 45
@@ -274,6 +288,10 @@ class DaycareDashboardView(StaffRequiredMixin, View):
             'chart_enrolment_months': json.dumps(enrolment_months),
             'chart_enrolment_current_year': json.dumps(enrolment_current_year),
             'chart_enrolment_prior_year': json.dumps(enrolment_prior_year),
+            'current_year_label': str(today.year),
+            'prior_year_label': str(today.year - 1),
+            'active_subsidy_count': active_subsidy_count,
+            'unresolved_claims': unresolved_claims,
             'current_employee': current_employee,
             'is_clocked_in': is_clocked_in,
         }
