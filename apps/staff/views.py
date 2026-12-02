@@ -228,6 +228,49 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             'workload_rooms': workload_rooms,
         })
 
+    @staticmethod
+    def _parse_time_val(val):
+        """Parse 24-hour or 12-hour AM/PM time strings cleanly."""
+        cleaned = (val or '').strip().upper()
+        if not cleaned or cleaned == ':':
+            return None
+        for fmt in ('%H:%M', '%I:%M %p', '%I:%M%p'):
+            try:
+                return datetime.strptime(cleaned, fmt).time()
+            except ValueError:
+                continue
+        return None
+
+    @classmethod
+    def _current_client_time(cls, request):
+        """Return client browser local time when provided, else server local time."""
+        parsed = cls._parse_time_val(request.POST.get('client_time', ''))
+        if parsed is not None:
+            return parsed.replace(second=0, microsecond=0)
+        return timezone.localtime().time().replace(second=0, microsecond=0)
+
+    @staticmethod
+    def _parse_ts_date(date_val):
+        try:
+            return datetime.strptime(date_val, '%Y-%m-%d').date() if date_val else timezone.now().date()
+        except ValueError:
+            return timezone.now().date()
+
+    @staticmethod
+    def _resolve_timesheet_activity(daycare, val, extra_note=''):
+        c_obj = None
+        parts = []
+        if val.startswith('classroom:'):
+            cid = val.split(':', 1)[1].strip()
+            c_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
+        elif val.startswith('admin:'):
+            parts.append(f"Activity: {val.split(':', 1)[1].strip()}")
+        elif val:
+            parts.append(f"Activity: {val}")
+        if extra_note:
+            parts.append(extra_note)
+        return c_obj, ' | '.join(parts)
+
     def post(self, request, pk):
         if request.user.is_superuser:
             emp = get_object_or_404(Employee, pk=pk)
@@ -422,36 +465,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             messages.success(request, f"Password for {emp.first_name} {emp.last_name} reset to '{new_password}'.")
 
         elif action == 'save_timesheet_entry':
-            date_val = request.POST.get('timesheet_date', '').strip()
-            try:
-                ts_date = datetime.strptime(date_val, '%Y-%m-%d').date() if date_val else timezone.now().date()
-            except ValueError:
-                ts_date = timezone.now().date()
-
-            def _resolve_activity(val, extra_note=''):
-                c_obj = None
-                parts = []
-                if val.startswith('classroom:'):
-                    cid = val.split(':', 1)[1].strip()
-                    c_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
-                elif val.startswith('admin:'):
-                    parts.append(f"Activity: {val.split(':', 1)[1].strip()}")
-                elif val:
-                    parts.append(f"Activity: {val}")
-                if extra_note:
-                    parts.append(extra_note)
-                return c_obj, ' | '.join(parts)
-
-            def _parse_time_val(val):
-                cleaned = (val or '').strip().upper()
-                if not cleaned or cleaned == ':':
-                    return None
-                for fmt in ('%H:%M', '%I:%M %p', '%I:%M%p'):
-                    try:
-                        return datetime.strptime(cleaned, fmt).time()
-                    except ValueError:
-                        continue
-                return None
+            ts_date = self._parse_ts_date(request.POST.get('timesheet_date', '').strip())
 
             updated_count = 0
             for eid in request.POST.getlist('existing_entry_ids'):
@@ -462,10 +476,10 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 if not att:
                     continue
                 r_act = request.POST.get(f'entry_activity_{eid}', '').strip()
-                r_in = _parse_time_val(request.POST.get(f'entry_check_in_{eid}', ''))
-                r_out = _parse_time_val(request.POST.get(f'entry_check_out_{eid}', ''))
+                r_in = self._parse_time_val(request.POST.get(f'entry_check_in_{eid}', ''))
+                r_out = self._parse_time_val(request.POST.get(f'entry_check_out_{eid}', ''))
                 r_note = request.POST.get(f'entry_notes_{eid}', '').strip()
-                r_classroom, r_notes = _resolve_activity(r_act, r_note)
+                r_classroom, r_notes = self._resolve_timesheet_activity(daycare, r_act, r_note)
                 att.classroom = r_classroom
                 att.check_in_time = r_in
                 att.check_out_time = r_out
@@ -475,10 +489,10 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 updated_count += 1
 
             activity_val = request.POST.get('activity', '').strip()
-            in_time = _parse_time_val(request.POST.get('check_in', ''))
-            out_time = _parse_time_val(request.POST.get('check_out', ''))
+            in_time = self._parse_time_val(request.POST.get('check_in', ''))
+            out_time = self._parse_time_val(request.POST.get('check_out', ''))
             entry_notes = request.POST.get('entry_notes', '').strip()
-            classroom_obj, new_notes = _resolve_activity(activity_val, entry_notes)
+            classroom_obj, new_notes = self._resolve_timesheet_activity(daycare, activity_val, entry_notes)
 
             created_new = False
             if in_time or out_time or classroom_obj or activity_val:
@@ -517,7 +531,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
         elif action == 'stop_timesheet_entry':
             att_id = request.POST.get('attendance_id', '').strip()
             date_val = request.POST.get('timesheet_date', '').strip()
-            now_local = timezone.localtime().time().replace(second=0, microsecond=0)
+            now_local = self._current_client_time(request)
             att = StaffAttendance.objects.filter(pk=att_id, employee=emp).first()
             if att:
                 att.check_out_time = now_local
@@ -530,12 +544,8 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             )
 
         elif action == 'switch_timesheet_activity':
-            date_val = request.POST.get('timesheet_date', '').strip()
-            try:
-                ts_date = datetime.strptime(date_val, '%Y-%m-%d').date() if date_val else timezone.now().date()
-            except ValueError:
-                ts_date = timezone.now().date()
-            now_local = timezone.localtime().time().replace(second=0, microsecond=0)
+            ts_date = self._parse_ts_date(request.POST.get('timesheet_date', '').strip())
+            now_local = self._current_client_time(request)
             activity_val = request.POST.get('activity', '').strip()
 
             # Close any currently open activity row on ts_date before starting the next
@@ -543,15 +553,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 employee=emp, date=ts_date, check_out_time__isnull=True
             ).update(check_out_time=now_local, status='CLOCKED_OUT')
 
-            classroom_obj = None
-            notes_str = ''
-            if activity_val.startswith('classroom:'):
-                cid = activity_val.split(':', 1)[1].strip()
-                classroom_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
-            elif activity_val.startswith('admin:'):
-                notes_str = f"Activity: {activity_val.split(':', 1)[1].strip()}"
-            elif activity_val:
-                notes_str = f"Activity: {activity_val}"
+            classroom_obj, notes_str = self._resolve_timesheet_activity(daycare, activity_val)
 
             StaffAttendance.objects.create(
                 daycare=daycare,

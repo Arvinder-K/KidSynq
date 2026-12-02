@@ -627,6 +627,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="action" id="tsFormActionInput" value="save_timesheet_entry">
                             <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
+                            <input type="hidden" name="client_time" class="ts-client-time-input" value="">
                             <input type="hidden" name="attendance_id" id="deleteAttIdInput" value="">
 
                             <div class="table-responsive">
@@ -767,10 +768,11 @@
 
                     <!-- Right: Childcare & Administrative Quick Activity Switcher -->
                     <div class="col-12 col-lg-3 border-start">
-                        <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" class="m-0">
+                        <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" id="tsActivitySwitcherForm" class="m-0">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="switch_timesheet_activity">
                             <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
+                            <input type="hidden" name="client_time" class="ts-client-time-input" value="">
 
                             <div class="mb-4">
                                 <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Childcare</h6>
@@ -1300,6 +1302,23 @@ document.addEventListener('DOMContentLoaded', function() {
             var el = targetId ? document.getElementById(targetId) : null;
             if (el) el.classList.toggle('d-none');
         });
+    });
+
+    function stampClientTimes() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var val = hh + ':' + mm;
+        document.querySelectorAll('.ts-client-time-input').forEach(function(inp) {
+            inp.value = val;
+        });
+    }
+    ['staffTimeSheetForm', 'tsActivitySwitcherForm'].forEach(function(fid) {
+        var f = document.getElementById(fid);
+        if (f) f.addEventListener('submit', stampClientTimes);
+    });
+    document.querySelectorAll('.ts-side-item, .ts-stop-btn').forEach(function(btn) {
+        btn.addEventListener('click', stampClientTimes);
     });
 
     var topSaveBtn = document.getElementById('ksTopSaveChangesBtn');
