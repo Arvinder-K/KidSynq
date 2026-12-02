@@ -525,10 +525,11 @@
                                 <table class="table align-middle mb-0">
                                     <thead>
                                         <tr>
-                                            <th style="min-width: 240px;">Activity</th>
-                                            <th class="text-center" style="width: 120px;">In</th>
-                                            <th class="text-center" style="width: 120px;">Out</th>
-                                            <th class="text-center" style="width: 90px;">Total</th>
+                                            <th style="min-width: 220px;">Activity</th>
+                                            <th class="text-center" style="width: 44px;"></th>
+                                            <th class="text-center" style="width: 115px;">In</th>
+                                            <th class="text-center" style="width: 115px;">Out</th>
+                                            <th class="text-center" style="width: 85px;">Total</th>
                                             <th style="width: 75px;"></th>
                                         </tr>
                                     </thead>
@@ -536,6 +537,22 @@
                                         {% for entry in timesheet_entries %}
                                         <tr>
                                             <td class="fw-medium">{{ entry.activity_label }}</td>
+                                            <td class="text-center">
+                                                {% if entry.is_open %}
+                                                <button type="submit" formaction="{% url 'daycare_employee_detail' pk=employee.id %}"
+                                                        name="action" value="stop_timesheet_entry"
+                                                        onclick="document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
+                                                        class="btn p-0 border-0 rounded-circle d-inline-flex align-items-center justify-content-center"
+                                                        style="width: 24px; height: 24px; background: #fee2e2; color: #dc2626;"
+                                                        title="Stop tracking time">
+                                                    <span style="width: 9px; height: 9px; background: #dc2626; display: inline-block; border-radius: 1px;"></span>
+                                                </button>
+                                                {% else %}
+                                                <span class="text-success" title="Saved &amp; Completed">
+                                                    <i class="bi bi-check-circle fs-5"></i>
+                                                </span>
+                                                {% endif %}
+                                            </td>
                                             <td class="text-center small">{{ entry.in_str|default:"&mdash;" }}</td>
                                             <td class="text-center small">{{ entry.out_str|default:"&mdash;" }}</td>
                                             <td class="text-center fw-semibold">{{ entry.hours }}</td>
@@ -563,6 +580,7 @@
                                                     <option value="admin:Staff Meeting">Staff Meeting</option>
                                                 </select>
                                             </td>
+                                            <td></td>
                                             <td>
                                                 <input type="time" name="check_in" id="tsCheckInInput" class="form-control form-control-sm text-center staff-field-control" value="07:30">
                                             </td>
@@ -582,14 +600,14 @@
                                             </td>
                                         </tr>
                                         <tr id="tsNoteInputRow" class="d-none">
-                                            <td colspan="5">
+                                            <td colspan="6">
                                                 <input type="text" name="entry_notes" class="form-control form-control-sm staff-field-control" placeholder="Optional time sheet entry notes...">
                                             </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="3" class="text-end fw-semibold small text-muted">Daily Total Hours:</td>
+                                            <td colspan="4" class="text-end fw-semibold small text-muted">Daily Total Hours:</td>
                                             <td class="text-center fw-bold text-slate-900">{{ total_hours_day|default:"0.00" }}</td>
                                             <td></td>
                                         </tr>
@@ -607,30 +625,49 @@
                         </div>
                     </div>
 
-                    <!-- Right: Childcare & Administrative Quick Activity Picker -->
+                    <!-- Right: Childcare & Administrative Quick Activity Switcher -->
                     <div class="col-12 col-lg-3 border-start">
-                        <div class="mb-4">
-                            <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Childcare</h6>
-                            <div class="list-group list-group-flush">
-                                {% for room in classrooms %}
-                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick"
-                                        data-activity-val="classroom:{{ room.id }}">
-                                    {{ room.room_name }}
-                                </button>
-                                {% empty %}
-                                <div class="small text-muted px-2">No rooms created</div>
-                                {% endfor %}
-                            </div>
-                        </div>
+                        <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="switch_timesheet_activity">
+                            <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
 
-                        <div class="mb-4">
-                            <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Administrative</h6>
-                            <div class="list-group list-group-flush">
-                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick" data-activity-val="admin:Book Keeping">Book Keeping</button>
-                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick" data-activity-val="admin:Prep & Planning">Prep &amp; Planning</button>
-                                <button type="button" class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-activity-pick" data-activity-val="admin:Staff Meeting">Staff Meeting</button>
+                            <div class="mb-4">
+                                <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Childcare</h6>
+                                <div class="list-group list-group-flush">
+                                    {% for room in classrooms %}
+                                    <button type="submit" name="activity" value="classroom:{{ room.id }}"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
+                                            style="{% if active_activity_label == room.room_name %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                        {{ room.room_name }}
+                                    </button>
+                                    {% empty %}
+                                    <div class="small text-muted px-2">No rooms created</div>
+                                    {% endfor %}
+                                </div>
                             </div>
-                        </div>
+
+                            <div class="mb-4">
+                                <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Administrative</h6>
+                                <div class="list-group list-group-flush">
+                                    <button type="submit" name="activity" value="admin:Book Keeping"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
+                                            style="{% if active_activity_label == 'Book Keeping' %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                        Book Keeping
+                                    </button>
+                                    <button type="submit" name="activity" value="admin:Prep & Planning"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
+                                            style="{% if active_activity_label == 'Prep & Planning' %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                        Prep &amp; Planning
+                                    </button>
+                                    <button type="submit" name="activity" value="admin:Staff Meeting"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
+                                            style="{% if active_activity_label == 'Staff Meeting' %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                        Staff Meeting
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
 
                         <a href="{% url 'daycare_classrooms' %}" class="text-decoration-none d-inline-flex align-items-center gap-2" style="color: #5b9bd5; font-size: 12.5px;">
                             <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 18px; height: 18px; background: #8fbcd4; font-size: 12px;">+</span>

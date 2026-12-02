@@ -165,10 +165,14 @@ class EmployeeDetailView(StaffRequiredMixin, View):
         )
         timesheet_entries = []
         total_hours_day = 0.0
+        active_activity_label = ''
         for row in timesheet_rows:
             activity_label = row.classroom.room_name if row.classroom else ''
             if not activity_label and row.notes and row.notes.startswith('Activity:'):
-                activity_label = row.notes.split(':', 1)[1].strip()
+                activity_label = row.notes.split(':', 1)[1].split('|')[0].strip()
+            is_open = (row.check_out_time is None and row.check_in_time is not None and row.status != 'CLOCKED_OUT')
+            if is_open:
+                active_activity_label = activity_label
             dur = float(row.total_duration_hours or 0.0)
             total_hours_day += dur
             timesheet_entries.append({
@@ -177,6 +181,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 'in_str': row.check_in_time.strftime('%I:%M %p').lstrip('0') if row.check_in_time else '',
                 'out_str': row.check_out_time.strftime('%I:%M %p').lstrip('0') if row.check_out_time else '',
                 'hours': f"{dur:.2f}",
+                'is_open': is_open,
             })
 
         leave_requests = list(
@@ -210,6 +215,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             'selected_date': selected_date,
             'timesheet_entries': timesheet_entries,
             'total_hours_day': f"{total_hours_day:.2f}",
+            'active_activity_label': active_activity_label,
             'leave_requests': leave_requests,
             'workload_rooms': workload_rooms,
         })
@@ -471,6 +477,62 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             suffix = f"&date={date_val}" if date_val else ""
             return redirect(
                 f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet{suffix}"
+            )
+
+        elif action == 'stop_timesheet_entry':
+            att_id = request.POST.get('attendance_id', '').strip()
+            date_val = request.POST.get('timesheet_date', '').strip()
+            now_local = timezone.localtime().time().replace(second=0, microsecond=0)
+            att = StaffAttendance.objects.filter(pk=att_id, employee=emp).first()
+            if att:
+                att.check_out_time = now_local
+                att.status = 'CLOCKED_OUT'
+                att.save(update_fields=['check_out_time', 'status', 'updated_at'])
+                messages.success(request, f"Stopped time tracking for {emp.first_name}.")
+            suffix = f"&date={date_val}" if date_val else ""
+            return redirect(
+                f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet{suffix}"
+            )
+
+        elif action == 'switch_timesheet_activity':
+            date_val = request.POST.get('timesheet_date', '').strip()
+            try:
+                ts_date = datetime.strptime(date_val, '%Y-%m-%d').date() if date_val else timezone.now().date()
+            except ValueError:
+                ts_date = timezone.now().date()
+            now_local = timezone.localtime().time().replace(second=0, microsecond=0)
+            activity_val = request.POST.get('activity', '').strip()
+
+            # Close any currently open activity row on ts_date before starting the next
+            StaffAttendance.objects.filter(
+                employee=emp, date=ts_date, check_out_time__isnull=True
+            ).update(check_out_time=now_local, status='CLOCKED_OUT')
+
+            classroom_obj = None
+            notes_str = ''
+            if activity_val.startswith('classroom:'):
+                cid = activity_val.split(':', 1)[1].strip()
+                classroom_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
+            elif activity_val.startswith('admin:'):
+                notes_str = f"Activity: {activity_val.split(':', 1)[1].strip()}"
+            elif activity_val:
+                notes_str = f"Activity: {activity_val}"
+
+            StaffAttendance.objects.create(
+                daycare=daycare,
+                employee=emp,
+                classroom=classroom_obj,
+                date=ts_date,
+                check_in_time=now_local,
+                check_out_time=None,
+                status='CLOCKED_IN',
+                notes=notes_str,
+                logged_by=request.user,
+            )
+            label = classroom_obj.room_name if classroom_obj else (notes_str.replace('Activity: ', '') or 'Activity')
+            messages.success(request, f"Now tracking '{label}' for {emp.first_name}.")
+            return redirect(
+                f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet&date={ts_date.isoformat()}"
             )
 
         tab_redirect = request.POST.get('tab', 'profile').strip().lower()
