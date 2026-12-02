@@ -1,0 +1,236 @@
+<!-- Shared "New Staff" Panel matching clean minimal layout -->
+<style>
+.ks-staff-panel {
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+.ks-staff-panel-header {
+    background: #67b0d6;
+    color: #ffffff;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ks-staff-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.ks-staff-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    font-size: 13px;
+    color: #1e293b;
+    padding: 6px 10px;
+}
+.ks-staff-input:focus {
+    border-color: #67b0d6;
+    box-shadow: 0 0 0 2px rgba(103, 176, 214, 0.2);
+}
+.ks-staff-save-btn {
+    background: #77b7dc;
+    border: none;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 7px 16px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+.ks-staff-save-btn:hover {
+    background: #5aa3cc;
+    color: #ffffff;
+}
+.ks-staff-cancel-btn {
+    background: #8cc4e4;
+    border: none;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 7px 16px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+.ks-staff-cancel-btn:hover {
+    background: #72b2d8;
+    color: #ffffff;
+}
+</style>
+
+<div class="ks-staff-panel">
+    <div class="ks-staff-panel-header">
+        <h5 class="mb-0 fw-medium" style="font-size: 16px;">New Staff</h5>
+        <div class="d-flex align-items-center gap-3">
+            {% if inline_mode %}
+            <a href="{% url 'daycare_employee_new' %}" class="text-white text-decoration-none" title="Open Full New Staff Page">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+            <button type="button" id="closeInlineNewStaffBtn" class="btn btn-link text-white p-0 text-decoration-none" aria-label="Close" title="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            {% else %}
+            <a href="{% url 'daycare_employees' %}" class="text-white text-decoration-none" title="Close">
+                <i class="bi bi-x-lg"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="p-4">
+        <div class="mb-4 p-2 px-3 rounded-2 d-flex align-items-center gap-2"
+             style="max-width: 560px; background: #fefce8; border: 1px solid #d4d4d8; font-size: 13px; color: #18181b;">
+            <i class="bi bi-info-circle-fill text-warning-emphasis"></i>
+            <span>To create a new staff, all you need is a <strong>name</strong> and <strong>hire date</strong>.</span>
+        </div>
+
+        <form method="post" action="{% url 'daycare_employee_new' %}" style="max-width: 580px;">
+            {% csrf_token %}
+            {% if inline_mode %}
+            <input type="hidden" name="next" value="{% url 'daycare_employees' %}">
+            {% endif %}
+
+            <!-- First Name & Last Name -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">First Name <span class="text-danger">*</span></label>
+                    <input type="text" name="first_name" id="ksStaffFirstNameInput" class="form-control ks-staff-input" required>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Last Name <span class="text-danger">*</span></label>
+                    <input type="text" name="last_name" class="form-control ks-staff-input" required>
+                </div>
+            </div>
+
+            <!-- Hire Date -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Hire Date <span class="text-danger">*</span></label>
+                    <input type="date" name="hire_date" class="form-control ks-staff-input" value="{% now 'Y-m-d' %}" required>
+                </div>
+            </div>
+
+            <!-- Birth Date & Sex -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Birth Date</label>
+                    <input type="date" name="date_of_birth" class="form-control ks-staff-input">
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Sex</label>
+                    <select name="gender" class="form-select ks-staff-input">
+                        <option value="" selected></option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div class="mb-3">
+                <label class="ks-staff-label d-block">Address</label>
+                <input type="text" name="address" class="form-control ks-staff-input">
+            </div>
+
+            <!-- City, Province, Postal Code -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-4">
+                    <label class="ks-staff-label d-block">City</label>
+                    <input type="text" name="city" class="form-control ks-staff-input">
+                </div>
+                <div class="col-12 col-sm-4">
+                    <label class="ks-staff-label d-block">Province</label>
+                    <select name="province" class="form-select ks-staff-input">
+                        <option value="AB" selected>AB</option>
+                        <option value="ON">ON</option>
+                        <option value="BC">BC</option>
+                        <option value="MB">MB</option>
+                        <option value="NB">NB</option>
+                        <option value="NL">NL</option>
+                        <option value="NS">NS</option>
+                        <option value="PE">PE</option>
+                        <option value="QC">QC</option>
+                        <option value="SK">SK</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-4">
+                    <label class="ks-staff-label d-block">Postal Code</label>
+                    <input type="text" name="postal_code" class="form-control ks-staff-input">
+                </div>
+            </div>
+
+            <!-- Cell Phone & Home Phone -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Cell Phone</label>
+                    <input type="text" name="phone" class="form-control ks-staff-input">
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Home Phone</label>
+                    <input type="text" name="home_phone" class="form-control ks-staff-input">
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="ks-staff-label d-block">Email</label>
+                <input type="email" name="email" class="form-control ks-staff-input">
+            </div>
+
+            <!-- Role / Position (Optional Preset) -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Role / Position</label>
+                    <select name="role" class="form-select ks-staff-input">
+                        <option value="RECE Educator" selected>RECE Educator (Registered ECE)</option>
+                        <option value="Lead RECE Educator">Lead RECE Educator</option>
+                        <option value="ECE Assistant">ECE Assistant / Childcare Assistant</option>
+                        <option value="Infant Care Specialist">Infant Care Specialist</option>
+                        <option value="Toddler Lead Teacher">Toddler Lead Teacher</option>
+                        <option value="Preschool Teacher">Preschool Teacher</option>
+                        <option value="School-Age Educator">School-Age Educator</option>
+                        <option value="Daycare Supervisor / Director">Daycare Supervisor / Director</option>
+                        <option value="Assistant Director">Assistant Director</option>
+                        <option value="Program Coordinator">Program Coordinator</option>
+                        <option value="Supply / Relief Educator">Supply / Relief Educator</option>
+                        <option value="Cook / Dietary Planner">Cook / Dietary Planner</option>
+                        <option value="Receptionist">Receptionist</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="ks-staff-label d-block">Employment Type</label>
+                    <select name="employee_type" class="form-select ks-staff-input">
+                        <option value="Full-Time" selected>Full-Time</option>
+                        <option value="Part-Time">Part-Time</option>
+                        <option value="Casual">Casual / Relief</option>
+                        <option value="Contract">Contract</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex align-items-center gap-2 pt-2">
+                <button type="submit" class="btn ks-staff-save-btn d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-floppy-fill"></i> SAVE
+                </button>
+                {% if inline_mode %}
+                <button type="button" id="cancelInlineNewStaffBtn" class="btn ks-staff-cancel-btn d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-x-lg"></i> CANCEL
+                </button>
+                {% else %}
+                <a href="{% url 'daycare_employees' %}" class="btn ks-staff-cancel-btn d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-x-lg"></i> CANCEL
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>

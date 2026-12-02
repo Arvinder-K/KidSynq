@@ -50,10 +50,16 @@ class EmployeeCreateView(StaffRequiredMixin, View):
         daycare = get_user_daycare(request.user)
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
-        email = request.POST.get('email', '').strip()
-        phone = request.POST.get('phone', request.POST.get('phone_number', '')).strip()
-        emp_type = request.POST.get('employee_type', 'Full-Time')
+        email = request.POST.get('email', '').strip() or None
+        phone = (
+            request.POST.get('phone', '').strip()
+            or request.POST.get('phone_number', '').strip()
+            or request.POST.get('home_phone', '').strip()
+        )
+        dob_raw = request.POST.get('date_of_birth', '').strip() or None
+        emp_type = request.POST.get('employee_type', 'Full-Time').strip() or 'Full-Time'
         role = request.POST.get('role', '').strip()
+        next_url = request.POST.get('next', '').strip()
         if not role:
             emp_type_id = request.POST.get('employee_type_id')
             if emp_type_id:
@@ -63,10 +69,12 @@ class EmployeeCreateView(StaffRequiredMixin, View):
         if not role:
             role = 'RECE Educator'
 
-        hire_date = request.POST.get('hire_date') or timezone.now().date()
+        hire_date = request.POST.get('hire_date', '').strip() or timezone.now().date()
 
         if not first_name or not last_name:
-            messages.error(request, "First and last name are required.")
+            messages.error(request, "First name and last name are required.")
+            if next_url and next_url.startswith('/'):
+                return redirect(f"{next_url}?panel=new_staff")
             return redirect('daycare_employee_new')
 
         emp = Employee.objects.create(
@@ -75,13 +83,16 @@ class EmployeeCreateView(StaffRequiredMixin, View):
             last_name=last_name,
             email=email,
             phone=phone,
+            date_of_birth=dob_raw,
             employment_type=emp_type,
             role=role,
             job_title=role,
-            start_date=hire_date
+            start_date=hire_date,
         )
 
-        messages.success(request, f"Employee '{first_name} {last_name}' added successfully as {role}.")
+        messages.success(request, f"Staff member '{first_name} {last_name}' created.")
+        if next_url and next_url.startswith('/'):
+            return redirect(next_url)
         return redirect('daycare_employee_detail', pk=emp.id)
 
 class EmployeeDetailView(StaffRequiredMixin, View):
