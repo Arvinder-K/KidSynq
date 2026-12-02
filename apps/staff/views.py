@@ -168,8 +168,14 @@ class EmployeeDetailView(StaffRequiredMixin, View):
         active_activity_label = ''
         for row in timesheet_rows:
             activity_label = row.classroom.room_name if row.classroom else ''
-            if not activity_label and row.notes and row.notes.startswith('Activity:'):
-                activity_label = row.notes.split(':', 1)[1].split('|')[0].strip()
+            activity_val = f"classroom:{row.classroom_id}" if row.classroom_id else ''
+            notes_text = (row.notes or '').strip()
+            if not activity_label and notes_text.startswith('Activity:'):
+                parts = notes_text.split('|', 1)
+                act_name = parts[0].split(':', 1)[1].strip()
+                activity_label = act_name
+                activity_val = f"admin:{act_name}"
+                notes_text = parts[1].strip() if len(parts) > 1 else ''
             is_open = (row.check_out_time is None and row.check_in_time is not None and row.status != 'CLOCKED_OUT')
             if is_open:
                 active_activity_label = activity_label
@@ -178,6 +184,8 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             timesheet_entries.append({
                 'obj': row,
                 'activity_label': activity_label or 'General Shift',
+                'activity_val': activity_val,
+                'notes_text': notes_text,
                 'in_str': row.check_in_time.strftime('%I:%M %p').lstrip('0') if row.check_in_time else '',
                 'out_str': row.check_out_time.strftime('%I:%M %p').lstrip('0') if row.check_out_time else '',
                 'hours': f"{dur:.2f}",
@@ -420,38 +428,60 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             except ValueError:
                 ts_date = timezone.now().date()
 
-            activity_val = request.POST.get('activity', '').strip()
-            in_str = request.POST.get('check_in', '').strip()
-            out_str = request.POST.get('check_out', '').strip()
-            entry_notes = request.POST.get('entry_notes', '').strip()
-
-            classroom_obj = None
-            notes_parts = []
-            if activity_val.startswith('classroom:'):
-                cid = activity_val.split(':', 1)[1].strip()
-                classroom_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
-            elif activity_val.startswith('admin:'):
-                notes_parts.append(f"Activity: {activity_val.split(':', 1)[1].strip()}")
-            elif activity_val:
-                notes_parts.append(f"Activity: {activity_val}")
-
-            if entry_notes:
-                notes_parts.append(entry_notes)
+            def _resolve_activity(val, extra_note=''):
+                c_obj = None
+                parts = []
+                if val.startswith('classroom:'):
+                    cid = val.split(':', 1)[1].strip()
+                    c_obj = Classroom.objects.filter(pk=cid, daycare=daycare).first()
+                elif val.startswith('admin:'):
+                    parts.append(f"Activity: {val.split(':', 1)[1].strip()}")
+                elif val:
+                    parts.append(f"Activity: {val}")
+                if extra_note:
+                    parts.append(extra_note)
+                return c_obj, ' | '.join(parts)
 
             def _parse_time_val(val):
+                cleaned = (val or '').strip().upper()
+                if not cleaned or cleaned == ':':
+                    return None
                 for fmt in ('%H:%M', '%I:%M %p', '%I:%M%p'):
                     try:
-                        return datetime.strptime(val.upper(), fmt).time()
+                        return datetime.strptime(cleaned, fmt).time()
                     except ValueError:
                         continue
                 return None
 
-            in_time = _parse_time_val(in_str) if in_str else None
-            out_time = _parse_time_val(out_str) if out_str else None
+            updated_count = 0
+            for eid in request.POST.getlist('existing_entry_ids'):
+                eid = eid.strip()
+                if not eid:
+                    continue
+                att = StaffAttendance.objects.filter(pk=eid, employee=emp).first()
+                if not att:
+                    continue
+                r_act = request.POST.get(f'entry_activity_{eid}', '').strip()
+                r_in = _parse_time_val(request.POST.get(f'entry_check_in_{eid}', ''))
+                r_out = _parse_time_val(request.POST.get(f'entry_check_out_{eid}', ''))
+                r_note = request.POST.get(f'entry_notes_{eid}', '').strip()
+                r_classroom, r_notes = _resolve_activity(r_act, r_note)
+                att.classroom = r_classroom
+                att.check_in_time = r_in
+                att.check_out_time = r_out
+                att.status = 'CLOCKED_OUT' if r_out else 'CLOCKED_IN'
+                att.notes = r_notes
+                att.save(update_fields=['classroom', 'check_in_time', 'check_out_time', 'status', 'notes', 'updated_at'])
+                updated_count += 1
 
-            if not in_time and not classroom_obj and not activity_val:
-                messages.error(request, "Select an Activity or enter a Check-In time.")
-            else:
+            activity_val = request.POST.get('activity', '').strip()
+            in_time = _parse_time_val(request.POST.get('check_in', ''))
+            out_time = _parse_time_val(request.POST.get('check_out', ''))
+            entry_notes = request.POST.get('entry_notes', '').strip()
+            classroom_obj, new_notes = _resolve_activity(activity_val, entry_notes)
+
+            created_new = False
+            if in_time or out_time or classroom_obj or activity_val:
                 att_status = 'CLOCKED_OUT' if out_time else 'CLOCKED_IN'
                 StaffAttendance.objects.create(
                     daycare=daycare,
@@ -461,10 +491,15 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                     check_in_time=in_time,
                     check_out_time=out_time,
                     status=att_status,
-                    notes=' | '.join(notes_parts),
+                    notes=new_notes,
                     logged_by=request.user,
                 )
-                messages.success(request, f"Time sheet entry saved for {emp.first_name} on {ts_date.strftime('%b %d, %Y')}.")
+                created_new = True
+
+            if created_new or updated_count:
+                messages.success(request, f"Time sheet saved for {emp.first_name} on {ts_date.strftime('%b %d, %Y')}.")
+            else:
+                messages.error(request, "Select an Activity or enter a Check-In time.")
             return redirect(
                 f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet&date={ts_date.isoformat()}"
             )

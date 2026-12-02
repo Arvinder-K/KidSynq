@@ -110,6 +110,113 @@
     justify-content: center;
     overflow: hidden;
 }
+.ts-table {
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+.ts-table thead tr {
+    background: linear-gradient(to bottom, #ffffff 0%, #e5e7eb 100%);
+    border-top: 1px solid #d1d5db;
+    border-bottom: 1px solid #cbd5e1;
+}
+.ts-table thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+    padding: 7px 8px;
+    border: none;
+    background: transparent;
+}
+.ts-table tbody td {
+    padding: 9px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+.ts-select {
+    font-size: 12.5px;
+    color: #3b5998;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 4px 28px 4px 10px;
+    background-color: #ffffff;
+    box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.03);
+}
+.ts-select:focus {
+    border-color: #67b0d6;
+    box-shadow: 0 0 0 2px rgba(103, 176, 214, 0.18);
+}
+.ts-time-box {
+    width: 78px;
+    font-size: 12px;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 4px 6px;
+    text-align: center;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.ts-time-box::placeholder {
+    color: #64748b;
+    letter-spacing: 0.05em;
+}
+.ts-time-box:focus {
+    background: #ffffff;
+    border-color: #67b0d6;
+    outline: none;
+}
+.ts-total-box {
+    width: 68px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 4px 8px;
+    text-align: right;
+    display: inline-block;
+}
+.ts-stop-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1.5px solid #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.ts-stop-btn:hover {
+    background: #fee2e2;
+    transform: scale(1.06);
+}
+.ts-stop-btn-square {
+    width: 8px;
+    height: 8px;
+    background: #dc2626;
+    display: inline-block;
+    border-radius: 1px;
+}
+.ts-done-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #84cc16;
+    color: #65a30d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+.ts-side-item.active {
+    background: #8ad2ea !important;
+    color: #1e293b !important;
+    font-weight: 500;
+}
 </style>
 {% endblock %}
 
@@ -518,60 +625,90 @@
 
                         <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" id="staffTimeSheetForm">
                             {% csrf_token %}
-                            <input type="hidden" name="action" value="save_timesheet_entry">
+                            <input type="hidden" name="action" id="tsFormActionInput" value="save_timesheet_entry">
                             <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
+                            <input type="hidden" name="attendance_id" id="deleteAttIdInput" value="">
 
-                            <div class="table-responsive border rounded">
-                                <table class="table align-middle mb-0">
+                            <div class="table-responsive">
+                                <table class="table ts-table align-middle">
                                     <thead>
                                         <tr>
-                                            <th style="min-width: 220px;">Activity</th>
-                                            <th class="text-center" style="width: 44px;"></th>
-                                            <th class="text-center" style="width: 115px;">In</th>
-                                            <th class="text-center" style="width: 115px;">Out</th>
-                                            <th class="text-center" style="width: 85px;">Total</th>
-                                            <th style="width: 75px;"></th>
+                                            <th style="min-width: 240px;">Activity</th>
+                                            <th class="text-center" style="width: 38px;"></th>
+                                            <th class="text-center" style="width: 88px;">In</th>
+                                            <th style="width: 22px;"></th>
+                                            <th class="text-center" style="width: 88px;">Out</th>
+                                            <th class="text-center" style="width: 78px;">Total</th>
+                                            <th style="width: 68px;"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {% for entry in timesheet_entries %}
-                                        <tr>
-                                            <td class="fw-medium">{{ entry.activity_label }}</td>
+                                        <tr class="ts-entry-row">
+                                            <td>
+                                                <input type="hidden" name="existing_entry_ids" value="{{ entry.obj.id }}">
+                                                <select name="entry_activity_{{ entry.obj.id }}" class="form-select form-select-sm ts-select">
+                                                    <option value="">-- Select Activity --</option>
+                                                    {% for room in classrooms %}
+                                                    <option value="classroom:{{ room.id }}" {% if entry.activity_val == 'classroom:'|add:room.id|stringformat:'s' or entry.obj.classroom_id == room.id %}selected{% endif %}>{{ room.room_name }}</option>
+                                                    {% endfor %}
+                                                    <option value="admin:Book Keeping" {% if entry.activity_val == 'admin:Book Keeping' %}selected{% endif %}>Book Keeping</option>
+                                                    <option value="admin:Prep & Planning" {% if entry.activity_val == 'admin:Prep & Planning' %}selected{% endif %}>Prep &amp; Planning</option>
+                                                    <option value="admin:Staff Meeting" {% if entry.activity_val == 'admin:Staff Meeting' %}selected{% endif %}>Staff Meeting</option>
+                                                </select>
+                                            </td>
                                             <td class="text-center">
                                                 {% if entry.is_open %}
-                                                <button type="submit" formaction="{% url 'daycare_employee_detail' pk=employee.id %}"
-                                                        name="action" value="stop_timesheet_entry"
-                                                        onclick="document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
-                                                        class="btn p-0 border-0 rounded-circle d-inline-flex align-items-center justify-content-center"
-                                                        style="width: 24px; height: 24px; background: #fee2e2; color: #dc2626;"
-                                                        title="Stop tracking time">
-                                                    <span style="width: 9px; height: 9px; background: #dc2626; display: inline-block; border-radius: 1px;"></span>
+                                                <button type="submit"
+                                                        onclick="document.getElementById('tsFormActionInput').value='stop_timesheet_entry'; document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
+                                                        class="ts-stop-btn"
+                                                        title="Stop tracking time altogether">
+                                                    <span class="ts-stop-btn-square"></span>
                                                 </button>
                                                 {% else %}
-                                                <span class="text-success" title="Saved &amp; Completed">
-                                                    <i class="bi bi-check-circle fs-5"></i>
+                                                <span class="ts-done-icon" title="Saved &amp; Completed">
+                                                    <i class="bi bi-check2"></i>
                                                 </span>
                                                 {% endif %}
                                             </td>
-                                            <td class="text-center small">{{ entry.in_str|default:"&mdash;" }}</td>
-                                            <td class="text-center small">{{ entry.out_str|default:"&mdash;" }}</td>
-                                            <td class="text-center fw-semibold">{{ entry.hours }}</td>
+                                            <td class="text-center">
+                                                <input type="text" name="entry_check_in_{{ entry.obj.id }}" value="{{ entry.in_str }}" placeholder=":"
+                                                       class="ts-time-box ts-row-in">
+                                            </td>
+                                            <td class="text-center text-muted" style="font-size: 12px;">to</td>
+                                            <td class="text-center">
+                                                <input type="text" name="entry_check_out_{{ entry.obj.id }}" value="{{ entry.out_str }}" placeholder=":"
+                                                       class="ts-time-box ts-row-out">
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="ts-total-box ts-row-total">{{ entry.hours }}</span>
+                                            </td>
                                             <td class="text-end text-nowrap">
-                                                <button type="submit" formaction="{% url 'daycare_employee_detail' pk=employee.id %}"
-                                                        name="action" value="delete_timesheet_entry"
-                                                        onclick="document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
+                                                <button type="button" class="btn btn-link p-0 me-2 border-0 ts-toggle-existing-note"
+                                                        data-note-target="tsNoteRow_{{ entry.obj.id }}"
+                                                        style="color: #5bc0de;" title="Entry Note">
+                                                    <i class="bi bi-chat"></i>
+                                                </button>
+                                                <button type="submit"
+                                                        onclick="document.getElementById('tsFormActionInput').value='delete_timesheet_entry'; document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
                                                         class="btn btn-link text-muted p-0 border-0" title="Remove Entry">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </td>
                                         </tr>
+                                        <tr id="tsNoteRow_{{ entry.obj.id }}" class="{% if not entry.notes_text %}d-none{% endif %}">
+                                            <td colspan="7" class="py-1 bg-light">
+                                                <input type="text" name="entry_notes_{{ entry.obj.id }}" value="{{ entry.notes_text }}"
+                                                       class="form-control form-control-sm staff-field-control" placeholder="Entry notes...">
+                                            </td>
+                                        </tr>
                                         {% endfor %}
 
                                         <!-- Editable Quick Entry Row -->
-                                        <tr>
+                                        <tr class="ts-entry-row">
                                             <td>
-                                                <select name="activity" id="tsActivitySelect" class="form-select form-select-sm staff-field-control">
-                                                    <option value="">-- Select Activity --</option>
+                                                <select name="activity" id="tsActivitySelect" class="form-select form-select-sm ts-select">
+                                                    <option value=""></option>
                                                     {% for room in classrooms %}
                                                     <option value="classroom:{{ room.id }}">{{ room.room_name }}</option>
                                                     {% endfor %}
@@ -581,40 +718,43 @@
                                                 </select>
                                             </td>
                                             <td></td>
-                                            <td>
-                                                <input type="time" name="check_in" id="tsCheckInInput" class="form-control form-control-sm text-center staff-field-control" value="07:30">
+                                            <td class="text-center">
+                                                <input type="text" name="check_in" id="tsCheckInInput" class="ts-time-box ts-row-in" placeholder=":">
                                             </td>
-                                            <td>
-                                                <input type="time" name="check_out" id="tsCheckOutInput" class="form-control form-control-sm text-center staff-field-control">
+                                            <td class="text-center text-muted" style="font-size: 12px;">to</td>
+                                            <td class="text-center">
+                                                <input type="text" name="check_out" id="tsCheckOutInput" class="ts-time-box ts-row-out" placeholder=":">
                                             </td>
                                             <td class="text-center">
-                                                <span id="tsLiveRowTotal" class="fw-semibold text-slate-800">0.00</span>
+                                                <span id="tsLiveRowTotal" class="ts-total-box ts-row-total d-none">0.00</span>
                                             </td>
                                             <td class="text-end text-nowrap">
-                                                <button type="button" id="tsToggleNoteBtn" class="btn btn-link text-info p-0 me-2" title="Add Note">
+                                                <button type="button" id="tsToggleNoteBtn" class="btn btn-link p-0 me-2 border-0 d-none" style="color: #5bc0de;" title="Add Note">
                                                     <i class="bi bi-chat"></i>
                                                 </button>
-                                                <button type="submit" class="btn btn-sm text-white fw-semibold px-2 py-0.5" style="background: #67b0d6; font-size: 11px;">
+                                                <button type="submit"
+                                                        onclick="document.getElementById('tsFormActionInput').value='save_timesheet_entry';"
+                                                        class="btn btn-sm text-white fw-semibold px-2 py-0.5 ts-inline-save-btn d-none"
+                                                        style="background: #67b0d6; font-size: 11px;">
                                                     Save
                                                 </button>
                                             </td>
                                         </tr>
                                         <tr id="tsNoteInputRow" class="d-none">
-                                            <td colspan="6">
+                                            <td colspan="7">
                                                 <input type="text" name="entry_notes" class="form-control form-control-sm staff-field-control" placeholder="Optional time sheet entry notes...">
                                             </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="4" class="text-end fw-semibold small text-muted">Daily Total Hours:</td>
-                                            <td class="text-center fw-bold text-slate-900">{{ total_hours_day|default:"0.00" }}</td>
-                                            <td></td>
+                                            <td colspan="5" class="border-0"></td>
+                                            <td class="text-center fw-bold border-0 pt-3" style="font-size: 13px; color: #0f172a;">{{ total_hours_day|default:"0.00" }}</td>
+                                            <td class="border-0"></td>
                                         </tr>
                                     </tfoot>
                                 </table>
                             </div>
-                            <input type="hidden" name="attendance_id" id="deleteAttIdInput" value="">
                         </form>
 
                         <div class="mt-3">
@@ -637,8 +777,7 @@
                                 <div class="list-group list-group-flush">
                                     {% for room in classrooms %}
                                     <button type="submit" name="activity" value="classroom:{{ room.id }}"
-                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
-                                            style="{% if active_activity_label == room.room_name %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == room.room_name %}active{% endif %}">
                                         {{ room.room_name }}
                                     </button>
                                     {% empty %}
@@ -651,18 +790,15 @@
                                 <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Administrative</h6>
                                 <div class="list-group list-group-flush">
                                     <button type="submit" name="activity" value="admin:Book Keeping"
-                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
-                                            style="{% if active_activity_label == 'Book Keeping' %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == 'Book Keeping' %}active{% endif %}">
                                         Book Keeping
                                     </button>
                                     <button type="submit" name="activity" value="admin:Prep & Planning"
-                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
-                                            style="{% if active_activity_label == 'Prep & Planning' %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == 'Prep & Planning' %}active{% endif %}">
                                         Prep &amp; Planning
                                     </button>
                                     <button type="submit" name="activity" value="admin:Staff Meeting"
-                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small"
-                                            style="{% if active_activity_label == 'Staff Meeting' %}background: #67b0d6; color: #ffffff; font-weight: 600;{% endif %}">
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == 'Staff Meeting' %}active{% endif %}">
                                         Staff Meeting
                                     </button>
                                 </div>
@@ -1092,53 +1228,85 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Right-side Childcare / Administrative activity picker
-    var actSelect = document.getElementById('tsActivitySelect');
-    document.querySelectorAll('.ts-activity-pick').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            document.querySelectorAll('.ts-activity-pick').forEach(function(x) {
-                x.style.background = '';
-                x.style.color = '';
-            });
-            btn.style.background = '#67b0d6';
-            btn.style.color = '#ffffff';
-            if (actSelect) {
-                actSelect.value = btn.getAttribute('data-activity-val') || '';
-            }
+    // Live In / Out hours calculation for all Time Sheet rows (12h AM/PM or 24h)
+    function parseTimeToMinutes(raw) {
+        if (!raw) return null;
+        var s = raw.trim().toUpperCase();
+        if (!s || s === ':') return null;
+        var m = s.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/);
+        if (!m) return null;
+        var hh = parseInt(m[1], 10);
+        var mm = parseInt(m[2], 10);
+        var ap = m[3];
+        if (mm < 0 || mm > 59 || hh < 0 || hh > 23) return null;
+        if (ap === 'PM' && hh < 12) hh += 12;
+        if (ap === 'AM' && hh === 12) hh = 0;
+        return hh * 60 + mm;
+    }
+    function updateRowTotal(row) {
+        var inEl = row.querySelector('.ts-row-in');
+        var outEl = row.querySelector('.ts-row-out');
+        var totEl = row.querySelector('.ts-row-total');
+        if (!inEl || !outEl || !totEl) return;
+        var m1 = parseTimeToMinutes(inEl.value);
+        var m2 = parseTimeToMinutes(outEl.value);
+        if (m1 === null || m2 === null) {
+            totEl.textContent = '0.00';
+            return;
+        }
+        var diff = Math.max(0, (m2 - m1) / 60.0);
+        totEl.textContent = diff.toFixed(2);
+    }
+    document.querySelectorAll('.ts-entry-row').forEach(function(row) {
+        row.querySelectorAll('.ts-row-in, .ts-row-out').forEach(function(inp) {
+            inp.addEventListener('input', function() { updateRowTotal(row); });
+            inp.addEventListener('change', function() { updateRowTotal(row); });
         });
     });
 
-    // Live In / Out hours calculation
+    // Reveal quick-row Total/Note/Save controls once user enters data
+    var actSelect = document.getElementById('tsActivitySelect');
     var inInput = document.getElementById('tsCheckInInput');
     var outInput = document.getElementById('tsCheckOutInput');
     var liveTotal = document.getElementById('tsLiveRowTotal');
-    function recalcHours() {
-        if (!inInput || !outInput || !liveTotal) return;
-        if (!inInput.value || !outInput.value) {
-            liveTotal.textContent = '0.00';
-            return;
-        }
-        var p1 = inInput.value.split(':');
-        var p2 = outInput.value.split(':');
-        var m1 = parseInt(p1[0], 10) * 60 + parseInt(p1[1], 10);
-        var m2 = parseInt(p2[0], 10) * 60 + parseInt(p2[1], 10);
-        var diff = Math.max(0, (m2 - m1) / 60.0);
-        liveTotal.textContent = diff.toFixed(2);
-    }
-    if (inInput) inInput.addEventListener('change', recalcHours);
-    if (outInput) outInput.addEventListener('change', recalcHours);
-
     var noteBtn = document.getElementById('tsToggleNoteBtn');
+    var saveInlineBtn = document.querySelector('.ts-inline-save-btn');
+    function syncQuickRowControls() {
+        var hasData = Boolean(
+            (actSelect && actSelect.value) ||
+            (inInput && inInput.value.trim()) ||
+            (outInput && outInput.value.trim())
+        );
+        [liveTotal, noteBtn, saveInlineBtn].forEach(function(el) {
+            if (el) el.classList.toggle('d-none', !hasData);
+        });
+    }
+    [actSelect, inInput, outInput].forEach(function(el) {
+        if (el) {
+            el.addEventListener('input', syncQuickRowControls);
+            el.addEventListener('change', syncQuickRowControls);
+        }
+    });
+
     var noteRow = document.getElementById('tsNoteInputRow');
     if (noteBtn && noteRow) {
         noteBtn.addEventListener('click', function() {
             noteRow.classList.toggle('d-none');
         });
     }
+    document.querySelectorAll('.ts-toggle-existing-note').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var targetId = btn.getAttribute('data-note-target');
+            var el = targetId ? document.getElementById(targetId) : null;
+            if (el) el.classList.toggle('d-none');
+        });
+    });
 
     var topSaveBtn = document.getElementById('ksTopSaveChangesBtn');
     if (topSaveBtn) {
         topSaveBtn.addEventListener('click', function() {
+            var tsAction = document.getElementById('tsFormActionInput');
+            if (tsAction) tsAction.value = 'save_timesheet_entry';
             var activeTopPane = document.querySelector('.staff-tab-pane:not(.d-none)');
             if (!activeTopPane) return;
             var visibleSub = activeTopPane.querySelector('.staff-subpane:not(.d-none) form, .staff-time-subpane:not(.d-none) form, form');
