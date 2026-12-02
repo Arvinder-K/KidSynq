@@ -1388,21 +1388,26 @@ class FamilyDetailView(StaffRequiredMixin, View):
     def _parse_child_notes(notes_str):
         program_val = 'Daycare'
         school_val = 'Not in school'
+        school_name_val = ''
         for line in (notes_str or '').splitlines():
             clean = line.strip()
             if clean.startswith('Program:'):
                 program_val = clean.split(':', 1)[1].strip() or 'Daycare'
             elif clean.startswith('School:'):
                 school_val = clean.split(':', 1)[1].strip() or 'Not in school'
-        return {'program': program_val, 'school': school_val}
+            elif clean.startswith('SchoolName:'):
+                school_name_val = clean.split(':', 1)[1].strip()
+        return {'program': program_val, 'school': school_val, 'school_name': school_name_val}
 
     @staticmethod
-    def _build_child_notes(program_val, school_val):
+    def _build_child_notes(program_val, school_val, school_name_val=''):
         parts = []
         if program_val:
             parts.append(f"Program: {program_val}")
         if school_val:
             parts.append(f"School: {school_val}")
+        if school_name_val:
+            parts.append(f"SchoolName: {school_name_val}")
         return '\n'.join(parts)
 
     def _upsert_parent(self, family, daycare, data, role):
@@ -1525,6 +1530,7 @@ class FamilyDetailView(StaffRequiredMixin, View):
                 'tab_key': tab_key,
                 'program_name': parsed_notes['program'],
                 'school_status': parsed_notes['school'],
+                'school_name': parsed_notes['school_name'],
                 'classroom': stu.classroom,
                 'subsidies': list(ChildSubsidyProfile.objects.filter(student=stu, is_active=True)),
                 'consents': list(ConsentFormAssignment.objects.filter(student=stu).select_related('consent_form')[:10]),
@@ -1683,7 +1689,10 @@ class FamilyDetailView(StaffRequiredMixin, View):
                 student.gender = request.POST.get('gender', student.gender or 'unspecified').strip()
                 parsed = self._parse_child_notes(student.administrative_notes)
                 school_val = request.POST.get('school_status', parsed['school']).strip()
-                student.administrative_notes = self._build_child_notes(parsed['program'], school_val)
+                school_name_val = request.POST.get('school_name', '').strip()
+                student.administrative_notes = self._build_child_notes(
+                    parsed['program'], school_val, school_name_val
+                )
                 student.save()
                 messages.success(request, f"Saved profile details for {student.first_name}.")
                 subtab = 'profile'
@@ -1697,7 +1706,9 @@ class FamilyDetailView(StaffRequiredMixin, View):
             elif action == 'update_child_enrolment':
                 parsed = self._parse_child_notes(student.administrative_notes)
                 program_val = request.POST.get('program', parsed['program']).strip()
-                student.administrative_notes = self._build_child_notes(program_val, parsed['school'])
+                student.administrative_notes = self._build_child_notes(
+                    program_val, parsed['school'], parsed['school_name']
+                )
                 student.status = request.POST.get('status', student.status).strip() or 'Active'
                 joining = request.POST.get('joining_date', '').strip()
                 admission = request.POST.get('admission_date', '').strip()

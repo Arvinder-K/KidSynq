@@ -1068,13 +1068,36 @@
             <span class="ts-subnav-title">Agency Menu</span>
             <button type="button" class="ts-subnav-close" aria-label="Close Agency Menu" title="Close"><i class="bi bi-x-lg"></i></button>
         </div>
-        <a href="{% url 'daycare_compliance' %}" class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_compliance' %}active{% endif %}">
-            <i class="bi bi-patch-check"></i> <span>Compliance &amp; Audits</span>
+        <a href="{% url 'daycare_classroom_new' %}" class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_classroom_new' %}active{% endif %}">
+            <i class="bi bi-plus-circle-fill"></i> <span>New Dayhome</span>
         </a>
-        <a href="{% url 'daycare_subsidies' %}" class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_subsidies' %}active{% endif %}">
-            <i class="bi bi-bank"></i> <span>CWELCC &amp; Subsidies</span>
+        <a href="{% url 'daycare_communication' %}" class="ts-sub-action {% if request.resolver_match.url_name == 'daycare_communication' %}active{% endif %}">
+            <i class="bi bi-envelope-fill"></i> <span>Email Providers</span>
         </a>
         <div class="ts-sub-divider"></div>
+        <a href="{% url 'daycare_employees' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_employees' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-stack"></i> Consultant Workload</span>
+        </a>
+        <a href="{% url 'daycare_classrooms' %}?type=dayhome" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_classrooms' and request.GET.type == 'dayhome' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-search"></i> Dayhome Search</span>
+        </a>
+        <a href="{% url 'daycare_attendance' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_attendance' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-check2-square"></i> Unconfirmed Attendance</span>
+        </a>
+        <div class="ts-sub-divider"></div>
+        <a href="{% url 'daycare_timesheets' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_timesheets' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-calculator"></i> Calculate Provider Pay</span>
+        </a>
+        <a href="{% url 'daycare_payments' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_payments' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-cash-coin"></i> Record Provider Payments</span>
+        </a>
+        <div class="ts-sub-divider"></div>
+        <a href="{% url 'daycare_compliance' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_compliance' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-patch-check"></i> Compliance &amp; Audits</span>
+        </a>
+        <a href="{% url 'daycare_subsidies' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_subsidies' %}active{% endif %}">
+            <span class="ts-status-left"><i class="bi bi-bank"></i> CWELCC &amp; Subsidies</span>
+        </a>
         <a href="{% url 'daycare_ratio_rules' %}" class="ts-status-item {% if request.resolver_match.url_name == 'daycare_ratio_rules' %}active{% endif %}">
             <span class="ts-status-left"><i class="bi bi-shield-check"></i> Provincial Ratio Rules</span>
         </a>
@@ -1083,15 +1106,6 @@
         </a>
         <a href="{% url 'daycare_admissions' %}" class="ts-status-item">
             <span class="ts-status-left"><i class="bi bi-inbox"></i> Admissions Pipeline</span>
-        </a>
-        <a href="{% url 'daycare_classrooms' %}" class="ts-status-item">
-            <span class="ts-status-left"><i class="bi bi-search"></i> Dayhome Search</span>
-        </a>
-        <a href="{% url 'daycare_employees' %}" class="ts-status-item">
-            <span class="ts-status-left"><i class="bi bi-briefcase"></i> Consultant Workloads</span>
-        </a>
-        <a href="{% url 'daycare_payments' %}" class="ts-status-item">
-            <span class="ts-status-left"><i class="bi bi-cash-coin"></i> Provider Payments</span>
         </a>
         <a href="{% url 'daycare_documents' %}" class="ts-status-item">
             <span class="ts-status-left"><i class="bi bi-folder2-open"></i> Licensing Records</span>
