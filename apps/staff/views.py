@@ -544,7 +544,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet{suffix}"
             )
 
-        elif action == 'switch_timesheet_activity':
+        elif action in ('start_timesheet_entry', 'switch_timesheet_activity'):
             ts_date = self._parse_ts_date(request.POST.get('timesheet_date', '').strip())
             now_local = self._current_client_time(request)
             activity_val = request.POST.get('activity', '').strip()
@@ -555,6 +555,12 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             ).update(check_out_time=now_local, status='CLOCKED_OUT')
 
             classroom_obj, notes_str = self._resolve_timesheet_activity(daycare, activity_val)
+            if not classroom_obj and not notes_str and action == 'start_timesheet_entry':
+                primary = ClassroomTeacherAssignment.objects.filter(
+                    employee=emp, status='Active'
+                ).select_related('classroom').first()
+                if primary and primary.classroom:
+                    classroom_obj = primary.classroom
 
             StaffAttendance.objects.create(
                 daycare=daycare,
@@ -567,7 +573,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 notes=notes_str,
                 logged_by=request.user,
             )
-            label = classroom_obj.room_name if classroom_obj else (notes_str.replace('Activity: ', '') or 'Activity')
+            label = classroom_obj.room_name if classroom_obj else (notes_str.replace('Activity: ', '') or 'Shift')
             messages.success(request, f"Now tracking '{label}' for {emp.first_name}.")
             return redirect(
                 f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab=time&timesubtab=timesheet&date={ts_date.isoformat()}"

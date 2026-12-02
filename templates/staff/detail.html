@@ -212,6 +212,25 @@
     justify-content: center;
     font-size: 13px;
 }
+.ts-start-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1.5px solid #16a34a;
+    color: #16a34a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 0 1px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.ts-start-btn:hover {
+    background: #dcfce7;
+    transform: scale(1.06);
+}
 .ts-side-item.active {
     background: #8ad2ea !important;
     color: #1e293b !important;
@@ -619,6 +638,9 @@
                                 <span class="badge rounded-pill border fw-medium" style="background: #f8fafc; color: #64748b; font-size: 11px;">
                                     <i class="bi bi-stop-circle me-1"></i>Stopped
                                 </span>
+                                <button type="button" id="tsHeaderStartBtn" class="btn btn-success btn-sm py-0 px-2 fw-semibold ts-start-trigger" style="font-size: 11px; border-radius: 999px;">
+                                    <i class="bi bi-play-fill me-1"></i>Start
+                                </button>
                                 {% endif %}
                             </div>
                             <div class="dropdown">
@@ -727,7 +749,13 @@
                                                     <option value="admin:Staff Meeting">Staff Meeting</option>
                                                 </select>
                                             </td>
-                                            <td></td>
+                                            <td class="text-center">
+                                                {% if not is_tracking_active %}
+                                                <button type="submit" class="ts-start-btn ts-start-trigger" title="Start tracking time">
+                                                    <i class="bi bi-play-fill"></i>
+                                                </button>
+                                                {% endif %}
+                                            </td>
                                             <td class="text-center">
                                                 <input type="text" name="check_in" id="tsCheckInInput" class="ts-time-box ts-row-in" placeholder=":">
                                             </td>
@@ -1328,6 +1356,24 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     document.querySelectorAll('.ts-side-item, .ts-stop-btn').forEach(function(btn) {
         btn.addEventListener('click', stampClientTimes);
+    });
+    document.querySelectorAll('.ts-start-trigger').forEach(function(btn) {
+        btn.addEventListener('click', function(ev) {
+            stampClientTimes();
+            var tsAction = document.getElementById('tsFormActionInput');
+            if (tsAction) tsAction.value = 'start_timesheet_entry';
+            if (btn.type === 'button') {
+                ev.preventDefault();
+                var form = document.getElementById('staffTimeSheetForm');
+                if (form) {
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
+                }
+            }
+        });
     });
 
     var topSaveBtn = document.getElementById('ksTopSaveChangesBtn');
