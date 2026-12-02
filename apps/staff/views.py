@@ -131,8 +131,21 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 'expiring_soon': expiring_soon,
             })
 
+        all_employees = Employee.objects.filter(daycare=daycare).order_by('first_name', 'last_name')
+        active_tab = request.GET.get('tab', 'profile').strip().lower()
+        if active_tab not in ('profile', 'time', 'notes', 'reports'):
+            active_tab = 'profile'
+        active_subtab = request.GET.get('subtab', 'personal').strip().lower()
+        valid_subtabs = (
+            'personal', 'employment', 'education', 'admin_records',
+            'contacts', 'payroll_deposit', 'checklist'
+        )
+        if active_subtab not in valid_subtabs:
+            active_subtab = 'personal'
+
         return render(request, self.template_name, {
             'employee': emp,
+            'all_employees': all_employees,
             'credentials': credentials,
             'credential_items': valid_creds,
             'credential_types': credential_types,
@@ -144,6 +157,8 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             'has_login': has_login,
             'linked_user': linked_user,
             'today': today,
+            'active_tab': active_tab,
+            'active_subtab': active_subtab,
         })
 
     def post(self, request, pk):
@@ -196,15 +211,19 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             ECECredential.objects.filter(pk=cred_id, employee=emp).delete()
             messages.success(request, "Certificate record removed.")
 
+        elif action == 'toggle_status':
+            emp.status = 'inactive' if (emp.status or 'active').lower() == 'active' else 'active'
+            emp.save(update_fields=['status', 'updated_at'])
+            messages.success(request, f"{emp.first_name} {emp.last_name} marked as {emp.status.upper()}.")
+
         elif action == 'update_info':
             first_name = request.POST.get('first_name', '').strip()
             last_name = request.POST.get('last_name', '').strip()
-            preferred_name = request.POST.get('preferred_name', '').strip()
             email = request.POST.get('email', '').strip()
-            phone = request.POST.get('phone', '').strip()
-            role = request.POST.get('role', '').strip()
-            job_title = request.POST.get('job_title', '').strip()
-            employment_type = request.POST.get('employment_type', 'Full-Time').strip()
+            phone = (
+                request.POST.get('phone', '').strip()
+                or request.POST.get('home_phone', '').strip()
+            )
             hire_date_str = request.POST.get('hire_date', '').strip()
             dob_str = request.POST.get('date_of_birth', '').strip()
             classroom_id = request.POST.get('classroom_id')
@@ -213,15 +232,17 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 emp.first_name = first_name
             if last_name:
                 emp.last_name = last_name
-            emp.preferred_name = preferred_name or None
-            if email:
-                emp.email = email
-            if phone:
-                emp.phone = phone
-            if role:
-                emp.role = role
-            emp.job_title = job_title or role
-            emp.employment_type = employment_type
+            if 'preferred_name' in request.POST:
+                emp.preferred_name = request.POST.get('preferred_name', '').strip() or None
+            if 'email' in request.POST:
+                emp.email = email or None
+            if 'phone' in request.POST or 'home_phone' in request.POST:
+                emp.phone = phone or None
+            if 'role' in request.POST and request.POST.get('role', '').strip():
+                emp.role = request.POST.get('role', '').strip()
+                emp.job_title = request.POST.get('job_title', '').strip() or emp.role
+            if 'employment_type' in request.POST:
+                emp.employment_type = request.POST.get('employment_type', 'Full-Time').strip() or 'Full-Time'
 
             if hire_date_str:
                 try:
@@ -326,7 +347,14 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             emp.user.save()
             messages.success(request, f"Password for {emp.first_name} {emp.last_name} reset to '{new_password}'.")
 
-        return redirect(reverse('daycare_employee_detail', kwargs={'pk': pk}))
+        tab_redirect = request.POST.get('tab', 'profile').strip().lower()
+        subtab_redirect = request.POST.get('subtab', 'personal').strip().lower()
+        if action in ('add_credential', 'delete_credential'):
+            tab_redirect = 'profile'
+            subtab_redirect = 'education'
+        return redirect(
+            f"{reverse('daycare_employee_detail', kwargs={'pk': pk})}?tab={tab_redirect}&subtab={subtab_redirect}"
+        )
 
 class StaffDashboardView(StaffRequiredMixin, View):
     template_name = 'staff/dashboard.html'
