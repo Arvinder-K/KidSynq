@@ -1,0 +1,1091 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KidSynq · Purpose-Driven Childcare Management Software</title>
+    <meta name="description" content="KidSynq transforms administrative tasks into seamless, time-saving experiences: automated child attendance, educator ratios, CWELCC billing, staff scheduling, and parent communication." />
+
+    <!-- Google Fonts: Gabarito (KinderLogix Primary) & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap 5.3.3 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        :root {
+            /* KinderLogix Design System Palette */
+            --kl-primary: #27485E;           /* Deep Slate Navy (Brand Primary) */
+            --kl-primary-dark: #06283F;      /* Deep Midnight */
+            --kl-secondary: #3D698B;        /* Steel Ocean Blue */
+            --kl-accent: #D34371;           /* Vibrant Magenta / Coral Pink (Action CTA) */
+            --kl-accent-hover: #b8335e;
+            --kl-aqua: #BCE4E9;             /* Soft Sky Aqua */
+            --kl-aqua-light: #f0f9fa;
+            --kl-sage: #95BCC5;             /* Muted Teal */
+            --kl-peach: #FFBC7D;            /* Warm Apricot */
+            
+            --kl-text-dark: #27485E;
+            --kl-text-muted: #5a7689;
+            --kl-bg-light: #f7fbfd;
+            --kl-border-light: #e2eef2;
+
+            --kl-font-brand: 'Gabarito', sans-serif;
+            --kl-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            background: #ffffff;
+            color: var(--kl-text-dark);
+            font-family: var(--kl-font-body);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: var(--kl-font-brand);
+            color: var(--kl-primary);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        h1.hero-title {
+            font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+            font-weight: 800;
+            line-height: 1.18;
+            color: var(--kl-primary);
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.25;
+            color: var(--kl-primary);
+        }
+
+        .section-subtitle {
+            color: var(--kl-text-muted);
+            font-size: 1.08rem;
+            line-height: 1.6;
+        }
+
+        /* Top Announcement / Contact Bar (KinderLogix Top Strip) */
+        .kl-topbar {
+            background: linear-gradient(225deg, #27485E 0%, #06283F 100%);
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 13px;
+            font-family: var(--kl-font-brand);
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .kl-topbar a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .kl-topbar a:hover {
+            color: var(--kl-aqua);
+        }
+
+        /* Main Navigation (Clean White KinderLogix Style) */
+        .kl-navbar {
+            background: #ffffff;
+            box-shadow: 0 2px 14px rgba(39, 72, 94, 0.06);
+            border-bottom: 1px solid var(--kl-border-light);
+            position: sticky;
+            top: 0;
+            z-index: 1040;
+            transition: all 0.25s ease;
+        }
+
+        .kl-nav-link {
+            font-family: var(--kl-font-brand);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--kl-primary);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .kl-nav-link:hover, .kl-nav-link:focus {
+            color: var(--kl-accent);
+            background: var(--kl-aqua-light);
+        }
+
+        /* KinderLogix Buttons */
+        .btn-kl-accent {
+            background-color: var(--kl-accent);
+            color: #ffffff !important;
+            font-family: var(--kl-font-brand);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border: 2px solid var(--kl-accent);
+            border-radius: 8px;
+            padding: 10px 22px;
+            transition: all 0.22s ease-in-out;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(211, 67, 113, 0.28);
+        }
+
+        .btn-kl-accent:hover {
+            background-color: var(--kl-aqua);
+            color: var(--kl-accent) !important;
+            border-color: var(--kl-aqua);
+            box-shadow: 0 6px 18px rgba(188, 228, 233, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-kl-navy {
+            background-color: var(--kl-primary);
+            color: #ffffff !important;
+            font-family: var(--kl-font-brand);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border: 2px solid var(--kl-primary);
+            border-radius: 8px;
+            padding: 10px 22px;
+            transition: all 0.22s ease-in-out;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(39, 72, 94, 0.2);
+        }
+
+        .btn-kl-navy:hover {
+            background-color: var(--kl-secondary);
+            border-color: var(--kl-secondary);
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-kl-outline {
+            background-color: transparent;
+            color: var(--kl-primary) !important;
+            font-family: var(--kl-font-brand);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border: 2px solid var(--kl-primary);
+            border-radius: 8px;
+            padding: 10px 20px;
+            transition: all 0.22s ease-in-out;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-kl-outline:hover {
+            background-color: var(--kl-primary);
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+
+        /* Pill Badges */
+        .kl-badge {
+            font-family: var(--kl-font-brand);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kl-badge-aqua {
+            background-color: var(--kl-aqua);
+            color: var(--kl-primary);
+        }
+
+        .kl-badge-accent {
+            background-color: #fdf0f4;
+            color: var(--kl-accent);
+            border: 1px solid #f8b4cb;
+        }
+
+        /* Cards & Containers */
+        .kl-card {
+            background: #ffffff;
+            border: 1px solid var(--kl-border-light);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(39, 72, 94, 0.05);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kl-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--kl-sage);
+            box-shadow: 0 16px 36px rgba(39, 72, 94, 0.1);
+        }
+
+        .kl-card-interactive {
+            border-top: 4px solid var(--kl-accent);
+        }
+
+        .kl-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .icon-bg-primary { background: #eaf1f5; color: var(--kl-primary); }
+        .icon-bg-accent { background: #fdf0f4; color: var(--kl-accent); }
+        .icon-bg-aqua { background: var(--kl-aqua); color: var(--kl-primary); }
+        .icon-bg-peach { background: #fff4ea; color: #ea7825; }
+
+        /* Mockup Frame */
+        .kl-mockup-frame {
+            background: #ffffff;
+            border: 1px solid var(--kl-border-light);
+            border-radius: 20px;
+            box-shadow: 0 20px 48px rgba(39, 72, 94, 0.12);
+            overflow: hidden;
+        }
+
+        .kl-mockup-top {
+            background: linear-gradient(225deg, #27485E 0%, #06283F 100%);
+            padding: 14px 20px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kl-mockup-body {
+            padding: 24px;
+            background: var(--kl-bg-light);
+        }
+
+        /* Stats Strip */
+        .kl-stats-strip {
+            background: #ffffff;
+            border-top: 1px solid var(--kl-border-light);
+            border-bottom: 1px solid var(--kl-border-light);
+            padding: 3rem 0;
+        }
+
+        .kl-stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .kl-stat-number {
+            font-family: var(--kl-font-brand);
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--kl-accent);
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .kl-stat-label {
+            font-family: var(--kl-font-brand);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--kl-text-muted);
+        }
+
+        /* How it works steps */
+        .kl-step-number {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--kl-aqua);
+            color: var(--kl-primary);
+            font-family: var(--kl-font-brand);
+            font-weight: 800;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        /* Pre-Footer CTA */
+        .kl-cta-banner {
+            background: linear-gradient(225deg, #27485E 0%, #06283F 100%);
+            color: #ffffff;
+            border-radius: 24px;
+            padding: 4.5rem 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Footer */
+        .kl-footer {
+            background: #f7fbfd;
+            border-top: 1px solid var(--kl-border-light);
+            padding: 4.5rem 0 2.5rem 0;
+            color: var(--kl-text-dark);
+        }
+
+        .kl-footer-heading {
+            font-family: var(--kl-font-brand);
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--kl-primary);
+            margin-bottom: 1.25rem;
+        }
+
+        .kl-footer-link {
+            color: var(--kl-text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 0.65rem;
+            transition: color 0.2s ease;
+        }
+
+        .kl-footer-link:hover {
+            color: var(--kl-accent);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Announcement & Quick Contact Bar (KinderLogix Top Strip) -->
+    <div class="kl-topbar d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-4">
+                <span><i class="bi bi-shield-check me-1" style="color: var(--kl-aqua);"></i> Compliant with Provincial Childcare Licensing &amp; CWELCC Subsidies</span>
+                <span><i class="bi bi-clock-history me-1" style="color: var(--kl-peach);"></i> 99.9% Uptime SLA</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="tel:18005437967"><i class="bi bi-telephone-fill me-1"></i> 1-800-KID-SYNQ</a>
+                <span class="opacity-25">|</span>
+                <a href="{% url 'daycare_chat' %}"><i class="bi bi-stars me-1" style="color: var(--kl-peach);"></i> Live AI Copilot</a>
+                <span class="opacity-25">|</span>
+                <a href="{% url 'login' %}?type=daycare" class="fw-bold" style="color: var(--kl-aqua);">Staff Portal &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="kl-navbar">
+        <div class="container py-2.5 d-flex align-items-center justify-content-between">
+            <!-- Brand Logo -->
+            <a href="{% url 'home' %}" class="d-flex align-items-center gap-2.5 text-decoration-none">
+                <div class="rounded-3 d-flex align-items-center justify-content-center text-white" 
+                     style="width: 42px; height: 42px; background: linear-gradient(135deg, #27485E 0%, #3D698B 100%); font-family: var(--kl-font-brand); font-weight: 800; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(39, 72, 94, 0.25);">
+                    K
+                </div>
+                <div>
+                    <span class="fw-bold fs-4 font-heading text-slate-900 d-block lh-1">
+                        Kid<span style="color: var(--kl-accent);">Synq</span>
+                    </span>
+                    <span style="font-family: var(--kl-font-brand); font-size: 0.68rem; font-weight: 700; color: var(--kl-text-muted); letter-spacing: 0.08em; text-transform: uppercase;">
+                        Early Learning OS
+                    </span>
+                </div>
+            </a>
+
+            <!-- Navigation Links Matching KinderLogix Menu -->
+            <nav class="d-none d-lg-flex align-items-center gap-2">
+                <!-- Features Dropdown -->
+                <div class="dropdown">
+                    <a href="#features" class="kl-nav-link dropdown-toggle" id="featuresDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        Software Features
+                    </a>
+                    <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2" aria-labelledby="featuresDropdown" style="min-width: 260px;">
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#features"><i class="bi bi-pencil-square text-primary me-2"></i> Childcare Registration</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#features"><i class="bi bi-clock-history text-primary me-2"></i> Child Attendance Tracking</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#features"><i class="bi bi-shield-check text-primary me-2"></i> Childcare Reporting &amp; Ratios</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#features"><i class="bi bi-people text-primary me-2"></i> Staff Management &amp; Leaves</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#features"><i class="bi bi-cash-stack text-primary me-2"></i> Finance &amp; Automated Billing</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#features"><i class="bi bi-chat-heart text-primary me-2"></i> Parent Engagement (Connect)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Clients Dropdown -->
+                <div class="dropdown">
+                    <a href="#clients" class="kl-nav-link dropdown-toggle" id="clientsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        Our Clients
+                    </a>
+                    <ul class="dropdown-menu border-0 shadow-lg rounded-3 py-2" aria-labelledby="clientsDropdown" style="min-width: 250px;">
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#clients"><i class="bi bi-buildings text-primary me-2"></i> Multi-Site Corporations</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#clients"><i class="bi bi-building text-primary me-2"></i> Licensed Daycare Centres</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#clients"><i class="bi bi-backpack text-primary me-2"></i> Pre-School Programs</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#clients"><i class="bi bi-sun text-primary me-2"></i> Out-of-School Care Programs</a></li>
+                        <li><a class="dropdown-item py-2 fw-semibold" href="#clients"><i class="bi bi-house-heart text-primary me-2"></i> Dayhome Agencies</a></li>
+                    </ul>
+                </div>
+
+                <a href="#how-it-works" class="kl-nav-link">How It Works</a>
+                <a href="#portals" class="kl-nav-link">Portals</a>
+                <a href="{% url 'daycare_chat' %}" class="kl-nav-link text-primary"><i class="bi bi-stars text-warning me-1"></i> AI Copilot</a>
+            </nav>
+
+            <!-- Call to Actions -->
+            <div class="d-flex align-items-center gap-2.5">
+                {% if user_is_authenticated %}
+                    <a href="{% url 'dashboard_router' %}" class="btn-kl-navy">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>My Dashboard</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-kl-outline d-none d-sm-inline-flex">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Log In</span>
+                    </a>
+                    <a href="{% url 'login' %}?type=daycare" class="btn-kl-accent">
+                        <span>Get a Demo</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Flow -->
+    <main>
+        <!-- Hero Section (KinderLogix Signature Headline & Structure) -->
+        <section class="py-5 py-lg-6" style="background: linear-gradient(180deg, #ffffff 0%, var(--kl-bg-light) 100%);">
+            <div class="container py-lg-4">
+                <div class="row align-items-center g-5">
+                    <!-- Left Hero Copy -->
+                    <div class="col-12 col-lg-7">
+                        <div class="mb-3">
+                            <span class="kl-badge kl-badge-aqua">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Purpose-Driven Childcare Management Software
+                            </span>
+                        </div>
+
+                        <!-- KinderLogix Signature Headline -->
+                        <h1 class="hero-title mb-3">
+                            Get back to what matters with childcare management software that handles the rest.
+                        </h1>
+
+                        <p class="lead text-muted mb-4" style="font-size: 1.15rem; line-height: 1.65; color: var(--kl-text-muted) !important;">
+                            KidSynq transforms administrative tasks into seamless, time-saving experiences, giving center directors, educators, and parents back control to focus on quality early childhood learning.
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-wrap gap-3 mb-4">
+                            <a href="{% url 'login' %}?type=daycare" class="btn-kl-accent btn-lg">
+                                <span>Get a Personalized Demo</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+
+                            <a href="{% url 'login' %}?type=daycare" class="btn-kl-navy btn-lg">
+                                <i class="bi bi-building"></i>
+                                <span>Daycare Staff Portal</span>
+                            </a>
+
+                            <a href="{% url 'login' %}?type=family" class="btn-kl-outline btn-lg">
+                                <i class="bi bi-heart-fill text-danger"></i>
+                                <span>Parent Login</span>
+                            </a>
+                        </div>
+
+                        <!-- Trust Checkmarks -->
+                        <div class="d-flex flex-wrap gap-4 pt-3 border-top border-slate-200 small fw-semibold" style="color: var(--kl-text-muted);">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span>Provincial Child-to-Staff Ratio Alerts</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span>CWELCC 52.75% Subsidy Invoicing</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span>Multi-Tenant &amp; Multi-Room Audits</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero App Interface Mockup -->
+                    <div class="col-12 col-lg-5">
+                        <div class="kl-mockup-frame">
+                            <div class="kl-mockup-top">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: var(--kl-aqua);"></span>
+                                    <span class="fw-bold small" style="font-family: var(--kl-font-brand); letter-spacing: 0.04em;">SUNNY DAYS ACADEMY · LIVE OPERATIONS</span>
+                                </div>
+                                <span class="badge rounded-pill bg-light text-dark fw-bold" style="font-size: 11px;">
+                                    Ratio Compliant
+                                </span>
+                            </div>
+
+                            <div class="kl-mockup-body">
+                                <!-- Ratio Status Card -->
+                                <div class="p-3 bg-white rounded-3 border mb-3 shadow-xs">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="small fw-bold text-uppercase" style="color: var(--kl-primary); font-family: var(--kl-font-brand); font-size: 11px;">
+                                            Classroom Child-to-Staff Ratios
+                                        </span>
+                                        <span class="badge bg-success bg-opacity-10 text-success fw-bold">Live Sensor</span>
+                                    </div>
+                                    <div class="row g-2 text-center">
+                                        <div class="col-4">
+                                            <div class="p-2 bg-light rounded-2 border">
+                                                <div class="fw-bold" style="color: var(--kl-primary);">Infant (1:3)</div>
+                                                <div class="small text-success fw-bold">6 / 2 Staff</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="p-2 bg-light rounded-2 border">
+                                                <div class="fw-bold" style="color: var(--kl-primary);">Toddler (1:5)</div>
+                                                <div class="small text-success fw-bold">14 / 3 Staff</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="p-2 bg-light rounded-2 border">
+                                                <div class="fw-bold" style="color: var(--kl-primary);">Preschool (1:8)</div>
+                                                <div class="small text-success fw-bold">22 / 3 Staff</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Live Student Record Preview -->
+                                <div class="p-3 bg-white rounded-3 border mb-3 shadow-xs">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                             style="width: 44px; height: 44px; background: var(--kl-secondary); font-size: 16px;">
+                                            ND
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-0 fw-bold" style="color: var(--kl-primary);">Noah Davis</h6>
+                                                <span class="badge bg-success bg-opacity-10 text-success">Checked In (8:32 AM)</span>
+                                            </div>
+                                            <span class="small text-muted">Sunshine Toddlers · Lead: Sarah Jenkins</span>
+                                        </div>
+                                    </div>
+                                    <hr class="my-2 text-muted opacity-25">
+                                    <div class="d-flex justify-content-between small text-muted">
+                                        <span>CWELCC Subsidy: <strong>52.75% Applied</strong></span>
+                                        <span>Tuition Status: <strong class="text-success">Paid in Full</strong></span>
+                                    </div>
+                                </div>
+
+                                <!-- AI Operations Assistant Snippet -->
+                                <div class="p-3 bg-white rounded-3 border shadow-xs">
+                                    <div class="d-flex align-items-center gap-2 mb-1.5">
+                                        <i class="bi bi-stars text-warning fs-6"></i>
+                                        <span class="small fw-bold" style="font-family: var(--kl-font-brand); color: var(--kl-primary);">KidSynq Copilot Intelligence</span>
+                                    </div>
+                                    <p class="small text-muted mb-2">
+                                        "All 3 staff shifts covered today. No classroom ratio overages. 1 pending staff leave request."
+                                    </p>
+                                    <a href="{% url 'daycare_chat' %}" class="small text-decoration-none fw-bold" style="color: var(--kl-accent);">
+                                        Launch Interactive Operations Copilot &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Ribbon Matching KinderLogix -->
+        <section class="kl-stats-strip">
+            <div class="container">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-6 col-md-3">
+                        <div class="kl-stat-item">
+                            <div class="kl-stat-number">15+ hrs</div>
+                            <div class="kl-stat-label">Admin Time Saved Weekly</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kl-stat-item">
+                            <div class="kl-stat-number" style="color: var(--kl-primary);">100%</div>
+                            <div class="kl-stat-label">Ratio Regulatory Compliance</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kl-stat-item">
+                            <div class="kl-stat-number" style="color: var(--kl-secondary);">52.75%</div>
+                            <div class="kl-stat-label">Automated CWELCC Subsidy Deductions</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="kl-stat-item">
+                            <div class="kl-stat-number" style="color: var(--kl-accent);">24/7</div>
+                            <div class="kl-stat-label">Real-Time Parent Transparency</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Childcare Software Solutions Tailored For You (KinderLogix Audience Segments) -->
+        <section id="clients" class="py-5 py-lg-6" style="background: #ffffff;">
+            <div class="container py-lg-3">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <span class="kl-badge kl-badge-aqua mb-2">Tailored Solutions</span>
+                    <h2 class="section-title mb-3">Childcare Software Solutions Tailored For You</h2>
+                    <p class="section-subtitle">
+                        Whether you operate a multi-location childcare enterprise, an independent daycare, or a licensed home care network — KidSynq adapts to your workflows.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Segment 1: Multi-Site Corporations -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="kl-card p-4 h-100 d-flex flex-column kl-card-interactive">
+                            <div class="kl-icon-box icon-bg-primary">
+                                <i class="bi bi-buildings"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Multi-Site Childcare Corporations</h4>
+                            <p class="small text-muted flex-grow-1">
+                                Centralized administration, multi-center rollups, aggregated accounting ledgers, and enterprise ratio oversight.
+                            </p>
+                            <a href="{% url 'login' %}?type=daycare" class="fw-bold small text-decoration-none" style="color: var(--kl-accent);">
+                                Learn More &rarr;
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Segment 2: Independent Centers -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="kl-card p-4 h-100 d-flex flex-column kl-card-interactive">
+                            <div class="kl-icon-box icon-bg-accent">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Independent Owner / Operator Centres</h4>
+                            <p class="small text-muted flex-grow-1">
+                                An all-in-one daily solution for attendance, educator scheduling, parent communication, and instant fee invoicing.
+                            </p>
+                            <a href="{% url 'login' %}?type=daycare" class="fw-bold small text-decoration-none" style="color: var(--kl-accent);">
+                                Learn More &rarr;
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Segment 3: Pre-School Programs -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="kl-card p-4 h-100 d-flex flex-column kl-card-interactive">
+                            <div class="kl-icon-box icon-bg-aqua">
+                                <i class="bi bi-backpack"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Pre-School &amp; Early Learning</h4>
+                            <p class="small text-muted flex-grow-1">
+                                Flexible session scheduling, milestone development records, digital daily sheets, and interactive parent engagement.
+                            </p>
+                            <a href="{% url 'login' %}?type=daycare" class="fw-bold small text-decoration-none" style="color: var(--kl-accent);">
+                                Learn More &rarr;
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Segment 4: Dayhome Agencies & Out-of-School -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="kl-card p-4 h-100 d-flex flex-column kl-card-interactive">
+                            <div class="kl-icon-box icon-bg-peach">
+                                <i class="bi bi-house-heart"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Dayhome Agencies &amp; Out-of-School</h4>
+                            <p class="small text-muted flex-grow-1">
+                                Monitor home providers, manage complex provincial claims, verify before/after school arrival, and track timesheets.
+                            </p>
+                            <a href="{% url 'login' %}?type=daycare" class="fw-bold small text-decoration-none" style="color: var(--kl-accent);">
+                                Learn More &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Purpose-Driven Childcare Software Features (6 KinderLogix Core Pillars) -->
+        <section id="features" class="py-5 py-lg-6" style="background: var(--kl-bg-light); border-top: 1px solid var(--kl-border-light); border-bottom: 1px solid var(--kl-border-light);">
+            <div class="container py-lg-3">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <span class="kl-badge kl-badge-accent mb-2">Core Platform</span>
+                    <h2 class="section-title mb-3">Purpose-Driven Childcare Software Features</h2>
+                    <p class="section-subtitle">
+                        Built from the ground up to solve the specific operational, regulatory, and financial pain points of Canadian and North American early learning centers.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Feature 1: Childcare Registration -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 h-100">
+                            <div class="kl-icon-box icon-bg-primary">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Childcare Registration &amp; Waitlists</h4>
+                            <p class="small text-muted mb-0">
+                                Customizable online enrollment forms, digital signature consents, automated waitlist status tracking, and seamless document uploads.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2: Child Attendance Tracking -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 h-100">
+                            <div class="kl-icon-box icon-bg-aqua">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Child Attendance Tracking &amp; Ratios</h4>
+                            <p class="small text-muted mb-0">
+                                Contactless QR drop-off roll calls, real-time educator-to-child ratio compliance meters, and instant safe-arrival notifications.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3: Finance and Automated Billing -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 h-100">
+                            <div class="kl-icon-box icon-bg-accent">
+                                <i class="bi bi-credit-card-2-front"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Finance &amp; Automated Billing</h4>
+                            <p class="small text-muted mb-0">
+                                Recurring tuition billing, automated CWELCC 52.75% subsidy calculations, Interac e-Transfer reconciliations, and one-click tax receipts.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4: Staff Management & Leaves -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 h-100">
+                            <div class="kl-icon-box icon-bg-peach">
+                                <i class="bi bi-calendar2-check"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Staff Management &amp; Leave Requests</h4>
+                            <p class="small text-muted mb-0">
+                                Educator shift schedules, time-off request approval workflows, timecard punch clocks, and ECE certification renewal alerts.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 5: Parent Engagement (Connect) -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 h-100">
+                            <div class="kl-icon-box icon-bg-accent">
+                                <i class="bi bi-chat-heart"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Parent Engagement &amp; Daily Logs</h4>
+                            <p class="small text-muted mb-0">
+                                Real-time meal, nap, diaper, and activity updates directly to family phones with high-resolution photo sharing and incident logs.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 6: Childcare Reporting & Compliance -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 h-100">
+                            <div class="kl-icon-box icon-bg-primary">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                            <h4 class="h5 fw-bold mb-2">Compliance &amp; Government Reporting</h4>
+                            <p class="small text-muted mb-0">
+                                Instant generation of audit-ready provincial attendance logs, subsidy reconciliation summaries, and licensing documentation.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How KidSynq Works For Your Team (3 Steps Matching KinderLogix) -->
+        <section id="how-it-works" class="py-5 py-lg-6" style="background: #ffffff;">
+            <div class="container py-lg-3">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <span class="kl-badge kl-badge-aqua mb-2">Simple Onboarding</span>
+                    <h2 class="section-title mb-3">How KidSynq Works For Your Team</h2>
+                    <p class="section-subtitle">
+                        Switching to modern childcare software shouldn't disrupt your classrooms. We make transition fast, guided, and painless.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-4">
+                        <div class="p-4 rounded-3 h-100 text-center">
+                            <div class="kl-step-number mx-auto">1</div>
+                            <h4 class="h5 fw-bold mb-2">Set up your account with confidence</h4>
+                            <p class="small text-muted">
+                                We import your children, family accounts, classrooms, and fee schedules so you are ready on day one without manual data re-entry.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="p-4 rounded-3 h-100 text-center">
+                            <div class="kl-step-number mx-auto" style="background: var(--kl-peach); color: #ea7825;">2</div>
+                            <h4 class="h5 fw-bold mb-2">Train your team with tools that stick</h4>
+                            <p class="small text-muted">
+                                Educators learn the intuitive tablet interface in under 10 minutes. Minimal clicks mean teachers stay focused on the children.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="p-4 rounded-3 h-100 text-center">
+                            <div class="kl-step-number mx-auto" style="background: #fdf0f4; color: var(--kl-accent);">3</div>
+                            <h4 class="h5 fw-bold mb-2">Start saving hours across your operation</h4>
+                            <p class="small text-muted">
+                                Enjoy automated billing, instant provincial ratio protection, real-time family transparency, and seamless audit reporting.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Direct Portal Access Grid -->
+        <section id="portals" class="py-5 py-lg-6" style="background: var(--kl-bg-light); border-top: 1px solid var(--kl-border-light);">
+            <div class="container py-lg-3">
+                <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                    <span class="kl-badge kl-badge-accent mb-2">Unified Access</span>
+                    <h2 class="section-title mb-3">Dedicated Portals For Every User</h2>
+                    <p class="section-subtitle">
+                        Fast, secure access designed specifically for center directors, early childhood educators, and registered families.
+                    </p>
+                </div>
+
+                <div class="row g-4 justify-content-center">
+                    <!-- Portal 1: Daycare Admin -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 d-flex flex-column h-100">
+                            <div class="kl-icon-box icon-bg-primary">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">Daycare Admin Portal</h3>
+                            <p class="small text-muted flex-grow-1">
+                                Full control of classroom allocations, billing, CWELCC claims, staff scheduling, leave approvals, and provincial compliance.
+                            </p>
+                            <a href="{% url 'login' %}?type=daycare" class="btn-kl-navy w-100 justify-content-center mt-3">
+                                <span>Daycare Admin Sign In</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Portal 2: Staff & Educators -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 d-flex flex-column h-100">
+                            <div class="kl-icon-box icon-bg-aqua">
+                                <i class="bi bi-phone"></i>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">Staff &amp; Educator Portal</h3>
+                            <p class="small text-muted flex-grow-1">
+                                Tablet roll calls, live daily activity sheets, incident reports, time-clock punch cards, and personal time-off requests.
+                            </p>
+                            <a href="{% url 'login' %}?type=staff" class="btn-kl-outline w-100 justify-content-center mt-3">
+                                <span>Educator Sign In</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Portal 3: Family & Parents -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="kl-card p-4 d-flex flex-column h-100">
+                            <div class="kl-icon-box icon-bg-accent">
+                                <i class="bi bi-heart-fill"></i>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">Parent &amp; Family Portal</h3>
+                            <p class="small text-muted flex-grow-1">
+                                Check real-time daily reports, download fee receipts, manage authorized pickup guardians, and submit digital consent forms.
+                            </p>
+                            <a href="{% url 'login' %}?type=family" class="btn-kl-accent w-100 justify-content-center mt-3">
+                                <span>Family Portal Sign In</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Licensed Partner Daycares Section -->
+        {% if daycares %}
+        <section id="daycares" class="py-5 py-lg-6" style="background: #ffffff; border-top: 1px solid var(--kl-border-light);">
+            <div class="container">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                    <div>
+                        <span class="kl-badge kl-badge-aqua mb-2">Active Enrollment</span>
+                        <h2 class="h3 fw-bold mb-0">Licensed Daycare Centers Powered by KidSynq</h2>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    {% for d in daycares %}
+                    <div class="col-12 col-md-6">
+                        <div class="kl-card p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                <div>
+                                    <h4 class="h5 fw-bold mb-1" style="color: var(--kl-primary);">{{ d.name }}</h4>
+                                    <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i> Licensed Early Childhood Education Center</span>
+                                </div>
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1 small fw-bold">
+                                    Open Enrollment
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                Offers verified infant, toddler, and preschool childcare programs with CWELCC subsidy qualification and real-time family communication.
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'registration_landing' daycare_slug=d.id %}" class="btn-kl-accent btn-sm">
+                                    <span>Apply for Enrollment</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                                <a href="{% url 'registration_wizard' daycare_slug=d.id %}" class="btn-kl-outline btn-sm">
+                                    <span>Quick Registration</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Pre-Footer High-Conversion Banner (KinderLogix Style) -->
+        <section class="py-5 py-lg-6" style="background: #ffffff;">
+            <div class="container">
+                <div class="kl-cta-banner text-center text-lg-start">
+                    <div class="row align-items-center g-4">
+                        <div class="col-12 col-lg-8">
+                            <span class="kl-badge kl-badge-aqua mb-3">Transform Your Daycare</span>
+                            <h2 class="display-6 fw-bold text-white mb-3" style="text-transform: uppercase;">
+                                Ready to save hours each week on childcare administration?
+                            </h2>
+                            <p class="lead mb-0 text-white opacity-85" style="font-size: 1.15rem;">
+                                Join forward-thinking childcare centers across Canada and North America running on KidSynq.
+                            </p>
+                        </div>
+                        <div class="col-12 col-lg-4 text-lg-end">
+                            <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-3">
+                                <a href="{% url 'login' %}?type=daycare" class="btn-kl-accent btn-lg">
+                                    <span>Get a Demo Today</span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Global Professional Footer (Matching KinderLogix) -->
+    <footer class="kl-footer">
+        <div class="container">
+            <div class="row g-4 mb-5">
+                <!-- Col 1: Brand & Bio -->
+                <div class="col-12 col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="rounded-2 d-flex align-items-center justify-content-center text-white" 
+                             style="width: 32px; height: 32px; background: var(--kl-primary); font-family: var(--kl-font-brand); font-weight: 800; font-size: 1rem;">
+                            K
+                        </div>
+                        <span class="fw-bold fs-4 font-heading" style="color: var(--kl-primary);">Kid<span style="color: var(--kl-accent);">Synq</span></span>
+                    </div>
+                    <p class="small text-muted mb-3" style="line-height: 1.6;">
+                        KidSynq transforms administrative childcare tasks into seamless, time-saving experiences, giving center directors, educators, and parents back control to focus on what matters most.
+                    </p>
+                    <div class="small fw-semibold text-muted">
+                        <div><i class="bi bi-envelope me-1"></i> support@kidsynq.com</div>
+                    </div>
+                </div>
+
+                <!-- Col 2: Software Features -->
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h5 class="kl-footer-heading">Software Features</h5>
+                    <a href="#features" class="kl-footer-link">Child Attendance</a>
+                    <a href="#features" class="kl-footer-link">Ratio Monitoring</a>
+                    <a href="#features" class="kl-footer-link">CWELCC Billing</a>
+                    <a href="#features" class="kl-footer-link">Staff Management</a>
+                    <a href="#features" class="kl-footer-link">Parent Connect</a>
+                    <a href="#features" class="kl-footer-link">Compliance Reports</a>
+                </div>
+
+                <!-- Col 3: Clients & Solutions -->
+                <div class="col-6 col-lg-2">
+                    <h5 class="kl-footer-heading">Our Clients</h5>
+                    <a href="#clients" class="kl-footer-link">Multi-Site Daycares</a>
+                    <a href="#clients" class="kl-footer-link">Independent Centers</a>
+                    <a href="#clients" class="kl-footer-link">Pre-School Programs</a>
+                    <a href="#clients" class="kl-footer-link">Out-of-School Care</a>
+                    <a href="#clients" class="kl-footer-link">Dayhome Agencies</a>
+                </div>
+
+                <!-- Col 4: Portals & Security -->
+                <div class="col-12 col-lg-3">
+                    <h5 class="kl-footer-heading">System Portals</h5>
+                    <a href="{% url 'login' %}?type=daycare" class="kl-footer-link"><i class="bi bi-box-arrow-in-right me-1"></i> Daycare Center Login</a>
+                    <a href="{% url 'login' %}?type=staff" class="kl-footer-link"><i class="bi bi-person-badge me-1"></i> Educator Portal</a>
+                    <a href="{% url 'login' %}?type=family" class="kl-footer-link"><i class="bi bi-heart me-1"></i> Family &amp; Parent Portal</a>
+                    <a href="/superadmin/login/" class="kl-footer-link"><i class="bi bi-shield-lock me-1"></i> SuperAdmin Console</a>
+                    <a href="{% url 'daycare_chat' %}" class="kl-footer-link"><i class="bi bi-stars me-1 text-warning"></i> AI Operations Copilot</a>
+                </div>
+            </div>
+
+            <!-- Copyright Strip -->
+            <div class="pt-4 border-top border-slate-200 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small text-muted">
+                <div>
+                    &copy; 2026 KidSynq Platform Inc. All rights reserved.
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center gap-1.5 text-success fw-bold">
+                        <span class="rounded-circle d-inline-block" style="width: 7px; height: 7px; background: #10b981;"></span>
+                        All Systems Operational
+                    </span>
+                    <span class="opacity-25">|</span>
+                    <a href="#" class="text-decoration-none text-muted">Privacy Policy</a>
+                    <a href="#" class="text-decoration-none text-muted">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

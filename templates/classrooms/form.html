@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{% if classroom %}Edit Room{% else %}New Room{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex align-items-center justify-content-between">
+    <h2 class="h4 fw-semibold text-slate-800 mb-0">
+        {% if classroom %}Edit Room &mdash; {{ classroom.name }}{% else %}Rooms{% endif %}
+    </h2>
+    <a href="{% url 'daycare_classrooms' %}" class="btn btn-sm btn-light border">
+        <i class="bi bi-arrow-left me-1"></i> Back to Rooms
+    </a>
+</div>
+
+{% include "includes/new_room_panel.html" %}
+{% endblock %}

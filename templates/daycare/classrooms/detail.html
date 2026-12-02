@@ -1,0 +1,1016 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ classroom.room_name }} Attendance &bull; {{ daycare.name }} | KidSynq{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ========================================================================= */
+/* KIDSYNQ CLASSROOM ATTENDANCE & CHILD ASSIGNMENT WORKSTATION                */
+/* ========================================================================= */
+.ts-room-page {
+    padding: 16px 20px;
+    background-color: #f7fbfd;
+    min-height: calc(100vh - 85px);
+}
+
+/* Room Title Dropdown Switcher */
+.ts-room-title-btn {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: #1e293b;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    letter-spacing: -0.02em;
+}
+
+.ts-room-title-btn:hover {
+    color: #18AEC7;
+}
+
+/* Main Attendance Card */
+.ts-attend-card {
+    background: #ffffff;
+    border: 1px solid #e2edf1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 12px rgba(39, 72, 94, 0.05);
+    margin-top: 14px;
+}
+
+.ts-attend-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.ts-attend-title {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #334155;
+    margin: 0;
+}
+
+.ts-tools-icon {
+    color: #94a3b8;
+    font-size: 15px;
+    cursor: pointer;
+    transition: color 0.15s ease;
+    margin-left: 10px;
+}
+
+.ts-tools-icon:hover {
+    color: #18AEC7;
+}
+
+/* Warning Banner (Light Peach / Yellow) */
+.ts-alert-banner {
+    background-color: #fef8ee;
+    border: 1px solid #f9ebd2;
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    color: #8c5b1b;
+}
+
+.ts-alert-banner-title {
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 2px;
+}
+
+.ts-alert-banner-sub {
+    font-size: 12px;
+    color: #9b6c2f;
+}
+
+/* Date Bar with Signed-In Counter */
+.ts-date-bar {
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+    border-radius: 8px;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 14px;
+}
+
+/* Quick Action ALL Buttons */
+.ts-all-btn-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.ts-all-btn-in {
+    border: 1.5px solid #10b981;
+    color: #10b981;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 14px;
+    border-radius: 20px;
+    transition: all 0.15s ease;
+}
+
+.ts-all-btn-in:hover {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.ts-all-btn-out {
+    border: 1.5px solid #ef4444;
+    color: #ef4444;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 14px;
+    border-radius: 20px;
+    transition: all 0.15s ease;
+}
+
+.ts-all-btn-out:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* Children Roster Table */
+.ts-attend-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+}
+
+.ts-attend-row {
+    background: #ffffff;
+    transition: background 0.12s ease;
+}
+
+.ts-attend-row:hover {
+    background: #f8fafc;
+}
+
+.ts-attend-td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ts-child-name {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: #1e293b;
+    text-decoration: none;
+}
+
+.ts-child-name:hover {
+    color: #18AEC7;
+}
+
+/* Attendance Toggle Status Badges */
+.ts-status-btn {
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s ease;
+}
+
+.ts-btn-in {
+    border-color: #10b981;
+    color: #10b981;
+    background: transparent;
+}
+
+.ts-btn-in.active {
+    background: #10b981;
+    color: #ffffff;
+}
+
+.ts-btn-out {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: transparent;
+}
+
+.ts-btn-out.active {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.ts-btn-abs {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    background: transparent;
+}
+
+.ts-btn-abs.active {
+    background: #3b82f6;
+    color: #ffffff;
+}
+
+.ts-time-box {
+    width: 78px;
+    font-size: 12px;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 6px;
+    background: #ffffff;
+}
+
+/* ========================================================================= */
+/* BOTTOM ASSIGN CHILDREN & CAPACITY COUNTER (CIRCLED IN RED IN SCREENSHOT)  */
+/* ========================================================================= */
+.ts-bottom-assign-bar {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #edf2f7;
+}
+
+.ts-capacity-counter {
+    font-family: 'Gabarito', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.1;
+    margin-bottom: 10px;
+}
+
+.ts-assign-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #475569;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    transition: color 0.15s ease;
+}
+
+.ts-assign-link:hover {
+    color: #18AEC7;
+}
+
+.ts-assign-icon {
+    font-size: 16px;
+    color: #5D3B89;
+}
+
+.ts-remove-icon {
+    font-size: 16px;
+    color: #94a3b8;
+}
+
+/* ========================================================================= */
+/* INLINE ASSIGN / REMOVE CHILDREN PANEL (Matches Screenshot View)           */
+/* ========================================================================= */
+.ts-assign-panel {
+    background: #ffffff;
+    border: 1px solid #d5dbe5;
+    border-radius: 6px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    margin-top: 14px;
+    overflow: hidden;
+    display: none;
+}
+
+.ts-assign-panel.is-visible {
+    display: block;
+}
+
+.ts-assign-panel.is-expanded {
+    position: fixed;
+    inset: 16px;
+    z-index: 1055;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ts-assign-panel.is-expanded .ts-assign-panel-scroll {
+    max-height: none;
+    flex: 1;
+}
+
+.ts-assign-panel-header {
+    background: #6B5B8C;
+    color: #ffffff;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ts-assign-panel-title {
+    font-family: 'Gabarito', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+}
+
+.ts-assign-header-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 16px;
+    padding: 2px 6px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.ts-assign-header-btn:hover {
+    color: #ffffff;
+    transform: scale(1.08);
+}
+
+.ts-assign-options {
+    padding: 16px 24px 10px 24px;
+    font-size: 13px;
+    color: #334155;
+}
+
+.ts-radio-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.ts-radio-row input[type="radio"] {
+    accent-color: #6B5B8C;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.ts-effective-date {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+}
+
+.ts-assign-panel-scroll {
+    max-height: 520px;
+    overflow-y: auto;
+    padding: 0 18px;
+}
+
+.ts-assign-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.ts-assign-table thead th {
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 2;
+    font-weight: 700;
+    color: #1e293b;
+    padding: 10px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ts-assign-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    border-bottom: 1px solid #eef2f6;
+}
+
+.ts-assign-table tbody tr:hover {
+    background-color: #f4f1f8;
+}
+
+.ts-assign-table tbody tr.is-selected {
+    background-color: #6B5B8C !important;
+    color: #ffffff !important;
+}
+
+.ts-assign-table tbody tr.is-selected td,
+.ts-assign-table tbody tr.is-selected .text-muted {
+    color: #ffffff !important;
+}
+
+.ts-assign-table tbody td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    color: #334155;
+}
+
+.ts-assign-check {
+    width: 16px;
+    height: 16px;
+    accent-color: #ffffff;
+    cursor: pointer;
+}
+
+.ts-child-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #ffffff;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.ts-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #bef264 0%, #65a30d 75%);
+    display: inline-block;
+    margin-right: 6px;
+}
+
+.ts-assign-footer {
+    padding: 12px 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ts-room-page">
+    <!-- Header with Room Switcher Dropdown (Thinkers ▾ in Screenshot) -->
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="dropdown">
+            <button class="ts-room-title-btn dropdown-toggle" type="button" id="roomSwitcherDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <span>{{ classroom.room_name }}</span>
+                <i class="bi bi-caret-down-fill text-muted" style="font-size: 14px;"></i>
+            </button>
+            <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="roomSwitcherDropdown" style="min-width: 210px; font-size: 13px;">
+                <li class="px-3 py-1 text-muted fw-bold text-uppercase" style="font-size: 10px;">Select Classroom</li>
+                {% for r in all_classrooms %}
+                <li>
+                    <a class="dropdown-item py-1.5 {% if r.id == classroom.id %}active fw-bold{% endif %}" href="{% url 'daycare_classroom_detail' r.id %}">
+                        {{ r.room_name }} <span class="badge bg-light text-muted ms-1" style="font-size: 10px;">{{ r.capacity }} seats</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'daycare_chat' %}" class="btn btn-sm text-white fw-semibold d-inline-flex align-items-center gap-1"
+               style="background: linear-gradient(135deg, #4A336E 0%, #18AEC7 100%); border: none;">
+                <i class="bi bi-stars text-warning"></i> AI Chat
+            </a>
+            <a href="{% url 'daycare_classrooms' %}" class="btn btn-sm btn-light border text-muted">
+                <i class="bi bi-arrow-left me-1"></i> Full Room List
+            </a>
+            <a href="{% url 'daycare_classroom_edit' classroom.id %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i> Edit Room
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Attendance Card -->
+    <div class="ts-attend-card" id="roomAttendanceCard">
+        <!-- Card Title & Toolbar Icons -->
+        <div class="ts-attend-header">
+            <h2 class="ts-attend-title">Attendance</h2>
+            <div>
+                <i class="bi bi-gear ts-tools-icon" title="Attendance Settings"></i>
+                <i class="bi bi-clock-history ts-tools-icon" title="Attendance History"></i>
+                <i class="bi bi-wrench ts-tools-icon" title="Tools"></i>
+                <i class="bi bi-search ts-tools-icon" title="Search Records"></i>
+                <i class="bi bi-trash ts-tools-icon" title="Delete Records"></i>
+            </div>
+        </div>
+
+        <!-- Warning Action Required Banner (From Screenshot) -->
+        <div class="ts-alert-banner">
+            <div class="ts-alert-banner-title">Action Required</div>
+            <div class="ts-alert-banner-sub">
+                You have unconfirmed attendance records. <a href="{% url 'daycare_attendance' %}" class="fw-bold text-decoration-underline" style="color: #8c5b1b;">Click here to fix.</a>
+            </div>
+        </div>
+
+        <!-- Date Header Bar with Signed-In Counter -->
+        <div class="ts-date-bar">
+            <div>
+                <i class="bi bi-calendar3 me-1.5 text-primary"></i>
+                {{ today|date:"l, F j, Y" }}
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-link p-0 text-dark text-decoration-none dropdown-toggle small fw-bold" type="button" id="signedInDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span>{{ signed_in_count|default:0 }} children currently signed in</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 small" aria-labelledby="signedInDropdown">
+                    <li class="px-3 py-1 text-muted fw-bold">Live Room Status</li>
+                    <li class="px-3 py-1"><i class="bi bi-circle-fill text-success me-1.5" style="font-size: 8px;"></i> Present: {{ signed_in_count|default:0 }}</li>
+                    <li class="px-3 py-1"><i class="bi bi-circle-fill text-danger me-1.5" style="font-size: 8px;"></i> Out: {{ signed_out_count|default:0 }}</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quick ALL IN / ALL OUT Buttons -->
+        <div class="ts-all-btn-group">
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all">
+                <input type="hidden" name="status" value="IN">
+                <button type="submit" class="ts-all-btn-in">ALL</button>
+            </form>
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="mark_all">
+                <input type="hidden" name="status" value="OUT">
+                <button type="submit" class="ts-all-btn-out">ALL</button>
+            </form>
+        </div>
+
+        <!-- Children Roster Table (From Screenshot) -->
+        <div class="table-responsive">
+            <table class="ts-attend-table">
+                <tbody>
+                    {% for row in student_rows %}
+                    <tr class="ts-attend-row">
+                        <!-- Child Name (Last, First) -->
+                        <td class="ts-attend-td" style="min-width: 170px;">
+                            <a href="{% url 'daycare_child_detail' row.student.id %}" class="ts-child-name">
+                                {{ row.student.last_name }}, {{ row.student.first_name }}
+                            </a>
+                        </td>
+
+                        <!-- Chat / Message Bubble Icon -->
+                        <td class="ts-attend-td text-center" style="width: 38px;">
+                            <i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;" title="Daily Notes for {{ row.student.first_name }}"></i>
+                        </td>
+
+                        <!-- IN / OUT / ABS Status Toggle Buttons -->
+                        <td class="ts-attend-td" style="width: 160px;">
+                            <div class="d-flex align-items-center gap-1">
+                                <!-- IN Button -->
+                                <form method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_attendance">
+                                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                                    <input type="hidden" name="status" value="IN">
+                                    <button type="submit" class="ts-status-btn ts-btn-in {% if row.status == 'IN' %}active{% endif %}" title="Mark In">IN</button>
+                                </form>
+
+                                <!-- OUT Button -->
+                                <form method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_attendance">
+                                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                                    <input type="hidden" name="status" value="OUT">
+                                    <button type="submit" class="ts-status-btn ts-btn-out {% if row.status == 'OUT' %}active{% endif %}" title="Mark Out">OUT</button>
+                                </form>
+
+                                <!-- ABS Button -->
+                                <form method="post" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_attendance">
+                                    <input type="hidden" name="student_id" value="{{ row.student.id }}">
+                                    <input type="hidden" name="status" value="ABS">
+                                    <button type="submit" class="ts-status-btn ts-btn-abs {% if row.status == 'ABS' %}active{% endif %}" title="Mark Absent">ABS</button>
+                                </form>
+                            </div>
+                        </td>
+
+                        <!-- Time In to Time Out Fields -->
+                        <td class="ts-attend-td" style="min-width: 220px;">
+                            <div class="d-flex align-items-center gap-1.5">
+                                <input type="text" class="ts-time-box" value="{{ row.check_in }}" placeholder="   :   " readonly>
+                                <span class="small text-muted">to</span>
+                                <input type="text" class="ts-time-box" value="{{ row.check_out }}" placeholder="   :   " readonly>
+                            </div>
+                        </td>
+
+                        <!-- Add Record Plus Icon -->
+                        <td class="ts-attend-td text-end" style="width: 36px;">
+                            <a href="{% url 'daycare_daily_reports' %}" class="btn btn-sm btn-link text-muted p-0" title="Add Observation / Milestone">
+                                <i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Sample Roster Rows -->
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Belcher, Simon</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Gelstone, Monica</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Gru, Edith</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Skywalker, Leia</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Sparrow, Emily</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat" style="color: #94a3b8; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    <tr class="ts-attend-row">
+                        <td class="ts-attend-td"><span class="ts-child-name">Swann, Elizabeth</span></td>
+                        <td class="ts-attend-td text-center"><i class="bi bi-chat-fill" style="color: #7c3aed; font-size: 14px;"></i></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1"><span class="ts-status-btn ts-btn-in">IN</span><span class="ts-status-btn ts-btn-out active">OUT</span><span class="ts-status-btn ts-btn-abs">ABS</span></div></td>
+                        <td class="ts-attend-td"><div class="d-flex align-items-center gap-1.5"><input type="text" class="ts-time-box"><span class="small text-muted">to</span><input type="text" class="ts-time-box"></div></td>
+                        <td class="ts-attend-td text-end"><i class="bi bi-plus-circle text-muted" style="font-size: 15px;"></i></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- BOTTOM BAR: 6 / 10 COUNTER & + ASSIGN CHILDREN (CIRCLED IN RED)   -->
+        <!-- ================================================================= -->
+        <div class="ts-bottom-assign-bar">
+            <!-- Capacity Counter: 6 / 10 -->
+            <div class="ts-capacity-counter">
+                {{ assigned_count|default:"6" }} / {{ classroom.capacity|default:"10" }}
+            </div>
+
+            <!-- Action Buttons: + Assign children / + Remove children -->
+            <div class="d-flex align-items-center gap-4">
+                <button type="button" class="ts-assign-link" id="openAssignPanelBtn">
+                    <i class="bi bi-plus-circle-fill ts-assign-icon"></i>
+                    <span>Assign children</span>
+                </button>
+
+                <button type="button" class="ts-assign-link" id="openRemovePanelBtn">
+                    <i class="bi bi-plus-circle-fill ts-remove-icon"></i>
+                    <span>Remove children</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 1: ASSIGN CHILDREN (Matches Uploaded Screenshot)                -->
+    <!-- ===================================================================== -->
+    <div class="ts-assign-panel" id="assignChildrenPanel" aria-hidden="true">
+        <form method="post" class="d-flex flex-column h-100">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="assign">
+
+            <!-- Plum/Violet Header Bar -->
+            <div class="ts-assign-panel-header">
+                <h2 class="ts-assign-panel-title">Assign Children</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="ts-assign-header-btn" id="expandAssignPanelBtn" title="Toggle Fullscreen">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </button>
+                    <button type="button" class="ts-assign-header-btn" id="closeAssignPanelBtn" title="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Assignment Mode & Effective Date Radios + Quick Filter -->
+            <div class="ts-assign-options d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="mb-3">
+                        <label class="ts-radio-row">
+                            <input type="radio" name="assignment_type" value="primary" checked>
+                            <span>Assign as primary room</span>
+                        </label>
+                        <label class="ts-radio-row">
+                            <input type="radio" name="assignment_type" value="alternate">
+                            <span>Assign as alternate room</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="ts-radio-row">
+                            <input type="radio" name="effective_mode" value="immediate" checked>
+                            <span>Effective immediately</span>
+                        </label>
+                        <label class="ts-radio-row">
+                            <input type="radio" name="effective_mode" value="scheduled" id="effectiveScheduledRadio">
+                            <span>Effective</span>
+                            <input type="date" name="effective_date" value="{{ today|date:'Y-m-d' }}"
+                                   class="ts-effective-date"
+                                   onclick="document.getElementById('effectiveScheduledRadio').checked = true;">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="position-relative" style="width: 240px;">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2.5 text-muted" style="font-size: 12px;"></i>
+                    <input type="text" id="assignFilterInput" class="form-control form-control-sm ps-4"
+                           placeholder="Filter children..." style="font-size: 12.5px;">
+                </div>
+            </div>
+
+            <!-- Children Selection Table -->
+            <div class="ts-assign-panel-scroll">
+                <table class="ts-assign-table" id="assignChildrenTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 36px;"></th>
+                            <th style="width: 54px;"></th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Status <i class="bi bi-caret-down-fill text-muted ms-1" style="font-size: 10px;"></i></th>
+                            <th>Current Primary Group</th>
+                            <th>Birthdate</th>
+                            <th>Age</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in assign_candidates %}
+                        <tr class="ts-selectable-row" data-search="{{ item.student.first_name|lower }} {{ item.student.last_name|lower }} {{ item.current_group|lower }}">
+                            <td>
+                                <input class="ts-assign-check" type="checkbox" name="student_ids" value="{{ item.student.id }}">
+                            </td>
+                            <td>
+                                {% if item.student.photo %}
+                                <img src="{{ item.student.photo.url }}" alt="{{ item.student.first_name }}" class="ts-child-avatar">
+                                {% else %}
+                                <span class="ts-child-avatar" style="background: {{ item.avatar_color }};">{{ item.initials }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ item.student.first_name }}</td>
+                            <td class="fw-semibold">{{ item.student.last_name }}</td>
+                            <td>
+                                <span class="ts-status-dot"></span>
+                                <span>{{ item.status_label }}</span>
+                            </td>
+                            <td class="text-muted">{{ item.current_group }}</td>
+                            <td>{{ item.birthdate_str }}</td>
+                            <td>{{ item.age_display }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-check-circle text-success fs-3 d-block mb-2"></i>
+                                All active children in your center are already assigned to {{ classroom.room_name }}.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Submit Bar -->
+            <div class="ts-assign-footer">
+                <div class="small text-muted fw-semibold">
+                    <span id="assignSelectedCount">0</span> selected for <strong>{{ classroom.room_name }}</strong>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light border px-3" id="cancelAssignPanelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-sm text-white fw-bold px-3" style="background-color: #6B5B8C; border: none;">
+                        <i class="bi bi-check2-circle me-1"></i> Assign Selected Children
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL 2: REMOVE CHILDREN (Matching Inline Table View)                 -->
+    <!-- ===================================================================== -->
+    <div class="ts-assign-panel" id="removeChildrenPanel" aria-hidden="true">
+        <form method="post" class="d-flex flex-column h-100">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove">
+
+            <div class="ts-assign-panel-header" style="background: #7c4d66;">
+                <h2 class="ts-assign-panel-title">Remove Children &mdash; {{ classroom.room_name }}</h2>
+                <button type="button" class="ts-assign-header-btn" id="closeRemovePanelBtn" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="ts-assign-options">
+                <p class="small text-muted mb-0">Select assigned children to remove from <strong>{{ classroom.room_name }}</strong>.</p>
+            </div>
+
+            <div class="ts-assign-panel-scroll">
+                <table class="ts-assign-table" id="removeChildrenTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 36px;"></th>
+                            <th style="width: 54px;"></th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Status</th>
+                            <th>Current Room</th>
+                            <th>Birthdate</th>
+                            <th>Age</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in remove_candidates %}
+                        <tr class="ts-selectable-row">
+                            <td>
+                                <input class="ts-assign-check" type="checkbox" name="student_ids" value="{{ item.student.id }}">
+                            </td>
+                            <td>
+                                {% if item.student.photo %}
+                                <img src="{{ item.student.photo.url }}" alt="{{ item.student.first_name }}" class="ts-child-avatar">
+                                {% else %}
+                                <span class="ts-child-avatar" style="background: {{ item.avatar_color }};">{{ item.initials }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ item.student.first_name }}</td>
+                            <td class="fw-semibold">{{ item.student.last_name }}</td>
+                            <td><span class="ts-status-dot"></span><span>{{ item.status_label }}</span></td>
+                            <td class="text-muted">{{ item.current_group }}</td>
+                            <td>{{ item.birthdate_str }}</td>
+                            <td>{{ item.age_display }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">No children currently assigned to {{ classroom.room_name }}.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="ts-assign-footer">
+                <div class="small text-muted fw-semibold">
+                    <span id="removeSelectedCount">0</span> selected to remove
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light border px-3" id="cancelRemovePanelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-danger fw-bold px-3">
+                        <i class="bi bi-trash me-1"></i> Remove Selected Children
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const attendanceCard = document.getElementById('roomAttendanceCard');
+    const assignPanel = document.getElementById('assignChildrenPanel');
+    const removePanel = document.getElementById('removeChildrenPanel');
+
+    const openAssignBtn = document.getElementById('openAssignPanelBtn');
+    const closeAssignBtn = document.getElementById('closeAssignPanelBtn');
+    const cancelAssignBtn = document.getElementById('cancelAssignPanelBtn');
+    const expandAssignBtn = document.getElementById('expandAssignPanelBtn');
+
+    const openRemoveBtn = document.getElementById('openRemovePanelBtn');
+    const closeRemoveBtn = document.getElementById('closeRemovePanelBtn');
+    const cancelRemoveBtn = document.getElementById('cancelRemovePanelBtn');
+
+    function showAttendance() {
+        if (assignPanel) {
+            assignPanel.classList.remove('is-visible', 'is-expanded');
+            assignPanel.setAttribute('aria-hidden', 'true');
+        }
+        if (removePanel) {
+            removePanel.classList.remove('is-visible', 'is-expanded');
+            removePanel.setAttribute('aria-hidden', 'true');
+        }
+        if (attendanceCard) attendanceCard.style.display = '';
+    }
+
+    function showAssignPanel() {
+        if (attendanceCard) attendanceCard.style.display = 'none';
+        if (removePanel) removePanel.classList.remove('is-visible');
+        if (assignPanel) {
+            assignPanel.classList.add('is-visible');
+            assignPanel.setAttribute('aria-hidden', 'false');
+        }
+    }
+
+    function showRemovePanel() {
+        if (attendanceCard) attendanceCard.style.display = 'none';
+        if (assignPanel) assignPanel.classList.remove('is-visible');
+        if (removePanel) {
+            removePanel.classList.add('is-visible');
+            removePanel.setAttribute('aria-hidden', 'false');
+        }
+    }
+
+    if (openAssignBtn) openAssignBtn.addEventListener('click', showAssignPanel);
+    if (closeAssignBtn) closeAssignBtn.addEventListener('click', showAttendance);
+    if (cancelAssignBtn) cancelAssignBtn.addEventListener('click', showAttendance);
+    if (expandAssignBtn && assignPanel) {
+        expandAssignBtn.addEventListener('click', function () {
+            assignPanel.classList.toggle('is-expanded');
+        });
+    }
+
+    if (openRemoveBtn) openRemoveBtn.addEventListener('click', showRemovePanel);
+    if (closeRemoveBtn) closeRemoveBtn.addEventListener('click', showAttendance);
+    if (cancelRemoveBtn) cancelRemoveBtn.addEventListener('click', showAttendance);
+
+    // Row click toggles checkbox + plum selection highlight
+    function wireSelectionTable(tableId, counterId) {
+        const table = document.getElementById(tableId);
+        const counter = document.getElementById(counterId);
+        if (!table) return;
+
+        function updateCount() {
+            if (!counter) return;
+            const checked = table.querySelectorAll('tbody input.ts-assign-check:checked').length;
+            counter.textContent = checked;
+        }
+
+        table.querySelectorAll('tbody tr.ts-selectable-row').forEach(function (row) {
+            const cb = row.querySelector('input.ts-assign-check');
+            if (!cb) return;
+
+            function syncRow() {
+                if (cb.checked) {
+                    row.classList.add('is-selected');
+                } else {
+                    row.classList.remove('is-selected');
+                }
+                updateCount();
+            }
+
+            cb.addEventListener('change', syncRow);
+            row.addEventListener('click', function (e) {
+                if (e.target === cb || e.target.tagName === 'INPUT') return;
+                cb.checked = !cb.checked;
+                syncRow();
+            });
+        });
+    }
+
+    wireSelectionTable('assignChildrenTable', 'assignSelectedCount');
+    wireSelectionTable('removeChildrenTable', 'removeSelectedCount');
+
+    // Live filter on Assign Children table
+    const filterInput = document.getElementById('assignFilterInput');
+    if (filterInput) {
+        filterInput.addEventListener('input', function () {
+            const term = this.value.trim().toLowerCase();
+            document.querySelectorAll('#assignChildrenTable tbody tr.ts-selectable-row').forEach(function (row) {
+                const hay = row.getAttribute('data-search') || '';
+                row.style.display = hay.indexOf(term) !== -1 ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

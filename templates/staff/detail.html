@@ -1,0 +1,1398 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ employee.first_name }} {{ employee.last_name }} &mdash; Staff Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+.staff-switcher-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 24px;
+    font-weight: 500;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.staff-tabs-bar {
+    background: #67b0d6;
+    padding: 10px 14px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.staff-tab-btn {
+    background: rgba(255, 255, 255, 0.25);
+    border: none;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 15px;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.staff-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.42);
+}
+.staff-tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+}
+.staff-pill-strip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+    margin-bottom: 24px;
+}
+.staff-pill-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.staff-pill-btn:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.7);
+}
+.staff-pill-btn.active {
+    background: #67b0d6;
+    color: #ffffff;
+    font-weight: 600;
+}
+.staff-sec-heading {
+    font-size: 16px;
+    font-weight: 500;
+    font-style: italic;
+    color: #5b9bd5;
+    margin-bottom: 0;
+}
+.staff-field-label {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.staff-field-control {
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    font-size: 13.5px;
+    color: #334155;
+    padding: 6px 10px;
+}
+.staff-field-control:focus {
+    border-color: #67b0d6;
+    box-shadow: 0 0 0 2px rgba(103, 176, 214, 0.2);
+}
+.staff-avatar-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.ts-table {
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+.ts-table thead tr {
+    background: linear-gradient(to bottom, #ffffff 0%, #e5e7eb 100%);
+    border-top: 1px solid #d1d5db;
+    border-bottom: 1px solid #cbd5e1;
+}
+.ts-table thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+    padding: 7px 8px;
+    border: none;
+    background: transparent;
+}
+.ts-table tbody td {
+    padding: 9px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+.ts-select {
+    font-size: 12.5px;
+    color: #3b5998;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 4px 28px 4px 10px;
+    background-color: #ffffff;
+    box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.03);
+}
+.ts-select:focus {
+    border-color: #67b0d6;
+    box-shadow: 0 0 0 2px rgba(103, 176, 214, 0.18);
+}
+.ts-time-box {
+    width: 78px;
+    font-size: 12px;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 4px 6px;
+    text-align: center;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.ts-time-box::placeholder {
+    color: #64748b;
+    letter-spacing: 0.05em;
+}
+.ts-time-box:focus {
+    background: #ffffff;
+    border-color: #67b0d6;
+    outline: none;
+}
+.ts-total-box {
+    width: 68px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 4px 8px;
+    text-align: right;
+    display: inline-block;
+}
+.ts-stop-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1.5px solid #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.ts-stop-btn:hover {
+    background: #fee2e2;
+    transform: scale(1.06);
+}
+.ts-stop-btn-square {
+    width: 8px;
+    height: 8px;
+    background: #dc2626;
+    display: inline-block;
+    border-radius: 1px;
+}
+.ts-done-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #84cc16;
+    color: #65a30d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+.ts-start-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1.5px solid #16a34a;
+    color: #16a34a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 0 1px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.ts-start-btn:hover {
+    background: #dcfce7;
+    transform: scale(1.06);
+}
+.ts-side-item.active {
+    background: #8ad2ea !important;
+    color: #1e293b !important;
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Top Header Row (Staff Switcher + Quick Actions) -->
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="dropdown">
+        <button class="staff-switcher-btn dropdown-toggle" type="button" id="staffSwitcherBtn"
+                data-bs-toggle="dropdown" aria-expanded="false">
+            <span>{{ employee.first_name }} {{ employee.last_name }}</span>
+        </button>
+        <ul class="dropdown-menu shadow border-0 py-2" aria-labelledby="staffSwitcherBtn" style="max-height: 320px; overflow-y: auto; min-width: 220px;">
+            <li><a class="dropdown-item small fw-semibold" href="{% url 'daycare_employees' %}"><i class="bi bi-people me-2"></i>All Staff Roster</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            {% for emp in all_employees %}
+            <li>
+                <a class="dropdown-item small {% if emp.id == employee.id %}active fw-semibold{% endif %}"
+                   href="{% url 'daycare_employee_detail' emp.id %}">
+                    {{ emp.first_name }} {{ emp.last_name }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" id="ksTopSaveChangesBtn" class="btn btn-sm btn-link text-decoration-none fw-semibold d-inline-flex align-items-center gap-1" style="color: #5b9bd5;">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Save Changes</span>
+        </button>
+        <a href="{% url 'daycare_employees' %}" class="btn btn-sm btn-light border">
+            <i class="bi bi-arrow-left me-1"></i> Staff Roster
+        </a>
+        {% if has_login %}
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#resetPasswordModal">
+            <i class="bi bi-key me-1"></i> Reset Password
+        </button>
+        {% else %}
+        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#activateLoginModal">
+            <i class="bi bi-shield-lock me-1"></i> Activate Login
+        </button>
+        {% endif %}
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editStaffModal">
+            <i class="bi bi-pencil-square me-1"></i> Edit Staff Details
+        </button>
+    </div>
+</div>
+
+<!-- Main Sky-Teal Header Card -->
+<div class="card border shadow-sm rounded-1 overflow-hidden mb-5">
+    <!-- Top Tabs Strip (Profile | Time | Workload | Notes | Reports | ACTIVE) -->
+    <div class="staff-tabs-bar" id="staffMainTabs">
+        <div class="d-flex align-items-end gap-1 flex-wrap">
+            <button type="button" class="staff-tab-btn {% if active_tab == 'profile' %}active{% endif %}" data-staff-tab="profile">Profile</button>
+            <button type="button" class="staff-tab-btn {% if active_tab == 'time' %}active{% endif %}" data-staff-tab="time">Time</button>
+            <button type="button" class="staff-tab-btn {% if active_tab == 'workload' %}active{% endif %}" data-staff-tab="workload">Workload</button>
+            <button type="button" class="staff-tab-btn {% if active_tab == 'notes' %}active{% endif %}" data-staff-tab="notes">Notes</button>
+            <button type="button" class="staff-tab-btn {% if active_tab == 'reports' %}active{% endif %}" data-staff-tab="reports">Reports</button>
+        </div>
+        <div class="pb-2">
+            <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" class="m-0">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_status">
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                <input type="hidden" name="subtab" value="{{ active_subtab }}">
+                <button type="submit" class="btn btn-link text-white fw-bold text-uppercase text-decoration-none p-0"
+                        style="font-size: 12px; letter-spacing: 0.05em;" title="Click to toggle Active / Inactive">
+                    {{ employee.status|default:"ACTIVE"|upper }}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card-body bg-white p-4 p-md-5">
+
+        <!-- ============================================================== -->
+        <!-- TOP TAB 1: PROFILE (with 7 rounded pill sub-tabs)              -->
+        <!-- ============================================================== -->
+        <div class="staff-tab-pane {% if active_tab != 'profile' %}d-none{% endif %}" id="staff-pane-profile">
+            <!-- Rounded Pill Sub-Tabs Strip -->
+            <div class="staff-pill-strip" id="staffProfileSubtabs">
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'personal' %}active{% endif %}" data-staff-subtab="personal">Personal</button>
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'employment' %}active{% endif %}" data-staff-subtab="employment">Employment</button>
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'education' %}active{% endif %}" data-staff-subtab="education">Education</button>
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'admin_records' %}active{% endif %}" data-staff-subtab="admin_records">Admin Records</button>
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'contacts' %}active{% endif %}" data-staff-subtab="contacts">Contacts</button>
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'payroll_deposit' %}active{% endif %}" data-staff-subtab="payroll_deposit">Payroll Deposit</button>
+                <button type="button" class="staff-pill-btn {% if active_subtab == 'checklist' %}active{% endif %}" data-staff-subtab="checklist">Checklist</button>
+            </div>
+
+            <!-- SUBTAB 1: PERSONAL -->
+            <div class="staff-subpane {% if active_subtab != 'personal' %}d-none{% endif %}" id="staff-subpane-personal">
+                <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_info">
+                    <input type="hidden" name="tab" value="profile">
+                    <input type="hidden" name="subtab" value="personal">
+
+                    <div class="pb-4" style="border-bottom: 1px solid #67b0d6;">
+                        <div class="row align-items-start g-4 pt-2">
+                            <div class="col-12 col-md-2">
+                                <h6 class="staff-sec-heading">Personal</h6>
+                            </div>
+                            <div class="col-12 col-md-7">
+                                <div class="row g-3" style="max-width: 520px;">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="staff-field-label">First Name</label>
+                                        <input type="text" name="first_name" class="form-control staff-field-control" value="{{ employee.first_name }}" required>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="staff-field-label">Last Name</label>
+                                        <input type="text" name="last_name" class="form-control staff-field-control" value="{{ employee.last_name }}" required>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="staff-field-label">Birth Date</label>
+                                        <input type="date" name="date_of_birth" class="form-control staff-field-control" value="{{ employee.date_of_birth|date:'Y-m-d'|default:'' }}">
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="staff-field-label">Sex</label>
+                                        <select name="gender" class="form-select staff-field-control">
+                                            <option value="" selected></option>
+                                            <option value="Female">Female</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3 d-flex justify-content-md-end justify-content-start">
+                                <button type="button" class="staff-avatar-ring border-0 p-0" style="cursor: pointer;"
+                                        title="Click to choose a different picture"
+                                        data-open-change-picture
+                                        data-action-url="{% url 'daycare_employee_detail' pk=employee.id %}"
+                                        data-person-name="{{ employee.first_name }} {{ employee.last_name }}"
+                                        data-current-photo="{% if employee.photo %}{{ employee.photo }}{% else %}{% static 'images/avatars/staff_f1.svg' %}{% endif %}"
+                                        data-tab="profile"
+                                        data-subtab="personal">
+                                    <img src="{% if employee.photo %}{{ employee.photo }}{% else %}{% static 'images/avatars/staff_f1.svg' %}{% endif %}"
+                                         alt="{{ employee.first_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <div class="row align-items-start g-4">
+                            <div class="col-12 col-md-2">
+                                <h6 class="staff-sec-heading">Contact</h6>
+                            </div>
+                            <div class="col-12 col-md-10">
+                                <div class="row g-3" style="max-width: 720px;">
+                                    <div class="col-12 col-sm-6 col-md-4">
+                                        <label class="staff-field-label">Home Phone</label>
+                                        <input type="text" name="home_phone" class="form-control staff-field-control">
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-4">
+                                        <label class="staff-field-label">Cell Phone</label>
+                                        <input type="text" name="phone" class="form-control staff-field-control" value="{{ employee.phone|default:'' }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="staff-field-label">Email Address</label>
+                                        <input type="email" name="email" class="form-control staff-field-control" value="{{ employee.email|default:'' }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="staff-field-label">Street Address</label>
+                                        <input type="text" name="address" class="form-control staff-field-control">
+                                    </div>
+                                    <div class="col-12 col-md-5">
+                                        <label class="staff-field-label">City</label>
+                                        <input type="text" name="city" class="form-control staff-field-control">
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="staff-field-label">Province</label>
+                                        <select name="province" class="form-select staff-field-control">
+                                            <option value="AB" selected>AB</option>
+                                            <option value="ON">ON</option>
+                                            <option value="BC">BC</option>
+                                            <option value="MB">MB</option>
+                                            <option value="NB">NB</option>
+                                            <option value="NL">NL</option>
+                                            <option value="NS">NS</option>
+                                            <option value="PE">PE</option>
+                                            <option value="QC">QC</option>
+                                            <option value="SK">SK</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-md-3">
+                                        <label class="staff-field-label">Postal Code</label>
+                                        <input type="text" name="postal_code" class="form-control staff-field-control">
+                                    </div>
+                                </div>
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background: #67b0d6;">
+                                        <i class="bi bi-check-lg me-1"></i> Save Personal Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SUBTAB 2: EMPLOYMENT -->
+            <div class="staff-subpane {% if active_subtab != 'employment' %}d-none{% endif %}" id="staff-subpane-employment">
+                <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" class="mb-4 pb-4 border-bottom" style="max-width: 720px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_info">
+                    <input type="hidden" name="tab" value="profile">
+                    <input type="hidden" name="subtab" value="employment">
+                    <h6 class="staff-sec-heading mb-3">Employment &amp; Room Assignment</h6>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="staff-field-label">Role / Position</label>
+                            <input type="text" name="role" class="form-control staff-field-control" value="{{ employee.role|default:'RECE Educator' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="staff-field-label">Employment Type</label>
+                            <select name="employment_type" class="form-select staff-field-control">
+                                <option value="Full-Time" {% if employee.employment_type == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+                                <option value="Part-Time" {% if employee.employment_type == 'Part-Time' %}selected{% endif %}>Part-Time</option>
+                                <option value="Casual" {% if employee.employment_type == 'Casual' %}selected{% endif %}>Casual / Relief</option>
+                                <option value="Contract" {% if employee.employment_type == 'Contract' %}selected{% endif %}>Contract</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="staff-field-label">Hire Date</label>
+                            <input type="date" name="hire_date" class="form-control staff-field-control" value="{{ employee.start_date|date:'Y-m-d'|default:'' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="staff-field-label">Assigned Classroom</label>
+                            <select name="classroom_id" class="form-select staff-field-control">
+                                <option value="">-- Floating / Center Wide --</option>
+                                {% for room in classrooms %}
+                                <option value="{{ room.id }}" {% if primary_assignment and primary_assignment.classroom and primary_assignment.classroom.id == room.id %}selected{% endif %}>
+                                    {{ room.room_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-sm text-white fw-semibold px-4 mt-3" style="background: #67b0d6;">
+                        <i class="bi bi-check-lg me-1"></i> Save Employment Details
+                    </button>
+                </form>
+
+                <!-- Staff Portal Login Credentials Box -->
+                <div class="p-3 rounded border bg-light d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <div class="fw-bold text-slate-800 small">Staff Portal Login Credentials</div>
+                        <div class="small text-muted mt-1">
+                            Portal: <code>/login/?type=staff</code> &bull;
+                            Username / Email: <strong>{% if employee.email %}{{ employee.email }}{% elif employee.user %}{{ employee.user.username }}{% else %}Not configured{% endif %}</strong>
+                        </div>
+                    </div>
+                    <div>
+                        {% if has_login %}
+                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#resetPasswordModal">Set / Reset Password</button>
+                        {% else %}
+                        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#activateLoginModal">Activate Login</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBTAB 3: EDUCATION (ECE CREDENTIALS) -->
+            <div class="staff-subpane {% if active_subtab != 'education' %}d-none{% endif %}" id="staff-subpane-education">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="staff-sec-heading mb-0">Education &amp; ECE Credentials</h6>
+                    <button type="button" class="btn btn-sm text-white fw-semibold" style="background: #67b0d6;" data-bs-toggle="modal" data-bs-target="#addCredentialModal">
+                        <i class="bi bi-plus-circle me-1"></i> Add Certificate
+                    </button>
+                </div>
+                <div class="list-group">
+                    {% for item in credential_items %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <div class="fw-bold text-slate-800">{{ item.obj.credential_type.name|default:"ECE Certificate" }}</div>
+                            <div class="small text-muted">
+                                #{{ item.obj.certificate_number|default:"Verified" }} &bull; Issued {{ item.obj.issue_date|date:"M d, Y" }}
+                                {% if item.obj.expiry_date %} &bull; Expires {{ item.obj.expiry_date|date:"M d, Y" }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if item.is_expired %}
+                                <span class="badge bg-danger-subtle text-danger">Expired</span>
+                            {% elif item.expiring_soon %}
+                                <span class="badge bg-warning-subtle text-warning">Expiring Soon</span>
+                            {% else %}
+                                <span class="badge bg-success-subtle text-success">Verified</span>
+                            {% endif %}
+                            <form method="POST" action="{% url 'daycare_employee_detail' pk=employee.id %}" class="d-inline m-0" onsubmit="return confirm('Remove this certificate?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_credential">
+                                <input type="hidden" name="credential_id" value="{{ item.obj.id }}">
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-4 text-center border rounded text-muted small">
+                        No certificates or education credentials recorded yet.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SUBTAB 4: ADMIN RECORDS -->
+            <div class="staff-subpane {% if active_subtab != 'admin_records' %}d-none{% endif %}" id="staff-subpane-admin_records">
+                <h6 class="staff-sec-heading mb-3">Administrative &amp; Compliance Records</h6>
+                <div class="row g-3" style="max-width: 680px;">
+                    <div class="col-6">
+                        <div class="p-3 border rounded bg-light">
+                            <div class="small text-muted">Employee Number</div>
+                            <div class="fw-bold text-slate-800 font-monospace">{{ employee.employee_number|default:"Pending" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 border rounded bg-light">
+                            <div class="small text-muted">Credentials Recorded</div>
+                            <div class="fw-bold text-slate-800">{{ credentials|length }} on file</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'daycare_credentials' %}" class="btn btn-sm btn-outline-primary">Open Credential Compliance Hub &rarr;</a>
+                </div>
+            </div>
+
+            <!-- SUBTAB 5: CONTACTS -->
+            <div class="staff-subpane {% if active_subtab != 'contacts' %}d-none{% endif %}" id="staff-subpane-contacts">
+                <h6 class="staff-sec-heading mb-3">Staff Contact Summary</h6>
+                <p class="small text-muted mb-2">Phone: <strong>{{ employee.phone|default:"Not provided" }}</strong> &bull; Email: <strong>{{ employee.email|default:"Not provided" }}</strong></p>
+                <a href="{% url 'daycare_emergency_info' %}" class="btn btn-sm btn-outline-secondary">Center Emergency Protocols &rarr;</a>
+            </div>
+
+            <!-- SUBTAB 6: PAYROLL DEPOSIT -->
+            <div class="staff-subpane {% if active_subtab != 'payroll_deposit' %}d-none{% endif %}" id="staff-subpane-payroll_deposit">
+                <h6 class="staff-sec-heading mb-3">Payroll &amp; Timesheets</h6>
+                <p class="small text-muted mb-3">
+                    Classification: <strong>{{ employee.employment_type|default:"Full-Time" }}</strong> &bull;
+                    Role: <strong>{{ employee.role|default:"Educator" }}</strong>
+                </p>
+                <a href="{% url 'daycare_timesheets' %}" class="btn btn-sm btn-outline-primary">Open Staff Timesheets &amp; Pay &rarr;</a>
+            </div>
+
+            <!-- SUBTAB 7: CHECKLIST -->
+            <div class="staff-subpane {% if active_subtab != 'checklist' %}d-none{% endif %}" id="staff-subpane-checklist">
+                <h6 class="staff-sec-heading mb-3">Staff Onboarding &amp; Licensing Checklist</h6>
+                <ul class="list-group" style="max-width: 540px;">
+                    <li class="list-group-item d-flex justify-content-between align-items-center small">
+                        <span>Name &amp; Hire Date on File</span>
+                        <span class="badge bg-success-subtle text-success">Complete</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center small">
+                        <span>ECE / Safety Credentials Recorded</span>
+                        {% if credentials %}<span class="badge bg-success-subtle text-success">{{ credentials|length }} on file</span>{% else %}<span class="badge bg-warning-subtle text-warning">Pending</span>{% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center small">
+                        <span>Classroom Assignment</span>
+                        {% if primary_assignment %}<span class="badge bg-success-subtle text-success">{{ primary_assignment.classroom.room_name }}</span>{% else %}<span class="badge bg-light text-muted border">Unassigned</span>{% endif %}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center small">
+                        <span>Portal Login Activated</span>
+                        {% if has_login %}<span class="badge bg-success-subtle text-success">Active</span>{% else %}<span class="badge bg-warning-subtle text-warning">Inactive</span>{% endif %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TOP TAB 2: TIME (TIME SHEET + 6 PILL SUBTABS)                  -->
+        <!-- ============================================================== -->
+        <div class="staff-tab-pane {% if active_tab != 'time' %}d-none{% endif %}" id="staff-pane-time">
+            <!-- 6 Pill Sub-Tabs Strip -->
+            <div class="staff-pill-strip" id="staffTimeSubtabs">
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'timesheet' %}active{% endif %}" data-time-subtab="timesheet">Time Sheet</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'timeoff_requests' %}active{% endif %}" data-time-subtab="timeoff_requests">Time Off Requests</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'timeoff_options' %}active{% endif %}" data-time-subtab="timeoff_options">Time Off Options</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'time_bank' %}active{% endif %}" data-time-subtab="time_bank">Time Bank</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'schedule' %}active{% endif %}" data-time-subtab="schedule">Schedule</button>
+                <button type="button" class="staff-pill-btn {% if active_timesubtab == 'overtime' %}active{% endif %}" data-time-subtab="overtime">Overtime</button>
+            </div>
+
+            <!-- TIME SUBTAB 1: TIME SHEET (Matches Screenshot Layout) -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'timesheet' %}d-none{% endif %}" id="staff-timesubpane-timesheet">
+                <div class="row g-4 border-top pt-3" style="border-color: #67b0d6 !important;">
+                    <!-- Left: Activity / In / Out / Total Form -->
+                    <div class="col-12 col-lg-9">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <span class="fw-medium text-slate-800" style="font-size: 13.5px;">{{ selected_date|date:"l, F j, Y" }}</span>
+                                <input type="date" id="tsDatePickerInput" class="form-control form-control-sm"
+                                       style="width: 145px; font-size: 12px;" value="{{ selected_date|date:'Y-m-d' }}"
+                                       onchange="window.location.href='?tab=time&timesubtab=timesheet&date='+this.value;">
+                                {% if is_tracking_active %}
+                                <span class="badge rounded-pill fw-medium" style="background: #e0f2fe; color: #0369a1; font-size: 11px;">
+                                    <i class="bi bi-record-fill text-danger me-1"></i>Tracking{% if active_activity_label %}: {{ active_activity_label }}{% endif %}
+                                </span>
+                                {% else %}
+                                <span class="badge rounded-pill border fw-medium" style="background: #f8fafc; color: #64748b; font-size: 11px;">
+                                    <i class="bi bi-stop-circle me-1"></i>Stopped
+                                </span>
+                                <button type="button" id="tsHeaderStartBtn" class="btn btn-success btn-sm py-0 px-2 fw-semibold ts-start-trigger" style="font-size: 11px; border-radius: 999px;">
+                                    <i class="bi bi-play-fill me-1"></i>Start
+                                </button>
+                                {% endif %}
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-dark text-decoration-none dropdown-toggle fw-medium" type="button" data-bs-toggle="dropdown" style="font-size: 13px;">
+                                    Options
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                                    <li><a class="dropdown-item" href="{% url 'daycare_timesheets' %}"><i class="bi bi-clipboard-check me-2"></i>All Staff Timesheets</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'daycare_staff_attendance' %}"><i class="bi bi-clock-history me-2"></i>Staff Time Clock</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" id="staffTimeSheetForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" id="tsFormActionInput" value="save_timesheet_entry">
+                            <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
+                            <input type="hidden" name="client_time" class="ts-client-time-input" value="">
+                            <input type="hidden" name="attendance_id" id="deleteAttIdInput" value="">
+
+                            <div class="table-responsive">
+                                <table class="table ts-table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th style="min-width: 240px;">Activity</th>
+                                            <th class="text-center" style="width: 38px;"></th>
+                                            <th class="text-center" style="width: 88px;">In</th>
+                                            <th style="width: 22px;"></th>
+                                            <th class="text-center" style="width: 88px;">Out</th>
+                                            <th class="text-center" style="width: 78px;">Total</th>
+                                            <th style="width: 68px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for entry in timesheet_entries %}
+                                        <tr class="ts-entry-row">
+                                            <td>
+                                                <input type="hidden" name="existing_entry_ids" value="{{ entry.obj.id }}">
+                                                <select name="entry_activity_{{ entry.obj.id }}" class="form-select form-select-sm ts-select">
+                                                    <option value="">-- Select Activity --</option>
+                                                    {% for room in classrooms %}
+                                                    <option value="classroom:{{ room.id }}" {% if entry.activity_val == 'classroom:'|add:room.id|stringformat:'s' or entry.obj.classroom_id == room.id %}selected{% endif %}>{{ room.room_name }}</option>
+                                                    {% endfor %}
+                                                    <option value="admin:Book Keeping" {% if entry.activity_val == 'admin:Book Keeping' %}selected{% endif %}>Book Keeping</option>
+                                                    <option value="admin:Prep & Planning" {% if entry.activity_val == 'admin:Prep & Planning' %}selected{% endif %}>Prep &amp; Planning</option>
+                                                    <option value="admin:Staff Meeting" {% if entry.activity_val == 'admin:Staff Meeting' %}selected{% endif %}>Staff Meeting</option>
+                                                </select>
+                                            </td>
+                                            <td class="text-center">
+                                                {% if entry.is_open %}
+                                                <button type="submit"
+                                                        onclick="document.getElementById('tsFormActionInput').value='stop_timesheet_entry'; document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
+                                                        class="ts-stop-btn"
+                                                        title="Stop tracking time altogether">
+                                                    <span class="ts-stop-btn-square"></span>
+                                                </button>
+                                                {% else %}
+                                                <span class="ts-done-icon" title="Saved &amp; Completed">
+                                                    <i class="bi bi-check2"></i>
+                                                </span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" name="entry_check_in_{{ entry.obj.id }}" value="{{ entry.in_str }}" placeholder=":"
+                                                       class="ts-time-box ts-row-in">
+                                            </td>
+                                            <td class="text-center text-muted" style="font-size: 12px;">to</td>
+                                            <td class="text-center">
+                                                <input type="text" name="entry_check_out_{{ entry.obj.id }}" value="{{ entry.out_str }}" placeholder=":"
+                                                       class="ts-time-box ts-row-out">
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="ts-total-box ts-row-total">{{ entry.hours }}</span>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="button" class="btn btn-link p-0 me-2 border-0 ts-toggle-existing-note"
+                                                        data-note-target="tsNoteRow_{{ entry.obj.id }}"
+                                                        style="color: #5bc0de;" title="Entry Note">
+                                                    <i class="bi bi-chat"></i>
+                                                </button>
+                                                <button type="submit"
+                                                        onclick="document.getElementById('tsFormActionInput').value='delete_timesheet_entry'; document.getElementById('deleteAttIdInput').value='{{ entry.obj.id }}';"
+                                                        class="btn btn-link text-muted p-0 border-0" title="Remove Entry">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr id="tsNoteRow_{{ entry.obj.id }}" class="{% if not entry.notes_text %}d-none{% endif %}">
+                                            <td colspan="7" class="py-1 bg-light">
+                                                <input type="text" name="entry_notes_{{ entry.obj.id }}" value="{{ entry.notes_text }}"
+                                                       class="form-control form-control-sm staff-field-control" placeholder="Entry notes...">
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+
+                                        <!-- Editable Quick Entry Row -->
+                                        <tr class="ts-entry-row">
+                                            <td>
+                                                <select name="activity" id="tsActivitySelect" class="form-select form-select-sm ts-select">
+                                                    <option value=""></option>
+                                                    {% for room in classrooms %}
+                                                    <option value="classroom:{{ room.id }}">{{ room.room_name }}</option>
+                                                    {% endfor %}
+                                                    <option value="admin:Book Keeping">Book Keeping</option>
+                                                    <option value="admin:Prep & Planning">Prep &amp; Planning</option>
+                                                    <option value="admin:Staff Meeting">Staff Meeting</option>
+                                                </select>
+                                            </td>
+                                            <td class="text-center">
+                                                {% if not is_tracking_active %}
+                                                <button type="submit" class="ts-start-btn ts-start-trigger" title="Start tracking time">
+                                                    <i class="bi bi-play-fill"></i>
+                                                </button>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="text" name="check_in" id="tsCheckInInput" class="ts-time-box ts-row-in" placeholder=":">
+                                            </td>
+                                            <td class="text-center text-muted" style="font-size: 12px;">to</td>
+                                            <td class="text-center">
+                                                <input type="text" name="check_out" id="tsCheckOutInput" class="ts-time-box ts-row-out" placeholder=":">
+                                            </td>
+                                            <td class="text-center">
+                                                <span id="tsLiveRowTotal" class="ts-total-box ts-row-total d-none">0.00</span>
+                                            </td>
+                                            <td class="text-end text-nowrap">
+                                                <button type="button" id="tsToggleNoteBtn" class="btn btn-link p-0 me-2 border-0 d-none" style="color: #5bc0de;" title="Add Note">
+                                                    <i class="bi bi-chat"></i>
+                                                </button>
+                                                <button type="submit"
+                                                        onclick="document.getElementById('tsFormActionInput').value='save_timesheet_entry';"
+                                                        class="btn btn-sm text-white fw-semibold px-2 py-0.5 ts-inline-save-btn d-none"
+                                                        style="background: #67b0d6; font-size: 11px;">
+                                                    Save
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr id="tsNoteInputRow" class="d-none">
+                                            <td colspan="7">
+                                                <input type="text" name="entry_notes" class="form-control form-control-sm staff-field-control" placeholder="Optional time sheet entry notes...">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="5" class="border-0"></td>
+                                            <td class="text-center fw-bold border-0 pt-3" style="font-size: 13px; color: #0f172a;">{{ total_hours_day|default:"0.00" }}</td>
+                                            <td class="border-0"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </form>
+
+                        <div class="mt-3">
+                            <button type="button" data-time-subtab="timeoff_requests" class="btn btn-link p-0 text-decoration-none d-inline-flex align-items-center gap-2" style="color: #5b9bd5; font-size: 13px;">
+                                <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 18px; height: 18px; background: #8fbcd4; font-size: 12px;">+</span>
+                                <span>Insert Time Off</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Childcare & Administrative Quick Activity Switcher -->
+                    <div class="col-12 col-lg-3 border-start">
+                        <form method="post" action="{% url 'daycare_employee_detail' pk=employee.id %}" id="tsActivitySwitcherForm" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="switch_timesheet_activity">
+                            <input type="hidden" name="timesheet_date" value="{{ selected_date|date:'Y-m-d' }}">
+                            <input type="hidden" name="client_time" class="ts-client-time-input" value="">
+
+                            <div class="mb-4">
+                                <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Childcare</h6>
+                                <div class="list-group list-group-flush">
+                                    {% for room in classrooms %}
+                                    <button type="submit" name="activity" value="classroom:{{ room.id }}"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == room.room_name %}active{% endif %}">
+                                        {{ room.room_name }}
+                                    </button>
+                                    {% empty %}
+                                    <div class="small text-muted px-2">No rooms created</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6 class="staff-sec-heading pb-1 mb-2 border-bottom">Administrative</h6>
+                                <div class="list-group list-group-flush">
+                                    <button type="submit" name="activity" value="admin:Book Keeping"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == 'Book Keeping' %}active{% endif %}">
+                                        Book Keeping
+                                    </button>
+                                    <button type="submit" name="activity" value="admin:Prep & Planning"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == 'Prep & Planning' %}active{% endif %}">
+                                        Prep &amp; Planning
+                                    </button>
+                                    <button type="submit" name="activity" value="admin:Staff Meeting"
+                                            class="list-group-item list-group-item-action border-0 py-1.5 px-2 small ts-side-item {% if active_activity_label == 'Staff Meeting' %}active{% endif %}">
+                                        Staff Meeting
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <a href="{% url 'daycare_classrooms' %}" class="text-decoration-none d-inline-flex align-items-center gap-2" style="color: #5b9bd5; font-size: 12.5px;">
+                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 18px; height: 18px; background: #8fbcd4; font-size: 12px;">+</span>
+                            <span>Add or Remove Activity</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIME SUBTAB 2: TIME OFF REQUESTS -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'timeoff_requests' %}d-none{% endif %}" id="staff-timesubpane-timeoff_requests">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="staff-sec-heading mb-0">Time Off Requests</h6>
+                    <a href="{% url 'daycare_leave' %}" class="btn btn-sm btn-outline-primary">Manage Center Leave Requests</a>
+                </div>
+                <div class="table-responsive border rounded">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr><th>Leave Type</th><th>Start</th><th>End</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for lr in leave_requests %}
+                            <tr>
+                                <td class="fw-medium">{{ lr.leave_type.name|default:"Leave" }}</td>
+                                <td>{{ lr.start_date|date:"M d, Y" }}</td>
+                                <td>{{ lr.end_date|date:"M d, Y" }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ lr.status|title }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No time off requests recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TIME SUBTAB 3: TIME OFF OPTIONS -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'timeoff_options' %}d-none{% endif %}" id="staff-timesubpane-timeoff_options">
+                <h6 class="staff-sec-heading mb-3">Time Off Options &amp; Policies</h6>
+                <p class="small text-muted">Configure paid time off, sick leave, and vacation allowances in the Leave Management Center.</p>
+                <a href="{% url 'daycare_leave' %}" class="btn btn-sm btn-outline-primary">Configure Leave Policies &rarr;</a>
+            </div>
+
+            <!-- TIME SUBTAB 4: TIME BANK -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'time_bank' %}d-none{% endif %}" id="staff-timesubpane-time_bank">
+                <h6 class="staff-sec-heading mb-3">Time Bank &amp; Logged Hours</h6>
+                <p class="small text-muted mb-3">Total logged attendance entries: <strong>{{ attendance|length }}</strong></p>
+                <a href="{% url 'daycare_timesheets' %}" class="btn btn-sm btn-outline-primary">Open Staff Timesheets &rarr;</a>
+            </div>
+
+            <!-- TIME SUBTAB 5: SCHEDULE -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'schedule' %}d-none{% endif %}" id="staff-timesubpane-schedule">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="staff-sec-heading mb-0">Assigned Shifts</h6>
+                    <a href="{% url 'daycare_scheduling' %}" class="btn btn-sm btn-outline-primary">Manage Shifts &rarr;</a>
+                </div>
+                <div class="table-responsive border rounded">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead>
+                            <tr><th>Date</th><th>Shift Hours</th><th>Classroom</th><th class="text-end">Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in schedules %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.date|date:"M d, Y" }}</td>
+                                <td>{{ s.shift_start|time:"H:i"|default:s.shift_start }} &ndash; {{ s.shift_end|time:"H:i"|default:s.shift_end }}</td>
+                                <td>{{ s.classroom.room_name|default:"All Rooms" }}</td>
+                                <td class="text-end"><span class="badge bg-success-subtle text-success">{{ s.status|default:"Scheduled"|title }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No upcoming shifts scheduled.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TIME SUBTAB 6: OVERTIME -->
+            <div class="staff-time-subpane {% if active_timesubtab != 'overtime' %}d-none{% endif %}" id="staff-timesubpane-overtime">
+                <h6 class="staff-sec-heading mb-3">Overtime Summary</h6>
+                <p class="small text-muted mb-3">Track and approve overtime hours across weekly schedules.</p>
+                <a href="{% url 'daycare_overtime' %}" class="btn btn-sm btn-outline-primary">Open Overtime Center &rarr;</a>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TOP TAB: WORKLOAD                                              -->
+        <!-- ============================================================== -->
+        <div class="staff-tab-pane {% if active_tab != 'workload' %}d-none{% endif %}" id="staff-pane-workload">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h6 class="staff-sec-heading mb-0">Classroom Workload &amp; Assignments</h6>
+                <a href="{% url 'daycare_ratio_monitoring' %}" class="btn btn-sm btn-outline-info">Live Ratio Monitor &rarr;</a>
+            </div>
+            <div class="table-responsive border rounded">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr><th>Room Name</th><th>Role Type</th><th>Active Enrolment</th><th>Capacity</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for wr in workload_rooms %}
+                        <tr>
+                            <td class="fw-medium"><a href="{% url 'daycare_classroom_detail' wr.classroom.id %}" class="text-decoration-none">{{ wr.classroom.room_name }}</a></td>
+                            <td>{{ wr.assignment.assignment_type|default:"Primary" }}</td>
+                            <td>{{ wr.enrolled }}</td>
+                            <td>{{ wr.classroom.capacity|default:0 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No classroom workload assigned yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TOP TAB 3: NOTES                                               -->
+        <!-- ============================================================== -->
+        <div class="staff-tab-pane {% if active_tab != 'notes' %}d-none{% endif %}" id="staff-pane-notes">
+            <h6 class="staff-sec-heading mb-3">Administrative Notes</h6>
+            <p class="small text-muted">Use the <strong>Edit Staff Details</strong> button above to update role, preferred name, or classroom placement notes for {{ employee.first_name }}.</p>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TOP TAB 4: REPORTS                                             -->
+        <!-- ============================================================== -->
+        <div class="staff-tab-pane {% if active_tab != 'reports' %}d-none{% endif %}" id="staff-pane-reports">
+            <h6 class="staff-sec-heading mb-3">Staff Activity &amp; Compliance Overview</h6>
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                        <div class="small text-muted">ECE Certificates</div>
+                        <div class="fs-5 fw-bold text-slate-800">{{ credentials|length }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                        <div class="small text-muted">Assigned Room</div>
+                        <div class="fs-6 fw-bold text-slate-800 text-truncate">{% if primary_assignment and primary_assignment.classroom %}{{ primary_assignment.classroom.room_name }}{% else %}Center Wide{% endif %}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                        <div class="small text-muted">Scheduled Shifts</div>
+                        <div class="fs-5 fw-bold text-slate-800">{{ schedules|length }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 border rounded bg-light">
+                        <div class="small text-muted">Attendance Logs</div>
+                        <div class="fs-5 fw-bold text-slate-800">{{ attendance|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal: Add Certificate / Credential -->
+<div class="modal fade" id="addCredentialModal" tabindex="-1" aria-labelledby="addCredentialModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{% url 'daycare_employee_detail' pk=employee.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_credential">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-slate-800" id="addCredentialModalLabel">
+                        <i class="bi bi-award text-primary me-1"></i>Add Staff Certificate
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Credential / Certificate Type *</label>
+                        <select name="credential_type_id" class="form-select" required>
+                            <option value="">-- Select Certificate Type --</option>
+                            {% for ct in credential_types %}
+                            <option value="{{ ct.id }}">{{ ct.name }} ({{ ct.category|title }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Certificate / Registration Number</label>
+                        <input type="text" name="certificate_number" class="form-control" placeholder="e.g. RECE #123456">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Issuing Organization</label>
+                        <input type="text" name="issuing_organization" class="form-control" placeholder="e.g. College of ECE">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Issue Date *</label>
+                            <input type="date" name="issue_date" class="form-control" value="{% now 'Y-m-d' %}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Expiry Date</label>
+                            <input type="date" name="expiry_date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Verification Status</label>
+                        <select name="document_status" class="form-select">
+                            <option value="verified" selected>Verified &amp; Approved</option>
+                            <option value="uploaded">Uploaded / Pending Review</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">Save Certificate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit Staff Details -->
+<div class="modal fade" id="editStaffModal" tabindex="-1" aria-labelledby="editStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{% url 'daycare_employee_detail' pk=employee.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_info">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-slate-800" id="editStaffModalLabel">
+                        <i class="bi bi-pencil-square text-primary me-1"></i>Edit Staff Information
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name *</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ employee.first_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name *</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ employee.last_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Preferred Name</label>
+                            <input type="text" name="preferred_name" class="form-control" value="{{ employee.preferred_name|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Role / Position *</label>
+                            <input type="text" name="role" class="form-control" value="{{ employee.role|default:'RECE Educator' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address</label>
+                            <input type="email" name="email" class="form-control" value="{{ employee.email|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" value="{{ employee.phone|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Employment Type</label>
+                            <select name="employment_type" class="form-select">
+                                <option value="Full-Time" {% if employee.employment_type == 'Full-Time' %}selected{% endif %}>Full-Time</option>
+                                <option value="Part-Time" {% if employee.employment_type == 'Part-Time' %}selected{% endif %}>Part-Time</option>
+                                <option value="Casual" {% if employee.employment_type == 'Casual' %}selected{% endif %}>Casual / Relief</option>
+                                <option value="Contract" {% if employee.employment_type == 'Contract' %}selected{% endif %}>Contract</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Assigned Classroom</label>
+                            <select name="classroom_id" class="form-select">
+                                <option value="">-- Floating / Center Wide --</option>
+                                {% for room in classrooms %}
+                                <option value="{{ room.id }}" {% if primary_assignment and primary_assignment.classroom and primary_assignment.classroom.id == room.id %}selected{% endif %}>
+                                    {{ room.room_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Hire Date</label>
+                            <input type="date" name="hire_date" class="form-control" value="{{ employee.start_date|date:'Y-m-d'|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control" value="{{ employee.date_of_birth|date:'Y-m-d'|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Activate Staff Login -->
+<div class="modal fade" id="activateLoginModal" tabindex="-1" aria-labelledby="activateLoginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{% url 'daycare_employee_detail' pk=employee.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="activate_login">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-slate-800" id="activateLoginModalLabel">
+                        <i class="bi bi-shield-lock text-success me-1"></i>Activate Staff Portal Login
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-3">
+                        Activating this account creates a staff portal login for <strong>{{ employee.first_name }} {{ employee.last_name }}</strong>.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Staff Login Email</label>
+                        <input type="text" class="form-control bg-light" value="{{ employee.email|default:'' }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Initial Temporary Password</label>
+                        <input type="text" name="password" class="form-control fw-bold text-primary font-monospace" value="Staff2026!" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success btn-sm px-4">Activate Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Reset Staff Password -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{% url 'daycare_employee_detail' pk=employee.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reset_password">
+                <div class="modal-header border-bottom py-3">
+                    <h5 class="modal-title fw-bold text-slate-800" id="resetPasswordModalLabel">
+                        <i class="bi bi-key text-primary me-1"></i>Set / Reset Staff Password
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Login Username / Email</label>
+                        <input type="text" class="form-control bg-light" value="{{ employee.email|default:'' }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">New Password</label>
+                        <input type="text" name="new_password" class="form-control fw-bold text-primary font-monospace" value="Staff2026!" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top py-2">
+                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include "includes/change_picture_modal.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var topButtons = document.querySelectorAll('.staff-tab-btn[data-staff-tab]');
+    var topPanes = document.querySelectorAll('.staff-tab-pane');
+    topButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var key = btn.getAttribute('data-staff-tab');
+            topButtons.forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-staff-tab') === key);
+            });
+            topPanes.forEach(function(p) {
+                if (p.id === 'staff-pane-' + key) {
+                    p.classList.remove('d-none');
+                } else {
+                    p.classList.add('d-none');
+                }
+            });
+        });
+    });
+
+    var subButtons = document.querySelectorAll('.staff-pill-btn[data-staff-subtab]');
+    var subPanes = document.querySelectorAll('.staff-subpane');
+    subButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var key = btn.getAttribute('data-staff-subtab');
+            subButtons.forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-staff-subtab') === key);
+            });
+            subPanes.forEach(function(p) {
+                if (p.id === 'staff-subpane-' + key) {
+                    p.classList.remove('d-none');
+                } else {
+                    p.classList.add('d-none');
+                }
+            });
+        });
+    });
+
+    // Time tab 6-pill sub-tabs
+    var timeSubButtons = document.querySelectorAll('.staff-pill-btn[data-time-subtab]');
+    var timeSubPanes = document.querySelectorAll('.staff-time-subpane');
+    function activateTimeSubtab(key) {
+        timeSubButtons.forEach(function(b) {
+            b.classList.toggle('active', b.getAttribute('data-time-subtab') === key);
+        });
+        timeSubPanes.forEach(function(p) {
+            if (p.id === 'staff-timesubpane-' + key) {
+                p.classList.remove('d-none');
+            } else {
+                p.classList.add('d-none');
+            }
+        });
+    }
+    document.querySelectorAll('[data-time-subtab]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            activateTimeSubtab(btn.getAttribute('data-time-subtab'));
+        });
+    });
+
+    // Live In / Out hours calculation for all Time Sheet rows (12h AM/PM or 24h)
+    function parseTimeToMinutes(raw) {
+        if (!raw) return null;
+        var s = raw.trim().toUpperCase();
+        if (!s || s === ':') return null;
+        var m = s.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/);
+        if (!m) return null;
+        var hh = parseInt(m[1], 10);
+        var mm = parseInt(m[2], 10);
+        var ap = m[3];
+        if (mm < 0 || mm > 59 || hh < 0 || hh > 23) return null;
+        if (ap === 'PM' && hh < 12) hh += 12;
+        if (ap === 'AM' && hh === 12) hh = 0;
+        return hh * 60 + mm;
+    }
+    function updateRowTotal(row) {
+        var inEl = row.querySelector('.ts-row-in');
+        var outEl = row.querySelector('.ts-row-out');
+        var totEl = row.querySelector('.ts-row-total');
+        if (!inEl || !outEl || !totEl) return;
+        var m1 = parseTimeToMinutes(inEl.value);
+        var m2 = parseTimeToMinutes(outEl.value);
+        if (m1 === null || m2 === null) {
+            totEl.textContent = '0.00';
+            return;
+        }
+        var diff = Math.max(0, (m2 - m1) / 60.0);
+        totEl.textContent = diff.toFixed(2);
+    }
+    document.querySelectorAll('.ts-entry-row').forEach(function(row) {
+        row.querySelectorAll('.ts-row-in, .ts-row-out').forEach(function(inp) {
+            inp.addEventListener('input', function() { updateRowTotal(row); });
+            inp.addEventListener('change', function() { updateRowTotal(row); });
+        });
+    });
+
+    // Reveal quick-row Total/Note/Save controls once user enters data
+    var actSelect = document.getElementById('tsActivitySelect');
+    var inInput = document.getElementById('tsCheckInInput');
+    var outInput = document.getElementById('tsCheckOutInput');
+    var liveTotal = document.getElementById('tsLiveRowTotal');
+    var noteBtn = document.getElementById('tsToggleNoteBtn');
+    var saveInlineBtn = document.querySelector('.ts-inline-save-btn');
+    function syncQuickRowControls() {
+        var hasData = Boolean(
+            (actSelect && actSelect.value) ||
+            (inInput && inInput.value.trim()) ||
+            (outInput && outInput.value.trim())
+        );
+        [liveTotal, noteBtn, saveInlineBtn].forEach(function(el) {
+            if (el) el.classList.toggle('d-none', !hasData);
+        });
+    }
+    [actSelect, inInput, outInput].forEach(function(el) {
+        if (el) {
+            el.addEventListener('input', syncQuickRowControls);
+            el.addEventListener('change', syncQuickRowControls);
+        }
+    });
+
+    var noteRow = document.getElementById('tsNoteInputRow');
+    if (noteBtn && noteRow) {
+        noteBtn.addEventListener('click', function() {
+            noteRow.classList.toggle('d-none');
+        });
+    }
+    document.querySelectorAll('.ts-toggle-existing-note').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var targetId = btn.getAttribute('data-note-target');
+            var el = targetId ? document.getElementById(targetId) : null;
+            if (el) el.classList.toggle('d-none');
+        });
+    });
+
+    function stampClientTimes() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        var val = hh + ':' + mm;
+        document.querySelectorAll('.ts-client-time-input').forEach(function(inp) {
+            inp.value = val;
+        });
+    }
+    ['staffTimeSheetForm', 'tsActivitySwitcherForm'].forEach(function(fid) {
+        var f = document.getElementById(fid);
+        if (f) f.addEventListener('submit', stampClientTimes);
+    });
+    document.querySelectorAll('.ts-side-item, .ts-stop-btn').forEach(function(btn) {
+        btn.addEventListener('click', stampClientTimes);
+    });
+    document.querySelectorAll('.ts-start-trigger').forEach(function(btn) {
+        btn.addEventListener('click', function(ev) {
+            stampClientTimes();
+            var tsAction = document.getElementById('tsFormActionInput');
+            if (tsAction) tsAction.value = 'start_timesheet_entry';
+            if (btn.type === 'button') {
+                ev.preventDefault();
+                var form = document.getElementById('staffTimeSheetForm');
+                if (form) {
+                    if (typeof form.requestSubmit === 'function') {
+                        form.requestSubmit();
+                    } else {
+                        form.submit();
+                    }
+                }
+            }
+        });
+    });
+
+    var topSaveBtn = document.getElementById('ksTopSaveChangesBtn');
+    if (topSaveBtn) {
+        topSaveBtn.addEventListener('click', function() {
+            var tsAction = document.getElementById('tsFormActionInput');
+            if (tsAction) tsAction.value = 'save_timesheet_entry';
+            var activeTopPane = document.querySelector('.staff-tab-pane:not(.d-none)');
+            if (!activeTopPane) return;
+            var visibleSub = activeTopPane.querySelector('.staff-subpane:not(.d-none) form, .staff-time-subpane:not(.d-none) form, form');
+            if (visibleSub) {
+                if (typeof visibleSub.requestSubmit === 'function') {
+                    visibleSub.requestSubmit();
+                } else {
+                    visibleSub.submit();
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}New Staff{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex align-items-center justify-content-between">
+    <h2 class="h4 fw-semibold text-slate-800 mb-0">Staff</h2>
+    <a href="{% url 'daycare_employees' %}" class="btn btn-sm btn-light border">
+        <i class="bi bi-arrow-left me-1"></i> Back to Staff Roster
+    </a>
+</div>
+
+{% include "includes/new_staff_panel.html" %}
+{% endblock %}

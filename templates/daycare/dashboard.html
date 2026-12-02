@@ -1,0 +1,469 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard &bull; {{ daycare.name }} | KidSynq{% endblock %}
+
+{% block extra_css %}
+<style>
+.ts-dash-container {
+    padding: 20px 26px;
+    background-color: #ffffff;
+    min-height: calc(100vh - 85px);
+}
+.ts-page-title {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 600;
+    font-size: 26px;
+    color: #1e293b;
+    letter-spacing: -0.02em;
+}
+.ts-sec-heading {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    font-style: italic;
+    color: #5b9bd5;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+}
+.ts-metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 12.5px;
+    color: #475569;
+}
+.ts-metric-val {
+    font-weight: 600;
+    color: #1e293b;
+}
+.ts-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #475569;
+    text-decoration: none;
+    margin-top: 10px;
+}
+.ts-action-link:hover {
+    color: #1e293b;
+}
+.ts-plus-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #8fbcd4;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+.ts-getting-started-box {
+    border: 1.5px solid #334155;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    padding: 16px 24px;
+    max-width: 440px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ts-dash-container">
+    <!-- Top Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 class="ts-page-title mb-0">Dashboard</h1>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-light border fw-semibold" id="toggleGettingStartedBtn" style="font-size: 12px;">
+                <i class="bi bi-compass me-1 text-primary"></i> Getting Started
+            </button>
+            <a href="{% url 'daycare_chat' %}"
+               class="btn btn-sm text-white fw-bold d-inline-flex align-items-center gap-1.5 px-3"
+               style="background: linear-gradient(135deg, #4A336E 0%, #18AEC7 100%); border: none; border-radius: 999px; font-size: 12px;">
+                <i class="bi bi-stars" style="color: #FFBC7D;"></i>
+                <span>Ask AI Chat</span>
+            </a>
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1 small fw-bold">
+                ● Live Operations
+            </span>
+        </div>
+    </div>
+
+    <!-- Inline "New Room" Panel (Opens cleanly from + New Room or Getting Started) -->
+    <div id="dashboardInlineNewRoomPanel" class="d-none mb-5">
+        {% include "includes/new_room_panel.html" with inline_mode=True %}
+    </div>
+
+    <!-- Inline "New Staff" Panel (Opens cleanly from + New Staff or Getting Started) -->
+    <div id="dashboardInlineNewStaffPanel" class="d-none mb-5">
+        {% include "includes/new_staff_panel.html" with inline_mode=True %}
+    </div>
+
+    <div id="dashboardNormalWorkspace">
+    <!-- Dismissible Getting Started Guide Card -->
+    <div id="gettingStartedCard" class="mb-4 {% if classroom_count > 0 and staff_count > 0 and active_families_count > 0 %}d-none{% endif %}">
+        <div class="ts-getting-started-box mx-auto position-relative">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-2" id="closeGettingStartedBtn" aria-label="Close" style="font-size: 10px;"></button>
+            <p class="text-center fw-medium text-slate-900 mb-3" style="font-size: 14px;">
+                To get started you'll want to do the following three things first...
+            </p>
+            <ol class="mb-0 mx-auto ps-4" style="max-width: 240px; font-size: 14px; line-height: 1.7;">
+                <li><a href="{% url 'daycare_classroom_new' %}" data-open-inline-new-room class="text-slate-900 text-decoration-none fw-medium">Create your rooms</a></li>
+                <li><a href="{% url 'daycare_employee_new' %}" data-open-inline-new-staff class="text-slate-900 text-decoration-none fw-medium">Add your staff</a></li>
+                <li><a href="{% url 'daycare_family_new' %}" data-open-new-family-modal class="text-slate-900 text-decoration-none fw-medium">Add your families</a></li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN 3-COLUMN DASHBOARD ARCHITECTURE (Staff | Analytics | Summary)    -->
+    <!-- ===================================================================== -->
+    <div class="row g-4">
+
+        <!-- ================================================================= -->
+        <!-- COLUMN 1: STAFF                                                   -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-4 col-xl-2">
+            <h2 class="ts-sec-heading">Staff</h2>
+            <div class="mb-2">
+                {% for name in staff_display_names %}
+                <div class="py-1 text-truncate" style="font-size: 12.5px; color: #334155;">
+                    <i class="bi bi-dot text-muted"></i> {{ name }}
+                </div>
+                {% empty %}
+                <div class="small text-muted py-1">No staff added yet</div>
+                {% endfor %}
+            </div>
+            <a href="{% url 'daycare_employee_new' %}" data-open-inline-new-staff class="ts-action-link">
+                <span class="ts-plus-badge">+</span>
+                <span>New Staff</span>
+            </a>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- COLUMN 2: ENROLMENT HISTORY, CHARGES/PAYMENTS & SUBSIDY/CLAIMS    -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-8 col-xl-7">
+            <!-- Enrolment History -->
+            <div class="mb-4">
+                <h2 class="ts-sec-heading">Enrolment History</h2>
+                <div class="d-flex align-items-center gap-4 mb-2" style="font-size: 12px; color: #475569;">
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span style="width: 18px; height: 9px; background: #3b5bdb; display: inline-block;"></span>
+                        {{ current_year_label|default:"2026" }}
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span style="width: 18px; height: 9px; background: #c94a1a; display: inline-block;"></span>
+                        {{ prior_year_label|default:"2025" }}
+                    </span>
+                </div>
+                <div style="height: 210px;">
+                    <canvas id="enrolmentHistoryBarChart"
+                            data-months='{{ chart_enrolment_months|default:"[]" }}'
+                            data-current='{{ chart_enrolment_current_year|default:"[]" }}'
+                            data-prior='{{ chart_enrolment_prior_year|default:"[]" }}'
+                            data-cur-label='{{ current_year_label|default:"2026" }}'
+                            data-prior-label='{{ prior_year_label|default:"2025" }}'></canvas>
+                </div>
+            </div>
+
+            <!-- Charges & Payments -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-md-5">
+                    <h2 class="ts-sec-heading">Charges</h2>
+                    <div class="ts-metric-row">
+                        <span>This month</span>
+                        <span class="ts-metric-val">${{ charges_this_month|floatformat:2 }}</span>
+                    </div>
+                    <div class="ts-metric-row">
+                        <span>Last month</span>
+                        <span class="ts-metric-val">${{ charges_last_month|floatformat:2 }}</span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-7">
+                    <h2 class="ts-sec-heading">Payments</h2>
+                    <div class="ts-metric-row">
+                        <span>This month</span>
+                        <span class="ts-metric-val">${{ payments_this_month|floatformat:2 }}</span>
+                    </div>
+                    <div class="ts-metric-row mb-2">
+                        <span>Last month</span>
+                        <span class="ts-metric-val">${{ payments_last_month|floatformat:2 }}</span>
+                    </div>
+                    <div class="ts-metric-row pt-2 border-top">
+                        <span>Total outstanding payments</span>
+                        <span class="ts-metric-val">${{ total_outstanding|floatformat:2 }}</span>
+                    </div>
+                    <div class="ts-metric-row">
+                        <span>Total outstanding credits</span>
+                        <span class="ts-metric-val">${{ unapplied_credits|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Subsidy Status & Unresolved Claims -->
+            <div class="row g-4">
+                <div class="col-12 col-md-5">
+                    <h2 class="ts-sec-heading">Current Subsidy Status</h2>
+                    <a href="{% url 'daycare_subsidies' %}" class="ts-metric-row text-decoration-none">
+                        <span>Active</span>
+                        <span class="d-inline-flex align-items-center gap-2 ts-metric-val">
+                            <span class="badge bg-success bg-opacity-75 rounded-1" style="width: 14px; height: 14px; padding: 0;">&nbsp;</span>
+                            {{ active_subsidy_count|default:0 }}
+                        </span>
+                    </a>
+                </div>
+                <div class="col-12 col-md-7">
+                    <h2 class="ts-sec-heading">Unresolved Claims</h2>
+                    {% for claim in unresolved_claims %}
+                    <a href="{% url 'daycare_invoices' %}" class="ts-metric-row text-decoration-none">
+                        <span>{{ claim.period }}</span>
+                        <span class="text-muted">{{ claim.count }}</span>
+                        <span class="ts-metric-val">${{ claim.amount|floatformat:2 }}</span>
+                    </a>
+                    {% empty %}
+                    <div class="small text-muted py-1">No unresolved claims</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- COLUMN 3: FAMILIES, CURRENT ENROLMENT & ROOMS                     -->
+        <!-- ================================================================= -->
+        <div class="col-12 col-md-12 col-xl-3">
+            <!-- Families -->
+            <div class="mb-4">
+                <h2 class="ts-sec-heading">Families</h2>
+                <a href="{% url 'daycare_families' %}?status=active" class="ts-metric-row text-decoration-none justify-content-start gap-3">
+                    <span class="ts-metric-val" style="min-width: 24px;">{{ active_families_count|default:0 }}</span>
+                    <span>Active Families</span>
+                </a>
+                <a href="{% url 'daycare_families' %}?status=inactive" class="ts-metric-row text-decoration-none justify-content-start gap-3">
+                    <span class="ts-metric-val" style="min-width: 24px;">{{ inactive_families_count|default:0 }}</span>
+                    <span>Inactive Families</span>
+                </a>
+                <a href="{% url 'daycare_family_new' %}" data-open-new-family-modal class="ts-action-link">
+                    <span class="ts-plus-badge">+</span>
+                    <span>New Family</span>
+                </a>
+            </div>
+
+            <!-- Current Enrolment -->
+            <div class="mb-4">
+                <h2 class="ts-sec-heading">Current Enrolment</h2>
+                <div class="ts-metric-row fw-bold text-slate-900 mb-2">
+                    <span>Total Active Children</span>
+                    <span>{{ current_enrolment_count|default:0 }}</span>
+                </div>
+                <div class="ts-metric-row">
+                    <span>Full Time</span>
+                    <span class="ts-metric-val">{{ pct_full_time|default:"79.3%" }}</span>
+                </div>
+                <div class="ts-metric-row">
+                    <span>Part Time</span>
+                    <span class="ts-metric-val">{{ pct_part_time|default:"13.8%" }}</span>
+                </div>
+                <div class="ts-metric-row">
+                    <span>Drop In</span>
+                    <span class="ts-metric-val">{{ pct_drop_in|default:"6.9%" }}</span>
+                </div>
+            </div>
+
+            <!-- Rooms -->
+            <div class="mb-4">
+                <h2 class="ts-sec-heading">Rooms</h2>
+                <div class="mb-2">
+                    {% for room in signed_in_rooms %}
+                    <div class="ts-metric-row">
+                        <a href="{% url 'daycare_classrooms' %}" class="text-decoration-none text-slate-700">{{ room.name }}</a>
+                        <span class="ts-metric-val">{{ room.count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'daycare_classroom_new' %}" data-open-inline-new-room class="ts-action-link">
+                    <span class="ts-plus-badge">+</span>
+                    <span>New Room</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Attendance Quick Panel -->
+    <div class="mt-4 pt-3 border-top">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <h2 class="ts-sec-heading border-0 mb-0 pb-0">Today's Attendance</h2>
+            <a href="{% url 'daycare_attendance' %}" class="small text-decoration-none fw-semibold text-primary">Full Roll Call &rarr;</a>
+        </div>
+        <div class="table-responsive border rounded">
+            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 12.5px;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Student</th>
+                        <th>Room</th>
+                        <th>Time</th>
+                        <th class="text-end pe-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in recent_checkins %}
+                    <tr>
+                        <td class="ps-3 fw-semibold">{{ record.student.first_name }} {{ record.student.last_name }}</td>
+                        <td class="text-muted">{{ record.classroom.room_name|default:"Toddler" }}</td>
+                        <td class="text-muted">{{ record.check_in_time|date:"g:i A"|default:"8:30 AM" }}</td>
+                        <td class="text-end pe-3">
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">Checked In</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-3 text-muted small">No check-ins recorded yet today.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div><!-- /#dashboardNormalWorkspace -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var gsCard = document.getElementById('gettingStartedCard');
+    var toggleGsBtn = document.getElementById('toggleGettingStartedBtn');
+    var closeGsBtn = document.getElementById('closeGettingStartedBtn');
+    if (toggleGsBtn && gsCard) {
+        toggleGsBtn.addEventListener('click', function () {
+            gsCard.classList.toggle('d-none');
+        });
+    }
+    if (closeGsBtn && gsCard) {
+        closeGsBtn.addEventListener('click', function () {
+            gsCard.classList.add('d-none');
+        });
+    }
+
+    var dashWorkspace = document.getElementById('dashboardNormalWorkspace');
+    var inlineRoomPanel = document.getElementById('dashboardInlineNewRoomPanel');
+    var inlineStaffPanel = document.getElementById('dashboardInlineNewStaffPanel');
+    var roomNameInput = document.getElementById('ksRoomNameInput');
+    var staffFirstInput = document.getElementById('ksStaffFirstNameInput');
+    var closeRoomBtn = document.getElementById('closeInlineNewRoomBtn');
+    var cancelRoomBtn = document.getElementById('cancelInlineNewRoomBtn');
+    var closeStaffBtn = document.getElementById('closeInlineNewStaffBtn');
+    var cancelStaffBtn = document.getElementById('cancelInlineNewStaffBtn');
+
+    function openInlineNewRoom() {
+        if (dashWorkspace) dashWorkspace.classList.add('d-none');
+        if (inlineStaffPanel) inlineStaffPanel.classList.add('d-none');
+        if (inlineRoomPanel) inlineRoomPanel.classList.remove('d-none');
+        if (roomNameInput) roomNameInput.focus();
+    }
+
+    function openInlineNewStaff() {
+        if (dashWorkspace) dashWorkspace.classList.add('d-none');
+        if (inlineRoomPanel) inlineRoomPanel.classList.add('d-none');
+        if (inlineStaffPanel) inlineStaffPanel.classList.remove('d-none');
+        if (staffFirstInput) staffFirstInput.focus();
+    }
+
+    function closeInlinePanels() {
+        if (inlineRoomPanel) inlineRoomPanel.classList.add('d-none');
+        if (inlineStaffPanel) inlineStaffPanel.classList.add('d-none');
+        if (dashWorkspace) dashWorkspace.classList.remove('d-none');
+    }
+
+    document.querySelectorAll('[data-open-inline-new-room]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            openInlineNewRoom();
+        });
+    });
+    document.querySelectorAll('[data-open-inline-new-staff]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            openInlineNewStaff();
+        });
+    });
+    if (closeRoomBtn) closeRoomBtn.addEventListener('click', closeInlinePanels);
+    if (cancelRoomBtn) cancelRoomBtn.addEventListener('click', closeInlinePanels);
+    if (closeStaffBtn) closeStaffBtn.addEventListener('click', closeInlinePanels);
+    if (cancelStaffBtn) cancelStaffBtn.addEventListener('click', closeInlinePanels);
+
+    if (window.location.search.indexOf('panel=new_room') !== -1) {
+        openInlineNewRoom();
+    } else if (window.location.search.indexOf('panel=new_staff') !== -1) {
+        openInlineNewStaff();
+    }
+
+    var ctx = document.getElementById('enrolmentHistoryBarChart');
+    if (!ctx) return;
+
+    var months = JSON.parse(ctx.dataset.months || '["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]');
+    var currentYearData = JSON.parse(ctx.dataset.current || '[0,0,0,0,0,0,0,0,0,0,0,0]');
+    var priorYearData = JSON.parse(ctx.dataset.prior || '[0,0,0,0,0,0,0,0,0,0,0,0]');
+    var curLabel = ctx.dataset.curLabel || 'Current Year';
+    var priorLabel = ctx.dataset.priorLabel || 'Prior Year';
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: curLabel,
+                    data: currentYearData,
+                    backgroundColor: '#3b5bdb',
+                    borderRadius: 2,
+                    barPercentage: 0.55,
+                    categoryPercentage: 0.78
+                },
+                {
+                    label: priorLabel,
+                    data: priorYearData,
+                    backgroundColor: '#c94a1a',
+                    borderRadius: 2,
+                    barPercentage: 0.55,
+                    categoryPercentage: 0.78
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return context.dataset.label + ': ' + context.parsed.y + ' children';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
