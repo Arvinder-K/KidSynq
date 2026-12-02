@@ -1,0 +1,255 @@
+{% load static %}
+<!-- Shared "Change Picture" Modal (Upload Your Own / Choose Stock Image) -->
+<style>
+.ks-pic-modal-header {
+    background: {{ theme_color|default:'#67b0d6' }};
+    color: #ffffff;
+    padding: 10px 18px;
+}
+.ks-pic-tabs-bar {
+    background: {{ theme_color|default:'#67b0d6' }};
+    padding: 8px 10px 0 10px;
+    display: flex;
+    gap: 4px;
+}
+.ks-pic-tab-btn {
+    background: rgba(255, 255, 255, 0.72);
+    border: none;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+}
+.ks-pic-tab-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 600;
+}
+.ks-pic-btn-primary {
+    background: {{ theme_color|default:'#67b0d6' }};
+    border: none;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 7px 15px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+.ks-pic-btn-primary:disabled {
+    opacity: 0.45;
+}
+.ks-stock-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px;
+    cursor: pointer;
+    background: #ffffff;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+    text-align: center;
+}
+.ks-stock-card:hover {
+    border-color: {{ theme_color|default:'#67b0d6' }};
+    transform: translateY(-1px);
+}
+.ks-stock-card.selected {
+    border-color: {{ theme_color|default:'#67b0d6' }};
+    box-shadow: 0 0 0 2px rgba(103, 176, 214, 0.25);
+}
+</style>
+
+<div class="modal fade" id="ksChangePictureModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 580px;">
+        <div class="modal-content overflow-hidden" style="border: 1px solid #94a3b8; border-radius: 2px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);">
+            <div class="modal-header border-0 position-relative justify-content-center ks-pic-modal-header">
+                <h5 class="modal-title fw-medium mb-0" style="font-size: 16px;">Change Picture</h5>
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 me-3"
+                        data-bs-dismiss="modal" aria-label="Close" style="font-size: 11px;"></button>
+            </div>
+
+            <form method="post" action="" enctype="multipart/form-data" id="ksChangePictureForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_photo">
+                <input type="hidden" name="student_id" id="ksPicTargetStudentId" value="">
+                <input type="hidden" name="tab" id="ksPicTargetTab" value="">
+                <input type="hidden" name="subtab" id="ksPicTargetSubtab" value="">
+                <input type="hidden" name="stock_photo" id="ksPicStockInput" value="">
+
+                <div class="modal-body bg-white p-4">
+                    <div class="pb-1 mb-3" style="border-bottom: 1px solid {{ theme_color|default:'#67b0d6' }};">
+                        <span id="ksPicPersonLabel" style="font-size: 16px; font-style: italic; color: {{ theme_color|default:'#67b0d6' }};">Profile</span>
+                    </div>
+
+                    <div class="border rounded-1 overflow-hidden">
+                        <div class="ks-pic-tabs-bar">
+                            <button type="button" class="ks-pic-tab-btn active" data-pic-tab="upload">Upload Your Own</button>
+                            <button type="button" class="ks-pic-tab-btn" data-pic-tab="stock">Choose Stock Image</button>
+                        </div>
+
+                        <div class="p-4 bg-white">
+                            <!-- Upload Your Own -->
+                            <div id="ksPicPaneUpload">
+                                <div class="d-flex flex-column flex-sm-row align-items-start gap-4">
+                                    <div class="border bg-light d-flex align-items-center justify-content-center flex-shrink-0"
+                                         style="width: 118px; height: 128px; overflow: hidden;">
+                                        <img id="ksPicPreviewImg" src="{% static 'images/avatars/staff_f1.svg' %}"
+                                             alt="Picture Preview" style="width: 100%; height: 100%; object-fit: cover;">
+                                    </div>
+                                    <div class="flex-grow-1 w-100">
+                                        <div class="d-flex align-items-center gap-2 mb-3">
+                                            <input type="file" name="photo_file" id="ksPicFileInput" accept="image/*" class="d-none">
+                                            <button type="button" id="ksPicBrowseBtn" class="btn ks-pic-btn-primary">BROWSE...</button>
+                                            <button type="submit" id="ksPicUploadBtn" class="btn ks-pic-btn-primary" disabled>UPLOAD</button>
+                                        </div>
+                                        <input type="text" id="ksPicFilenameBox" class="form-control form-control-sm bg-light"
+                                               placeholder="No file chosen" readonly style="border-radius: 2px;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Choose Stock Image -->
+                            <div id="ksPicPaneStock" class="d-none">
+                                <div class="row g-3">
+                                    <div class="col-4 col-sm-2">
+                                        <div class="ks-stock-card" data-stock-src="{% static 'images/avatars/staff_f1.svg' %}">
+                                            <img src="{% static 'images/avatars/staff_f1.svg' %}" alt="Woman 1" class="img-fluid rounded-circle mb-1">
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-sm-2">
+                                        <div class="ks-stock-card" data-stock-src="{% static 'images/avatars/staff_f2.svg' %}">
+                                            <img src="{% static 'images/avatars/staff_f2.svg' %}" alt="Woman 2" class="img-fluid rounded-circle mb-1">
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-sm-2">
+                                        <div class="ks-stock-card" data-stock-src="{% static 'images/avatars/staff_m1.svg' %}">
+                                            <img src="{% static 'images/avatars/staff_m1.svg' %}" alt="Man 1" class="img-fluid rounded-circle mb-1">
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-sm-2">
+                                        <div class="ks-stock-card" data-stock-src="{% static 'images/avatars/staff_m2.svg' %}">
+                                            <img src="{% static 'images/avatars/staff_m2.svg' %}" alt="Man 2" class="img-fluid rounded-circle mb-1">
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-sm-2">
+                                        <div class="ks-stock-card" data-stock-src="{% static 'images/avatars/child_g1.svg' %}">
+                                            <img src="{% static 'images/avatars/child_g1.svg' %}" alt="Girl" class="img-fluid rounded-circle mb-1">
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-sm-2">
+                                        <div class="ks-stock-card" data-stock-src="{% static 'images/avatars/child_b1.svg' %}">
+                                            <img src="{% static 'images/avatars/child_b1.svg' %}" alt="Boy" class="img-fluid rounded-circle mb-1">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="small text-muted mt-3">Click an avatar above, then click <strong>Close and Refresh</strong> to apply.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 bg-white pt-0 pb-3 px-4 gap-2">
+                    <button type="button" class="btn ks-pic-btn-primary" data-bs-dismiss="modal" style="opacity: 0.85;">CLOSE</button>
+                    <button type="submit" id="ksPicSaveAndCloseBtn" class="btn ks-pic-btn-primary">CLOSE AND REFRESH</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var modalEl = document.getElementById('ksChangePictureModal');
+    var formEl = document.getElementById('ksChangePictureForm');
+    var personLabel = document.getElementById('ksPicPersonLabel');
+    var previewImg = document.getElementById('ksPicPreviewImg');
+    var fileInput = document.getElementById('ksPicFileInput');
+    var browseBtn = document.getElementById('ksPicBrowseBtn');
+    var uploadBtn = document.getElementById('ksPicUploadBtn');
+    var filenameBox = document.getElementById('ksPicFilenameBox');
+    var stockInput = document.getElementById('ksPicStockInput');
+    var studentIdInput = document.getElementById('ksPicTargetStudentId');
+    var tabInput = document.getElementById('ksPicTargetTab');
+    var subtabInput = document.getElementById('ksPicTargetSubtab');
+    var uploadPane = document.getElementById('ksPicPaneUpload');
+    var stockPane = document.getElementById('ksPicPaneStock');
+    var closeRefreshBtn = document.getElementById('ksPicSaveAndCloseBtn');
+
+    if (!modalEl) return;
+
+    document.querySelectorAll('.ks-pic-tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var target = btn.getAttribute('data-pic-tab');
+            document.querySelectorAll('.ks-pic-tab-btn').forEach(function(b) {
+                b.classList.toggle('active', b.getAttribute('data-pic-tab') === target);
+            });
+            if (uploadPane) uploadPane.classList.toggle('d-none', target !== 'upload');
+            if (stockPane) stockPane.classList.toggle('d-none', target !== 'stock');
+        });
+    });
+
+    if (browseBtn && fileInput) {
+        browseBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files && fileInput.files[0]) {
+                if (filenameBox) filenameBox.value = fileInput.files[0].name;
+                if (uploadBtn) uploadBtn.disabled = false;
+                if (stockInput) stockInput.value = '';
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    if (previewImg) previewImg.src = ev.target.result;
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        });
+    }
+
+    document.querySelectorAll('.ks-stock-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.ks-stock-card').forEach(function(c) { c.classList.remove('selected'); });
+            card.classList.add('selected');
+            var src = card.getAttribute('data-stock-src') || '';
+            if (stockInput) stockInput.value = src;
+            if (previewImg && src) previewImg.src = src;
+            if (fileInput) fileInput.value = '';
+            if (filenameBox) filenameBox.value = '';
+            if (uploadBtn) uploadBtn.disabled = true;
+        });
+    });
+
+    if (closeRefreshBtn && formEl) {
+        closeRefreshBtn.addEventListener('click', function(e) {
+            var hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+            var hasStock = stockInput && stockInput.value.trim().length > 0;
+            if (!hasFile && !hasStock) {
+                e.preventDefault();
+                if (window.bootstrap && window.bootstrap.Modal) {
+                    window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                }
+            }
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        var trigger = e.target.closest('[data-open-change-picture]');
+        if (!trigger) return;
+        if (formEl) formEl.setAttribute('action', trigger.getAttribute('data-action-url') || window.location.pathname);
+        if (personLabel) personLabel.textContent = trigger.getAttribute('data-person-name') || 'Profile';
+        if (previewImg) previewImg.src = trigger.getAttribute('data-current-photo') || previewImg.src;
+        if (studentIdInput) studentIdInput.value = trigger.getAttribute('data-student-id') || '';
+        if (tabInput) tabInput.value = trigger.getAttribute('data-tab') || '';
+        if (subtabInput) subtabInput.value = trigger.getAttribute('data-subtab') || '';
+        if (stockInput) stockInput.value = '';
+        if (fileInput) fileInput.value = '';
+        if (filenameBox) filenameBox.value = '';
+        if (uploadBtn) uploadBtn.disabled = true;
+        document.querySelectorAll('.ks-stock-card').forEach(function(c) { c.classList.remove('selected'); });
+        if (window.bootstrap && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    });
+});
+</script>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ family.family_name }} &mdash; Family Profile{% endblock %}
 
@@ -783,27 +784,18 @@
                             </div>
                         </div>
                         <div class="col-12 col-md-3 d-flex justify-content-md-end justify-content-start">
-                            <div class="fam-avatar-ring" title="{{ cinfo.student.first_name }}">
-                                {% if cinfo.student.gender|lower == 'male' or cinfo.student.gender|lower == 'boy' %}
-                                <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
-                                    <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
-                                    <circle cx="50" cy="39" r="18" fill="#b46b44"/>
-                                    <path d="M32 34 Q36 17 50 17 Q64 17 68 34 Q58 24 42 24 Z" fill="#475569"/>
-                                    <path d="M24 88 C26 66 36 58 50 58 C64 58 74 66 76 88 Z" fill="#3b82f6"/>
-                                </svg>
-                                {% else %}
-                                <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
-                                    <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
-                                    <circle cx="72" cy="36" r="10" fill="#5c3a21"/>
-                                    <path d="M70 30 Q84 36 80 56 Q72 48 68 38 Z" fill="#6b4423"/>
-                                    <circle cx="48" cy="37" r="19" fill="#b46b44"/>
-                                    <path d="M29 36 Q32 16 52 18 Q68 20 66 40 Q58 26 42 28 Q32 30 29 36 Z" fill="#5c3a21"/>
-                                    <circle cx="67" cy="33" r="4" fill="#ec4899"/>
-                                    <path d="M24 88 C26 66 36 58 48 58 C60 58 70 66 72 88 Z" fill="#f472b6"/>
-                                    <path d="M40 58 Q48 68 56 58" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                                </svg>
-                                {% endif %}
-                            </div>
+                            <button type="button" class="fam-avatar-ring border-0 p-0" style="cursor: pointer;"
+                                    title="Click to choose a different picture"
+                                    data-open-change-picture
+                                    data-action-url="{% url 'daycare_family_detail' pk=family.id %}"
+                                    data-person-name="{{ cinfo.student.first_name }}"
+                                    data-student-id="{{ cinfo.student.id }}"
+                                    data-tab="{{ cinfo.tab_key }}"
+                                    data-subtab="profile"
+                                    data-current-photo="{% if cinfo.student.photo %}{{ cinfo.student.photo }}{% elif cinfo.student.gender|lower == 'male' or cinfo.student.gender|lower == 'boy' %}{% static 'images/avatars/child_b1.svg' %}{% else %}{% static 'images/avatars/child_g1.svg' %}{% endif %}">
+                                <img src="{% if cinfo.student.photo %}{{ cinfo.student.photo }}{% elif cinfo.student.gender|lower == 'male' or cinfo.student.gender|lower == 'boy' %}{% static 'images/avatars/child_b1.svg' %}{% else %}{% static 'images/avatars/child_g1.svg' %}{% endif %}"
+                                     alt="{{ cinfo.student.first_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            </button>
                         </div>
                     </div>
 
@@ -1257,6 +1249,8 @@
         </div>
     </div>
 </div>
+
+{% include "includes/change_picture_modal.html" with theme_color="#6c628c" %}
 {% endblock %}
 
 {% block extra_js %}

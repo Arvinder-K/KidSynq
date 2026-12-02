@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.views import View
 
 from core.decorators import StaffRequiredMixin
+from core.utils.photo_helper import save_profile_photo
 from core.models import (
     Daycare, Student, StudentEmergencyContact, StudentPickup,
     StudentAttendance, Classroom, ClassroomStudent, Program, DailyReport,
@@ -1734,6 +1735,18 @@ class FamilyDetailView(StaffRequiredMixin, View):
 
             return redirect(
                 f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab=child-{student.id}&subtab={subtab}"
+            )
+
+        elif action == 'update_photo':
+            student_id = request.POST.get('student_id', '').strip()
+            student = get_object_or_404(Student, pk=student_id, daycare=daycare)
+            ok, msg = save_profile_photo(request, student)
+            if ok:
+                messages.success(request, msg)
+            else:
+                messages.error(request, msg)
+            return redirect(
+                f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab=child-{student.id}&subtab=profile"
             )
 
         return redirect(f"{reverse('daycare_family_detail', kwargs={'pk': family.id})}?tab={active_tab}")

@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.views import View
 
 from core.decorators import StaffRequiredMixin
+from core.utils.photo_helper import save_profile_photo
 from core.models import (
     Daycare, Employee, EmployeeType, ECECredential,
     StaffSchedule, StaffAttendance, LeaveRequest, Classroom,
@@ -215,6 +216,13 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             emp.status = 'inactive' if (emp.status or 'active').lower() == 'active' else 'active'
             emp.save(update_fields=['status', 'updated_at'])
             messages.success(request, f"{emp.first_name} {emp.last_name} marked as {emp.status.upper()}.")
+
+        elif action == 'update_photo':
+            ok, msg = save_profile_photo(request, emp)
+            if ok:
+                messages.success(request, msg)
+            else:
+                messages.error(request, msg)
 
         elif action == 'update_info':
             first_name = request.POST.get('first_name', '').strip()
