@@ -1,0 +1,274 @@
+<!-- Shared "New Room" / "Edit Room" Panel -->
+<style>
+.ks-room-panel {
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+.ks-room-panel-header {
+    background: #67b0d6;
+    color: #ffffff;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.ks-room-panel-title {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+}
+.ks-room-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.ks-room-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    font-size: 13px;
+    color: #1e293b;
+    padding: 6px 10px;
+}
+.ks-room-input:focus {
+    border-color: #67b0d6;
+    box-shadow: 0 0 0 2px rgba(103, 176, 214, 0.2);
+}
+.ks-teal-switch .form-check-input {
+    width: 34px;
+    height: 18px;
+    cursor: pointer;
+    border-color: #cbd5e1;
+    background-color: #e2e8f0;
+}
+.ks-teal-switch .form-check-input:checked {
+    background-color: #67b0d6;
+    border-color: #67b0d6;
+}
+.ks-room-save-btn {
+    background: #77b7dc;
+    border: none;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 7px 16px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+.ks-room-save-btn:hover {
+    background: #5aa3cc;
+    color: #ffffff;
+}
+.ks-room-cancel-btn {
+    background: #8cc4e4;
+    border: none;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 7px 16px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+.ks-room-cancel-btn:hover {
+    background: #72b2d8;
+    color: #ffffff;
+}
+</style>
+
+<div class="ks-room-panel">
+    <div class="ks-room-panel-header">
+        <h5 class="ks-room-panel-title">{% if classroom %}Edit Room &mdash; {{ classroom.name }}{% else %}New Room{% endif %}</h5>
+        <div class="d-flex align-items-center gap-3">
+            {% if inline_mode %}
+            <a href="{% url 'daycare_classroom_new' %}" class="text-white text-decoration-none" title="Open Full New Room Page">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+            <button type="button" id="closeInlineNewRoomBtn" class="btn btn-link text-white p-0 text-decoration-none" aria-label="Close" title="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            {% else %}
+            <a href="{% url 'daycare_classrooms' %}" class="text-white text-decoration-none" title="Close">
+                <i class="bi bi-x-lg"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="p-4">
+        <form method="post" action="{% if classroom %}{% url 'daycare_classroom_edit' classroom.id %}{% else %}{% url 'daycare_classroom_new' %}{% endif %}">
+            {% csrf_token %}
+            {% if inline_mode %}
+            <input type="hidden" name="next" value="{% url 'daycare_dashboard' %}">
+            {% endif %}
+
+            <!-- Active Toggle -->
+            <div class="form-check form-switch ks-teal-switch d-flex align-items-center gap-2 ps-0 mb-3">
+                <input class="form-check-input ms-0" type="checkbox" role="switch" id="roomActiveSwitch" name="is_active"
+                       {% if not classroom or classroom.status|lower == 'active' %}checked{% endif %}>
+                <label class="small text-slate-700 ms-2" for="roomActiveSwitch">Active</label>
+            </div>
+
+            <!-- Name -->
+            <div class="mb-3" style="max-width: 240px;">
+                <label class="ks-room-label d-block">Name</label>
+                <input type="text" name="name" id="ksRoomNameInput" class="form-control ks-room-input"
+                       value="{{ classroom.room_name|default:'' }}" placeholder="" required>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3" style="max-width: 500px;">
+                <label class="ks-room-label d-block">Description</label>
+                <input type="text" name="description" class="form-control ks-room-input"
+                       value="{{ classroom.description|default:'' }}" placeholder="">
+            </div>
+
+            <!-- Program -->
+            <div class="mb-3" style="max-width: 500px;">
+                <label class="ks-room-label d-block">Program</label>
+                <select name="program" class="form-select ks-room-input">
+                    <option value="Daycare" {% if not classroom or classroom.program.name == 'Daycare' %}selected{% endif %}>Daycare</option>
+                    <option value="Out of School" {% if classroom.program.name == 'Out of School' %}selected{% endif %}>Out of School</option>
+                    <option value="Dayhomes" {% if classroom.program.name == 'Dayhomes' %}selected{% endif %}>Dayhomes</option>
+                    {% for prog in programs|default:nav_programs %}
+                        {% if prog.name != 'Daycare' and prog.name != 'Out of School' and prog.name != 'Dayhomes' %}
+                        <option value="{{ prog.id }}" {% if classroom and classroom.program_id == prog.id %}selected{% endif %}>{{ prog.name }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Room Colour & Room Capacity -->
+            <div class="row g-3 mb-4" style="max-width: 500px;">
+                <div class="col-12 col-sm-5">
+                    <label class="ks-room-label d-block">Room Colour</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white border-end-0 p-1" style="border-color: #cbd5e1;">
+                            <input type="color" id="roomColorPicker" value="{{ classroom.color|default:'#4FC4DB' }}"
+                                   class="border-0 p-0 bg-transparent" style="width: 24px; height: 22px; cursor: pointer;">
+                        </span>
+                        <input type="text" name="color" id="roomColorText" class="form-control ks-room-input border-start-0"
+                               value="{{ classroom.color|default:'#4FC4DB' }}">
+                    </div>
+                </div>
+                <div class="col-12 col-sm-7">
+                    <label class="ks-room-label d-block">Room Capacity</label>
+                    <input type="number" name="capacity" class="form-control ks-room-input"
+                           value="{{ classroom.capacity|default:'10' }}" min="1" required>
+                </div>
+            </div>
+
+            <!-- Attendance Options & Nap Time -->
+            <div class="d-flex flex-column gap-3 mb-4">
+                <div class="form-check form-switch ks-teal-switch d-flex align-items-center gap-2 ps-0">
+                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="signInAllSwitch" name="show_sign_in_all"
+                           {% if room_settings.show_sign_in_all %}checked{% endif %}>
+                    <label class="small text-slate-700 ms-2" for="signInAllSwitch">Show "sign in all" option on attendance page</label>
+                </div>
+
+                <div class="form-check form-switch ks-teal-switch d-flex align-items-center gap-2 ps-0">
+                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="signOutAllSwitch" name="show_sign_out_all"
+                           {% if room_settings.show_sign_out_all %}checked{% endif %}>
+                    <label class="small text-slate-700 ms-2" for="signOutAllSwitch">Show "sign out all" option on attendance page</label>
+                </div>
+
+                <div class="d-flex align-items-center flex-wrap gap-3 pt-1">
+                    <div class="form-check form-switch ks-teal-switch d-flex align-items-center gap-2 ps-0 mb-0" style="min-width: 190px;">
+                        <input class="form-check-input ms-0" type="checkbox" role="switch" id="napTimeSwitch" name="nap_time_enabled"
+                               {% if room_settings.nap_time_enabled %}checked{% endif %}>
+                        <label class="small text-slate-700 ms-2" for="napTimeSwitch">Nap time</label>
+                    </div>
+                    <div class="d-flex align-items-center gap-2" id="napTimeRangeInputs">
+                        <input type="text" name="nap_start" class="form-control ks-room-input text-center" style="width: 105px;"
+                               value="{{ room_settings.nap_start|default:'12:00 pm' }}">
+                        <span class="small text-muted">To</span>
+                        <input type="text" name="nap_end" class="form-control ks-room-input text-center" style="width: 105px;"
+                               value="{{ room_settings.nap_end|default:'2:30 pm' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restrict Attendance Time Inputs -->
+            <div class="mb-4">
+                <div class="form-check form-switch ks-teal-switch d-flex align-items-center gap-2 ps-0 mb-2">
+                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="restrictAttendanceSwitch" name="restrict_attendance_times"
+                           {% if not classroom or room_settings.restrict_attendance_times %}checked{% endif %}>
+                    <label class="small text-slate-700 ms-2" for="restrictAttendanceSwitch">
+                        Restrict attendance time inputs
+                        <i class="bi bi-question-circle text-muted ms-1" title="Limit check-in/check-out times to center operating hours"></i>
+                    </label>
+                </div>
+                <div id="attendanceTimeRangeGroup">
+                    <label class="ks-room-label d-block">Attendance Time Range</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="text" name="attendance_start" class="form-control ks-room-input text-center" style="width: 105px;"
+                               value="{{ room_settings.attendance_start|default:'6:45 am' }}">
+                        <span class="small text-muted">To</span>
+                        <input type="text" name="attendance_end" class="form-control ks-room-input text-center" style="width: 105px;"
+                               value="{{ room_settings.attendance_end|default:'6:45 pm' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex align-items-center gap-2 pt-2">
+                <button type="submit" class="btn ks-room-save-btn d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-floppy-fill"></i> SAVE
+                </button>
+                {% if inline_mode %}
+                <button type="button" id="cancelInlineNewRoomBtn" class="btn ks-room-cancel-btn d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-x-lg"></i> CANCEL
+                </button>
+                {% else %}
+                <a href="{% url 'daycare_classrooms' %}" class="btn ks-room-cancel-btn d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-x-lg"></i> CANCEL
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var colorPicker = document.getElementById('roomColorPicker');
+    var colorText = document.getElementById('roomColorText');
+    if (colorPicker && colorText) {
+        colorPicker.addEventListener('input', function() {
+            colorText.value = colorPicker.value.toUpperCase();
+        });
+        colorText.addEventListener('input', function() {
+            if (/^#[0-9A-Fa-f]{6}$/.test(colorText.value.trim())) {
+                colorPicker.value = colorText.value.trim();
+            }
+        });
+    }
+
+    var napSwitch = document.getElementById('napTimeSwitch');
+    var napRange = document.getElementById('napTimeRangeInputs');
+    function syncNapState() {
+        if (!napSwitch || !napRange) return;
+        napRange.style.opacity = napSwitch.checked ? '1' : '0.45';
+    }
+    if (napSwitch) {
+        syncNapState();
+        napSwitch.addEventListener('change', syncNapState);
+    }
+
+    var restrictSwitch = document.getElementById('restrictAttendanceSwitch');
+    var attRange = document.getElementById('attendanceTimeRangeGroup');
+    function syncRestrictState() {
+        if (!restrictSwitch || !attRange) return;
+        attRange.style.opacity = restrictSwitch.checked ? '1' : '0.45';
+    }
+    if (restrictSwitch) {
+        syncRestrictState();
+        restrictSwitch.addEventListener('change', syncRestrictState);
+    }
+});
+</script>

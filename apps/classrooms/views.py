@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
@@ -28,38 +29,105 @@ class ClassroomListView(StaffRequiredMixin, View):
 class ClassroomCreateEditView(StaffRequiredMixin, View):
     template_name = 'classrooms/form.html'
 
+    @staticmethod
+    def _parse_room_settings(notes_str):
+        defaults = {
+            'show_sign_in_all': False,
+            'show_sign_out_all': False,
+            'nap_time_enabled': False,
+            'nap_start': '12:00 pm',
+            'nap_end': '2:30 pm',
+            'restrict_attendance_times': True,
+            'attendance_start': '6:45 am',
+            'attendance_end': '6:45 pm',
+        }
+        if not notes_str:
+            return defaults
+        try:
+            data = json.loads(notes_str)
+            if isinstance(data, dict):
+                defaults.update(data)
+        except Exception:
+            pass
+        return defaults
+
     def get(self, request, pk=None):
         daycare = get_user_daycare(request.user)
         room = get_object_or_404(Classroom, pk=pk, daycare=daycare) if pk else None
-        programs = Program.objects.filter(daycare=daycare)
-        return render(request, self.template_name, {'classroom': room, 'programs': programs})
+        programs = Program.objects.filter(daycare=daycare, deleted_at__isnull=True).order_by('sort_order', 'name')
+        room_settings = self._parse_room_settings(room.notes if room else '')
+        return render(request, self.template_name, {
+            'classroom': room,
+            'programs': programs,
+            'room_settings': room_settings,
+        })
 
     def post(self, request, pk=None):
         daycare = get_user_daycare(request.user)
         name = request.POST.get('name', '').strip()
-        capacity = request.POST.get('capacity', '15')
-        program_id = request.POST.get('program_id')
+        description = request.POST.get('description', '').strip()
+        capacity_raw = request.POST.get('capacity', '10').strip()
+        color = request.POST.get('color', '#4FC4DB').strip() or '#4FC4DB'
+        status_val = 'Active' if request.POST.get('is_active') in ('on', 'true', '1', 'Active') else 'Inactive'
+        program_val = (request.POST.get('program_id') or request.POST.get('program') or '').strip()
+        next_url = request.POST.get('next', '').strip()
 
         if not name:
             messages.error(request, "Room name is required.")
+            if next_url and next_url.startswith('/'):
+                return redirect(f"{next_url}?panel=new_room")
             return redirect('daycare_classroom_new')
+
+        try:
+            capacity = max(1, int(capacity_raw))
+        except Exception:
+            capacity = 10
+
+        program_obj = None
+        if program_val:
+            program_obj = Program.objects.filter(daycare=daycare, pk=program_val).first() if len(program_val) >= 32 else None
+            if not program_obj:
+                program_obj = Program.objects.filter(daycare=daycare, name__iexact=program_val).first()
+                if not program_obj:
+                    program_obj = Program.objects.create(daycare=daycare, name=program_val)
+
+        settings_payload = json.dumps({
+            'show_sign_in_all': request.POST.get('show_sign_in_all') in ('on', 'true', '1'),
+            'show_sign_out_all': request.POST.get('show_sign_out_all') in ('on', 'true', '1'),
+            'nap_time_enabled': request.POST.get('nap_time_enabled') in ('on', 'true', '1'),
+            'nap_start': request.POST.get('nap_start', '12:00 pm').strip(),
+            'nap_end': request.POST.get('nap_end', '2:30 pm').strip(),
+            'restrict_attendance_times': request.POST.get('restrict_attendance_times') in ('on', 'true', '1'),
+            'attendance_start': request.POST.get('attendance_start', '6:45 am').strip(),
+            'attendance_end': request.POST.get('attendance_end', '6:45 pm').strip(),
+        })
 
         if pk:
             room = get_object_or_404(Classroom, pk=pk, daycare=daycare)
             room.room_name = name
-            room.capacity = int(capacity) if capacity else 15
-            room.program_id = program_id if program_id else None
+            room.description = description
+            room.capacity = capacity
+            room.color = color
+            room.status = status_val
+            room.program = program_obj
+            room.notes = settings_payload
             room.save()
-            messages.success(request, f"Classroom '{name}' updated.")
+            messages.success(request, f"Room '{name}' updated.")
         else:
             room = Classroom.objects.create(
                 daycare=daycare,
                 room_name=name,
-                capacity=int(capacity) if capacity else 15,
-                program_id=program_id if program_id else None
+                description=description,
+                capacity=capacity,
+                color=color,
+                status=status_val,
+                program=program_obj,
+                notes=settings_payload,
             )
-            messages.success(request, f"Classroom '{name}' created.")
+            messages.success(request, f"Room '{name}' created.")
 
+        if next_url and next_url.startswith('/'):
+            return redirect(next_url)
         return redirect('daycare_classrooms')
 
 def _format_age(dob, ref_date):

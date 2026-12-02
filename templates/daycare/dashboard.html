@@ -96,6 +96,12 @@
         </div>
     </div>
 
+    <!-- Inline "New Room" Panel (Opens cleanly from + New Room or Getting Started) -->
+    <div id="dashboardInlineNewRoomPanel" class="d-none mb-5">
+        {% include "includes/new_room_panel.html" with inline_mode=True %}
+    </div>
+
+    <div id="dashboardNormalWorkspace">
     <!-- Dismissible Getting Started Guide Card -->
     <div id="gettingStartedCard" class="mb-4 {% if classroom_count > 0 and staff_count > 0 and active_families_count > 0 %}d-none{% endif %}">
         <div class="ts-getting-started-box mx-auto position-relative">
@@ -104,7 +110,7 @@
                 To get started you'll want to do the following three things first...
             </p>
             <ol class="mb-0 mx-auto ps-4" style="max-width: 240px; font-size: 14px; line-height: 1.7;">
-                <li><a href="{% url 'daycare_classroom_new' %}" class="text-slate-900 text-decoration-none fw-medium">Create your rooms</a></li>
+                <li><a href="{% url 'daycare_classroom_new' %}" data-open-inline-new-room class="text-slate-900 text-decoration-none fw-medium">Create your rooms</a></li>
                 <li><a href="{% url 'daycare_employee_new' %}" class="text-slate-900 text-decoration-none fw-medium">Add your staff</a></li>
                 <li><a href="{% url 'daycare_family_new' %}" data-open-new-family-modal class="text-slate-900 text-decoration-none fw-medium">Add your families</a></li>
             </ol>
@@ -277,7 +283,7 @@
                     </div>
                     {% endfor %}
                 </div>
-                <a href="{% url 'daycare_classroom_new' %}" class="ts-action-link">
+                <a href="{% url 'daycare_classroom_new' %}" data-open-inline-new-room class="ts-action-link">
                     <span class="ts-plus-badge">+</span>
                     <span>New Room</span>
                 </a>
@@ -320,6 +326,7 @@
             </table>
         </div>
     </div>
+    </div><!-- /#dashboardNormalWorkspace -->
 </div>
 {% endblock %}
 
@@ -339,6 +346,36 @@ document.addEventListener('DOMContentLoaded', function () {
         closeGsBtn.addEventListener('click', function () {
             gsCard.classList.add('d-none');
         });
+    }
+
+    var dashWorkspace = document.getElementById('dashboardNormalWorkspace');
+    var inlineRoomPanel = document.getElementById('dashboardInlineNewRoomPanel');
+    var roomNameInput = document.getElementById('ksRoomNameInput');
+    var closeRoomBtn = document.getElementById('closeInlineNewRoomBtn');
+    var cancelRoomBtn = document.getElementById('cancelInlineNewRoomBtn');
+
+    function openInlineNewRoom() {
+        if (dashWorkspace) dashWorkspace.classList.add('d-none');
+        if (inlineRoomPanel) inlineRoomPanel.classList.remove('d-none');
+        if (roomNameInput) roomNameInput.focus();
+    }
+
+    function closeInlineNewRoom() {
+        if (inlineRoomPanel) inlineRoomPanel.classList.add('d-none');
+        if (dashWorkspace) dashWorkspace.classList.remove('d-none');
+    }
+
+    document.querySelectorAll('[data-open-inline-new-room]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            openInlineNewRoom();
+        });
+    });
+    if (closeRoomBtn) closeRoomBtn.addEventListener('click', closeInlineNewRoom);
+    if (cancelRoomBtn) cancelRoomBtn.addEventListener('click', closeInlineNewRoom);
+
+    if (window.location.search.indexOf('panel=new_room') !== -1) {
+        openInlineNewRoom();
     }
 
     var ctx = document.getElementById('enrolmentHistoryBarChart');
