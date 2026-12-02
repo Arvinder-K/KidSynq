@@ -647,7 +647,18 @@
                                 <button class="btn btn-sm btn-link text-dark text-decoration-none dropdown-toggle fw-medium" type="button" data-bs-toggle="dropdown" style="font-size: 13px;">
                                     Options
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border py-1 small" style="min-width: 190px; background: #e5e7eb;">
+                                    <li>
+                                        <button type="button" class="dropdown-item ts-option-action py-2" data-ts-action="save_typical_day">
+                                            Save as a typical day
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item ts-option-action py-2" data-ts-action="load_typical_day" {% if not has_typical_day %}title="Save a typical day first"{% endif %}>
+                                            Load a typical day
+                                        </button>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
                                     <li><a class="dropdown-item" href="{% url 'daycare_timesheets' %}"><i class="bi bi-clipboard-check me-2"></i>All Staff Timesheets</a></li>
                                     <li><a class="dropdown-item" href="{% url 'daycare_staff_attendance' %}"><i class="bi bi-clock-history me-2"></i>Staff Time Clock</a></li>
                                 </ul>
@@ -1357,6 +1368,19 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.ts-side-item, .ts-stop-btn').forEach(function(btn) {
         btn.addEventListener('click', stampClientTimes);
     });
+    function submitTimeSheetFormWithAction(actionName) {
+        stampClientTimes();
+        var tsAction = document.getElementById('tsFormActionInput');
+        if (tsAction) tsAction.value = actionName;
+        var form = document.getElementById('staffTimeSheetForm');
+        if (form) {
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        }
+    }
     document.querySelectorAll('.ts-start-trigger').forEach(function(btn) {
         btn.addEventListener('click', function(ev) {
             stampClientTimes();
@@ -1364,15 +1388,14 @@ document.addEventListener('DOMContentLoaded', function() {
             if (tsAction) tsAction.value = 'start_timesheet_entry';
             if (btn.type === 'button') {
                 ev.preventDefault();
-                var form = document.getElementById('staffTimeSheetForm');
-                if (form) {
-                    if (typeof form.requestSubmit === 'function') {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
-                }
+                submitTimeSheetFormWithAction('start_timesheet_entry');
             }
+        });
+    });
+    document.querySelectorAll('.ts-option-action').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var act = btn.getAttribute('data-ts-action');
+            if (act) submitTimeSheetFormWithAction(act);
         });
     });
 
