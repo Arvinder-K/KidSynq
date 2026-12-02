@@ -606,11 +606,20 @@
                     <!-- Left: Activity / In / Out / Total Form -->
                     <div class="col-12 col-lg-9">
                         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                            <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
                                 <span class="fw-medium text-slate-800" style="font-size: 13.5px;">{{ selected_date|date:"l, F j, Y" }}</span>
                                 <input type="date" id="tsDatePickerInput" class="form-control form-control-sm"
                                        style="width: 145px; font-size: 12px;" value="{{ selected_date|date:'Y-m-d' }}"
                                        onchange="window.location.href='?tab=time&timesubtab=timesheet&date='+this.value;">
+                                {% if is_tracking_active %}
+                                <span class="badge rounded-pill fw-medium" style="background: #e0f2fe; color: #0369a1; font-size: 11px;">
+                                    <i class="bi bi-record-fill text-danger me-1"></i>Tracking{% if active_activity_label %}: {{ active_activity_label }}{% endif %}
+                                </span>
+                                {% else %}
+                                <span class="badge rounded-pill border fw-medium" style="background: #f8fafc; color: #64748b; font-size: 11px;">
+                                    <i class="bi bi-stop-circle me-1"></i>Stopped
+                                </span>
+                                {% endif %}
                             </div>
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-link text-dark text-decoration-none dropdown-toggle fw-medium" type="button" data-bs-toggle="dropdown" style="font-size: 13px;">

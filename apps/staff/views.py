@@ -224,6 +224,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             'timesheet_entries': timesheet_entries,
             'total_hours_day': f"{total_hours_day:.2f}",
             'active_activity_label': active_activity_label,
+            'is_tracking_active': any(e['is_open'] for e in timesheet_entries),
             'leave_requests': leave_requests,
             'workload_rooms': workload_rooms,
         })
@@ -483,7 +484,7 @@ class EmployeeDetailView(StaffRequiredMixin, View):
                 att.classroom = r_classroom
                 att.check_in_time = r_in
                 att.check_out_time = r_out
-                att.status = 'CLOCKED_OUT' if r_out else 'CLOCKED_IN'
+                att.status = 'CLOCKED_IN' if (r_in and not r_out) else 'CLOCKED_OUT'
                 att.notes = r_notes
                 att.save(update_fields=['classroom', 'check_in_time', 'check_out_time', 'status', 'notes', 'updated_at'])
                 updated_count += 1
@@ -495,8 +496,8 @@ class EmployeeDetailView(StaffRequiredMixin, View):
             classroom_obj, new_notes = self._resolve_timesheet_activity(daycare, activity_val, entry_notes)
 
             created_new = False
-            if in_time or out_time or classroom_obj or activity_val:
-                att_status = 'CLOCKED_OUT' if out_time else 'CLOCKED_IN'
+            if in_time or out_time:
+                att_status = 'CLOCKED_IN' if (in_time and not out_time) else 'CLOCKED_OUT'
                 StaffAttendance.objects.create(
                     daycare=daycare,
                     employee=emp,
